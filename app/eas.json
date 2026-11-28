@@ -11,12 +11,12 @@
     },
     "preview": {
       "distribution": "internal",
-      "env": { "APP_PROFILE": "preview" }
+      "env": { "APP_PROFILE": "preview", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
     },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
-      "env": { "APP_PROFILE": "production" }
+      "env": { "APP_PROFILE": "production", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
     }
   },
   "submit": {
