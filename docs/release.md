@@ -12,12 +12,12 @@
 
 - 진짜 폰에서 앱을 연 적이 없다. 안드로이드 에뮬레이터(안드로이드 13)에서는 디버그 빌드로 돌려 봤고(2026-11-27), iOS는 iPhone 18 Pro 시뮬레이터(iOS 27.2, Xcode 27.2)에서 디버그와 릴리스 빌드로 돌려 봤다(2026-11-28, AI가 화면을 조작했다). `docs/device-checklist.md`의 두 칸이 그 결과다. 시뮬레이터는 진동 · 알림이 실제로 오는 것 · 망 변화 · 메일 · 전화 넘기기 · 회전 · 실제 서명 · 실제 광고를 보여 주지 못한다.
 - `eas build`, `eas submit`을 돌린 적이 없다. Expo 계정, Apple Developer 계정, Google Play 계정으로 로그인한 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). EAS 클라우드 빌드와 스토어 서명 빌드는 돌려 본 적이 없다. iOS는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 시뮬레이터용 디버그와 릴리스(서명 없음)를 만들었다(2026-11-28). 서명한 아카이브 · TestFlight 처리는 하지 않았다.
-- 웹 배포는 한 번도 성공하지 못했다(`docs/adr/0004-one-worker-hosting.md`). `STATS_TOKEN`은 만들지 않았다. D1은 만들지 않았다.
+- 웹 배포는 한 번도 성공하지 못했다(`docs/adr/0004-one-worker-hosting.md`). `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29). 원격 마이그레이션과 Worker 올리기는 아직 한 번도 돌지 않았다.
 - 스토어 양식(`docs/store/`)은 코드에서 뽑은 초안이고 어느 스토어 화면에도 넣어 본 적이 없다.
 - 게시된 단어가 0개다.
 - 아이콘과 스플래시는 자리표시다(`app/scripts/generate-assets.ts`가 글자 「뭔말」을 그린 것).
 
-이 문서의 명령은 하나도 돌려 보지 않았다(`gh`, `eas`, `wrangler` 모두). `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
+이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28)과 `gh workflow run d1-create`(2026-11-29) 둘이다. 나머지(`eas`, `wrangler deploy` 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
 
 명령이 보는 환경(eas-cli 27.11.0 소스를 읽은 것이고 돌려 보지는 않았다): `eas build`는 프로필의 `env`를 설정 읽기에 합치고 빌드 서버에도 준다. `eas submit`은 프로필의 `env` 없이 `app.config.ts`를 읽는다. `eas device:create`도 프로필의 `env` 없이 설정을 읽는다. 그래서 `eas submit`과 `eas device:create` 앞에는 필요한 변수를 직접 붙인다(6단계 1번, 8단계 3번, 9단계 2번). `eas init`, `expo config`, `expo prebuild`도 프로필 `env`를 읽는다고 보지 않는다. `eas init`은 프로젝트 아이디를 만드는 명령이라 그 값이 없어도 된다. 나머지는 변수를 앞에 붙여 적었다.
 
