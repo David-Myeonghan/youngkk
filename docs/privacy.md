@@ -97,4 +97,4 @@
 
 ## 문의
 
-개인정보에 관한 문의와 삭제 요청: PRIVACY_CONTACT_PLACEHOLDER
+개인정보에 관한 문의와 삭제 요청: privacy@mydav.dev
