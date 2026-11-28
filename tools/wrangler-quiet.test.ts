@@ -34,22 +34,24 @@ const fixture = [
 ].join("\n");
 
 describe("wrangler-quiet 걸러내기", () => {
-  it("성공(0): 이메일만 가리고 주소 · database_id 는 남긴다", () => {
+  it("성공(0): 이메일 · 하위 도메인 · whoami 구역을 가리고 database_id 는 남긴다", () => {
     const out = filter(0, fixture);
     expect(out).not.toContain("someone@example.com");
+    expect(out).not.toContain("someone.workers.dev");
     expect(out).toContain("[가림]");
-    expect(out).toContain("https://yeongkk.someone.workers.dev");
+    expect(out).toContain("https://yeongkk.[가림].workers.dev");
     expect(out).toContain('"database_id": "11111111-2222-3333-4444-555555555555"');
-    expect(out).toContain("Account Name");
-    expect(out).not.toContain("가렸습니다");
-    expect(out).not.toContain("whoami");
+    expect(out).not.toContain("Account Name");
+    expect(out).not.toContain("Getting User settings");
+    expect(out.trimEnd().split("\n").at(-1)).toContain("가렸습니다");
   });
 
   it("실패(1): 계정 표 · whoami 구역을 지우고 오류 줄과 안내를 남긴다", () => {
     const out = filter(1, fixture);
     expect(out).not.toContain("@");
     expect(out).toContain("[code: 10000]");
-    expect(out).toContain("https://yeongkk.someone.workers.dev");
+    expect(out).toContain("https://yeongkk.[가림].workers.dev");
+    expect(out).not.toContain("someone.workers.dev");
     expect(out).toContain("database_id");
     expect(out).toContain("Logs were written");
     for (const gone of ["Account Name", "│", "┌", "├", "└", "Getting User settings", "You are logged in", "Token Permissions", "workers (write)"]) {
@@ -165,6 +167,115 @@ describe("wrangler-quiet 걸러내기", () => {
       expect(out).not.toContain("my-secret-team");
       expect(out).toContain("[code: 10000]");
       expect(out).toContain("If you think this is a bug");
+    });
+  });
+
+  describe("workers.dev 하위 도메인 가림", () => {
+    it.each([0, 1])("종료 코드 %i: 워커 이름과 꼬리는 남기고 하위 도메인만 가린다", (code) => {
+      const out = filter(code, lines("  https://yeongkk.some-name.workers.dev", "some-name.workers.dev"));
+      expect(out).toContain("https://yeongkk.[가림].workers.dev\n");
+      expect(out).toContain("\n[가림].workers.dev\n");
+      expect(out).not.toContain("some-name");
+    });
+
+    it("경로가 붙은 주소도 가리고 경로는 남긴다", () => {
+      const out = filter(0, lines("see https://yeongkk.some-name.workers.dev/api/health?x=1 now"));
+      expect(out).toContain("see https://yeongkk.[가림].workers.dev/api/health?x=1 now");
+      expect(out).not.toContain("some-name");
+    });
+
+    it("한 줄에 여러 개여도 모두 가린다", () => {
+      const out = filter(0, lines("a.one-name.workers.dev and https://b.two-name.workers.dev, three-name.workers.dev"));
+      expect(out).toContain("a.[가림].workers.dev and https://b.[가림].workers.dev, [가림].workers.dev");
+      expect(out).not.toMatch(/one-name|two-name|three-name/);
+    });
+
+    it("색 코드 안의 주소도 가리고 색 코드는 그대로 둔다", () => {
+      const out = filter(0, lines("\u001b[36mhttps://yeongkk.some-name.workers.dev\u001b[0m", "\u001b[1msome-name.workers.dev\u001b[0m"));
+      expect(out).toContain("\u001b[36mhttps://yeongkk.[가림].workers.dev\u001b[0m");
+      expect(out).toContain("\u001b[1m[가림].workers.dev\u001b[0m");
+      expect(out).not.toContain("some-name");
+    });
+
+    it("대문자가 섞여도 가리고 꼬리 글자는 쓴 그대로 둔다", () => {
+      const out = filter(0, lines("https://Yeongkk.Some-Name.Workers.DEV/x", "SOME-NAME.WORKERS.DEV"));
+      expect(out).toContain("https://Yeongkk.[가림].Workers.DEV/x");
+      expect(out).toContain("[가림].WORKERS.DEV");
+      expect(out.toLowerCase()).not.toContain("some-name");
+    });
+
+    it("workers.dev 가 없는 줄은 그대로 둔다", () => {
+      const row = "Deployed yeongkk triggers https://mwonmal.mydav.dev/privacy/ (workers dev, workers.example.com)";
+      expect(filter(0, lines(row))).toBe(lines(row));
+    });
+  });
+
+  describe("성공(0)에서의 whoami 구역", () => {
+    const whoami = [
+      "Getting User settings...",
+      "👋 You are logged in with an Account API Token, associated with the account my-secret-team.",
+      "ℹ️  The API Token is read from the CLOUDFLARE_API_TOKEN environment variable.",
+      "┌──────────────┬────────────┐",
+      "│ Account Name │ Account ID │",
+      "│ my-secret-team │ abcdef │",
+      "└──────────────┴────────────┘",
+      "🔓 To see token permissions visit https://dash.cloudflare.com/abcdef/api-tokens",
+    ];
+
+    it("구역을 지우고, 지웠다는 안내를 끝에 한 줄 붙인다", () => {
+      const out = filter(0, lines("before", ...whoami, "after"));
+      expect(out).not.toMatch(/my-secret-team|Account Name|Getting User settings|You are logged in|api-tokens/);
+      expect(out).toContain("before");
+      expect(out.trimEnd().split("\n").at(-1)).toContain("npx wrangler whoami");
+    });
+
+    it("구역이 없으면 안내 줄도 붙이지 않는다", () => {
+      expect(filter(0, lines("Deployed yeongkk triggers", "Current Version ID: 1"))).toBe(lines("Deployed yeongkk triggers", "Current Version ID: 1"));
+    });
+
+    it("끝 표시가 없는 구역이 바로 뒤의 database_id · 배포 줄을 삼키지 않는다", () => {
+      const out = filter(
+        0,
+        lines(...whoami, "{", '  "d1_databases": [', "    {", '      "binding": "DB",', '      "database_id": "11111111-2222-3333-4444-555555555555"', "    }", "  ]", "}"),
+      );
+      expect(out).not.toContain("my-secret-team");
+      expect(out).toContain('"database_id": "11111111-2222-3333-4444-555555555555"');
+      expect(out).toContain('"binding": "DB"');
+      const out2 = filter(0, lines(...whoami, "Total Upload: 1 KiB", "Deployed yeongkk triggers", "  https://mwonmal.mydav.dev"));
+      expect(out2).toContain("Total Upload: 1 KiB");
+      expect(out2).toContain("https://mwonmal.mydav.dev");
+    });
+
+    it("구역 밖의 표 줄은 성공이면 남긴다 (d1 migrations 표)", () => {
+      const migrations = [
+        "Migrations to be applied:",
+        "┌─────────────────┬────────┐",
+        "│ name            │ status │",
+        "├─────────────────┼────────┤",
+        "│ 0001_init.sql   │ ✅     │",
+        "└─────────────────┴────────┘",
+        "| 0002_x.sql | ok |",
+      ];
+      const out = filter(0, lines(...migrations));
+      expect(out).toBe(lines(...migrations));
+    });
+
+    it("d1 create 의 database_id 조각은 그대로 나온다", () => {
+      const snippet = [
+        "✅ Successfully created DB 'yeongkk' in region WEUR",
+        "Created your new D1 database.",
+        "",
+        "{",
+        '  "d1_databases": [',
+        "    {",
+        '      "binding": "DB",',
+        '      "database_name": "yeongkk",',
+        '      "database_id": "11111111-2222-3333-4444-555555555555"',
+        "    }",
+        "  ]",
+        "}",
+      ];
+      expect(filter(0, lines(...snippet))).toBe(lines(...snippet));
     });
   });
 
