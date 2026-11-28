@@ -99,13 +99,13 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 `eas.json`에 프로필 셋이 있다. 아직 한 번도 `eas build`를 돌리지 않았다. 순서는 `../docs/release.md`.
 
 - `development` 개발 클라이언트(`expo-dev-client`), 내부 배포. 검사 없음.
-- `preview` 내부 배포(출시와 같은 모양). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. `workers.dev` 주소는 된다.
+- `preview` 내부 배포(출시와 같은 모양). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. 검사는 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소는 꺼 두어서(`../api/wrangler.jsonc`) 실제로 쓸 주소는 커스텀 도메인 `https://mwonmal.mydav.dev`뿐이다. `eas.json`의 `preview`와 `production`에 이 주소가 들어 있다.
 - `production` 스토어용(`autoIncrement`, 빌드 번호는 Expo 서버가 올린다: `appVersionSource: remote`).
 
 설정(`app.config.ts`)이 읽는 값은 환경 변수다. 값은 프로필의 `env`(`eas.json`, 비밀이 아니다)에 적는다.
 
 - `APP_IDENTIFIER` iOS 번들 아이디와 안드로이드 패키지 이름. 이 한 곳에서만 정한다. 비우면 자리표시 `app.example.yeongkk`.
-- `EXPO_PUBLIC_WEB_URL` 앱이 여는 웹 주소.
+- `EXPO_PUBLIC_WEB_URL` 앱이 여는 웹 주소. `eas.json`의 `preview`와 `production`에 `https://mwonmal.mydav.dev`가 적혀 있다.
 - `EAS_PROJECT_ID` `eas init`이 알려 주는 UUID. 있으면 `extra.eas.projectId`로 들어간다. 앱 설정이 코드라서 `eas init`은 파일에 자동으로 못 쓴다.
 - `APP_PROFILE` 프로필 이름. `eas.json`이 프로필마다 준다. 클라우드 빌드 서버는 `EAS_BUILD_PROFILE`을 직접 준다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필 `env`가 합쳐지므로 이 값으로 같은 검사가 돈다. `eas submit`은 프로필 `env`를 읽지 않는다(eas-cli 27.11.0 소스를 읽었고 돌려 보지는 않았다). 제출할 때는 명령 앞에 변수를 직접 붙인다(`../docs/release.md` 8단계 3번). 이 README의 명령 중 `eas`를 돌려 본 것은 하나도 없다.
 
@@ -114,7 +114,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 - 식별자가 자리표시이거나 영문 소문자와 숫자 마디 두 개 이상이 아니다.
 - 웹 주소가 없다, `https://`가 아니다, `localhost`, IP 주소, 점 없는 이름, `*.workers.dev`다. 설치된 앱 안의 주소는 바꿀 수 없어서, 스토어 빌드는 주인의 도메인만 연다.
 - `EAS_PROJECT_ID`가 없다.
-- 개인정보 문의처(`../tools/privacy/contact.ts`)가 자리표시 `PRIVACY_CONTACT_PLACEHOLDER` 그대로다.
+- 개인정보 문의처(`../tools/privacy/contact.ts`)가 자리표시 `PRIVACY_CONTACT_PLACEHOLDER`이거나 비어 있다. 지금 저장소의 값은 `privacy@mydav.dev`라서 이 검사는 통과한다.
 
 `development`와 프로필 없음(`expo start`, Expo Go)은 검사하지 않는다. 오류 표는 `../docs/release.md`.
 

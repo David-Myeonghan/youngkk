@@ -30,22 +30,18 @@
 ## 1. 앱 식별자와 도메인을 정한다
 
 - 「사람」 식별자를 정한다. 영문 소문자와 숫자로 된 마디를 점으로 이은 두 마디 이상(예: `kr.mynmal.app`). 두 스토어에 올린 뒤에는 바꿀 수 없다. 스토어 빌드가 이 값을 검사한다.
-- 「사람」 도메인을 산다. 스토어 빌드는 `*.workers.dev`, `localhost`, IP 주소를 열지 않는다. 설치된 앱 안의 주소는 바꿀 수 없기 때문이다. 한글 도메인이면 punycode(`xn--…`)로 적는다. 앱이 주소를 읽는 함수(`originOf`)는 영문 소문자 · 숫자 · `-` · `.`만 받고, `뭔말이야.kr`이나 `my_quiz.example.com`은 읽지 못해 앱이 켜지자마자 죽기 때문이다(`xn--bj0bj22bn7n.kr` 모양은 읽는 것을 확인했다). 스토어 빌드 검사도 같은 함수로 막는다.
+- 도메인은 정해졌다: `mwonmal.mydav.dev`(도메인 `mydav.dev`는 Cloudflare에 등록돼 있고 DNS도 Cloudflare에 있다). 웹 주소는 `https://mwonmal.mydav.dev`다. 스토어 빌드는 `*.workers.dev`, `localhost`, IP 주소를 열지 않는다. 설치된 앱 안의 주소는 바꿀 수 없기 때문이다. 한글 도메인이면 punycode(`xn--…`)로 적는다. 앱이 주소를 읽는 함수(`originOf`)는 영문 소문자 · 숫자 · `-` · `.`만 받고, `뭔말이야.kr`이나 `my_quiz.example.com`은 읽지 못해 앱이 켜지자마자 죽기 때문이다(`xn--bj0bj22bn7n.kr` 모양은 읽는 것을 확인했다). 스토어 빌드 검사도 같은 함수로 막는다.
 - 「사람」 앱 이름 상표(KIPRIS)를 확인한다(`docs/decisions.md`의 「아직 안 정한 것」).
 
-성공하면: 식별자 한 줄과 도메인 한 줄이 정해진다.
+성공하면: 식별자 한 줄이 정해진다(도메인은 이미 정해졌다). 식별자는 아직 정하지 않았다.
 
 ## 2. 웹을 배포한다
 
-순서는 `.github/workflows/deploy.yml`이 정한다: D1 확인 → `npm ci` → 문의처 확인 → `npm run check` → 빌드 → D1 마이그레이션 → 올리기. 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이면 배포가 `::error::`로 멈춘다.
+순서는 `.github/workflows/deploy.yml`이 정한다: D1 확인 → `npm ci` → 문의처 확인 → `npm run check` → 빌드 → D1 마이그레이션 → 올리기. 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
 
-1. 「사람」 `tools/privacy/contact.ts`의 `PRIVACY_CONTACT`를 실제 문의처로 바꾼다(이메일이나 문의 페이지 주소). 이 저장소는 공개라서 문의 전용 주소를 쓰는 것이 좋다. 개인 이메일이나 전화번호를 넣지 않는다.
-   ```
-   npm run privacy
-   npm test
-   ```
-   성공하면: `docs/privacy.md`와 `web/public/privacy/index.html`이 바뀌고 `npm test`가 통과한다(테스트는 문의처가 자리표시인지 아닌지에 기대지 않는다). 둘이 어긋나면 `tools/privacy/privacy.test.ts`가 실패한다. 이 변경을 PR로 합친다.
-2. 「사람」 Cloudflare 계정 이름을 확인한다. 첫 배포 전에, 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 대시보드에서 본다. 들어 있으면 `workers.dev` 주소를 앱에 쓰지 않고, 이름을 바꾸거나 커스텀 도메인만 쓴다.
+1. 개인정보 문의처는 `privacy@mydav.dev`로 정해져 `tools/privacy/contact.ts`의 `PRIVACY_CONTACT`에 들어 있다. `docs/privacy.md`와 `web/public/privacy/index.html`도 이 값으로 다시 만들었다(`npm run privacy`). 값을 바꿀 때는 `contact.ts`를 고치고 `npm run privacy`, `npm test`를 돌린 뒤 PR로 합친다. 둘이 어긋나면 `tools/privacy/privacy.test.ts`가 실패한다. 개인 이메일이나 전화번호를 넣지 않는다.
+   「사람」 이 주소는 도메인에 Email Routing을 켜야 메일을 받는다. Cloudflare 대시보드의 `mydav.dev` > Email > Email Routing에서 `privacy@mydav.dev` 주소와 받을 곳(destination)을 추가한다. 코드로 할 수 없어서 직접 한다. 켜기 전에는 이 주소로 온 메일이 닿지 않는다.
+2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), Worker의 `workers.dev` 주소는 꺼 두었다(`api/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
 3. 「사람」 저장소 비밀값을 확인한다: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`(배포와 D1 만들기가 쓴다).
    ```
    gh secret list
@@ -64,14 +60,14 @@
    성공하면: 로그에 데이터베이스 UUID가 나온다. 이미 있으면 실패한다(정상).
 6. 「사람」 그 UUID를 `api/wrangler.jsonc`의 `database_id`에 넣고 PR로 합친다(자리표시 `00000000-0000-0000-0000-000000000000` 대신).
    성공하면: `deploy`가 합친 직후 자동으로 돌고 끝까지 초록이다(`api/**`가 바뀌면 돈다).
-7. 「명령」 배포가 됐는지 본다.
+7. 「사람」 도메인을 Worker에 붙인다. 첫 배포가 성공한 뒤 한 번만 한다. Cloudflare 대시보드 → Workers & Pages → `yeongkk` → Settings → Domains & Routes → Add → Custom domain → `mwonmal.mydav.dev`. 이 도메인은 `api/wrangler.jsonc`의 `routes`에 적지 않는다. 배포용 API 토큰에 존(zone) 단위 Workers Routes 권한이 없다고 보기 때문이다. 이걸 붙이기 전에는 Worker에 공개 주소가 없다(`workers.dev`를 꺼 두었다).
+   성공하면: 대시보드에 커스텀 도메인이 활성으로 보인다. 인증서가 붙는 데 몇 분 걸릴 수 있다.
+8. 「명령」 배포가 됐는지 본다.
    ```
-   curl -s https://<워커 주소>/api/health
-   curl -sI https://<워커 주소>/privacy/ | head -1
+   curl -s https://mwonmal.mydav.dev/api/health
+   curl -sI https://mwonmal.mydav.dev/privacy/ | head -1
    ```
-   성공하면: 첫 줄이 `ok`, 둘째가 `HTTP/2 200`이다.
-8. 「사람」 도메인을 Worker에 붙인다. Cloudflare 대시보드의 Workers > `yeongkk` > 설정 > 도메인 및 경로 > 커스텀 도메인(메뉴 이름은 바뀔 수 있다). 도메인의 DNS가 Cloudflare에 있어야 한다.
-   성공하면: `https://<도메인>/` 이 퀴즈를 열고 `https://<도메인>/privacy/` 가 방침을 연다.
+   성공하면: 첫 줄이 `ok`, 둘째가 `HTTP/2 200`이다. `https://mwonmal.mydav.dev/`이 퀴즈를 연다.
 
 ## 3. 단어를 채운다
 
@@ -82,7 +78,7 @@
   npm run add-word
   npm run check
   ```
-  성공하면: `npm run check`가 오류 없이 끝나고, PR을 합치면 배포가 돌아 `https://<도메인>/words.ko-KR.json`에 단어가 보인다.
+  성공하면: `npm run check`가 오류 없이 끝나고, PR을 합치면 배포가 돌아 `https://mwonmal.mydav.dev/words.ko-KR.json`에 단어가 보인다.
 
 ## 4. 아이콘을 바꾼다
 
@@ -108,16 +104,16 @@
      "env": {
        "APP_PROFILE": "production",
        "APP_IDENTIFIER": "<1단계에서 정한 식별자>",
-       "EXPO_PUBLIC_WEB_URL": "https://<도메인>",
+       "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev",
        "EAS_PROJECT_ID": "<eas init 이 알려 준 UUID>"
      }
    }
    ```
-   `preview`도 같은 식별자, `EAS_PROJECT_ID`를 넣고, `EXPO_PUBLIC_WEB_URL`은 도메인을 붙이기 전이면 워커 주소(https)를 써도 된다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
+   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에도 같은 식별자와 `EAS_PROJECT_ID`를 넣는다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
 4. 「명령」 내 컴퓨터에서 먼저 검사한다.
    ```
    cd app
-   EAS_BUILD_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://<도메인> EAS_PROJECT_ID=<UUID> npx expo config --type public
+   EAS_BUILD_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> npx expo config --type public
    ```
    성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다.
 5. 「사람」 Apple Developer 계정(유료)과 Google Play Console 계정이 필요하다. 첫 `eas build`가 인증서를 만들어 주겠다고 물을 때 Apple 계정으로 로그인한다.
@@ -153,7 +149,7 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
    ```
    cd app
    npx eas-cli build --profile production --platform ios
-   APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://<도메인> EAS_PROJECT_ID=<UUID> \
+   APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
      npx eas-cli submit --platform ios --profile production
    ```
    `eas submit`은 프로필의 `env`를 읽지 않아서 변수를 앞에 직접 붙인다. 안 붙이면 식별자가 자리표시로, 프로젝트 아이디가 없는 것으로 읽힌다.
@@ -170,7 +166,7 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
    ```
    cd app
    npx eas-cli build --profile production --platform android
-   APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://<도메인> EAS_PROJECT_ID=<UUID> \
+   APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
      npx eas-cli submit --platform android --profile production
    ```
    (`eas submit`은 프로필의 `env`를 읽지 않는다. 위와 같다.)
@@ -200,10 +196,10 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
 | `APP_IDENTIFIER 모양이 틀려요` | 대문자 · `_` · `-` · 한 마디짜리 · 숫자로 시작하는 마디는 두 OS에서 문제가 된다 | 소문자와 숫자 마디를 점으로 이은 두 마디 이상으로 바꾼다 |
 | `EXPO_PUBLIC_WEB_URL 가 비어 있어요` | 값이 없으면 앱이 `http://localhost:8787`을 연다 | 도메인 주소를 `env`에 적는다 |
 | `EXPO_PUBLIC_WEB_URL 는 https:// 로 시작하고 앱이 읽을 수 있는 주소여야 해요` | 평문 http는 OS가 막고, 한글 도메인 · `_`는 앱이 못 읽어 켜자마자 죽는다 | `https://`로 시작하는 영문 소문자 · 숫자 · `-` · `.` 주소로. 한글 도메인은 `xn--` |
-| `… 주인의 도메인이 아니에요(localhost / IP / workers.dev / 도메인이 아니에요)` | 설치된 앱 안의 주소는 바꿀 수 없다. 내 도메인이어야 서버를 옮길 수 있다 | 2단계 8번에서 붙인 도메인을 쓴다(`preview`는 workers.dev 허용) |
+| `… 주인의 도메인이 아니에요(localhost / IP / workers.dev / 도메인이 아니에요)` | 설치된 앱 안의 주소는 바꿀 수 없다. 내 도메인이어야 서버를 옮길 수 있다 | `https://mwonmal.mydav.dev`를 쓴다(2단계 7번에서 붙인다). `preview` 검사는 workers.dev를 막지 않지만 Worker의 workers.dev 주소는 꺼 두었다 |
 | `EAS_PROJECT_ID 가 없어요` | EAS가 이 빌드를 어느 프로젝트에 넣을지 모른다 | 5단계 2번의 UUID를 `env`에 적는다 |
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
 | 위가 아닌 광고 관련 오류(`AdMob …`, `autolinking.exclude …`) | `app/README.md`의 광고 스위치가 어긋났다 | `app/README.md`의 「광고」 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
 | `eas submit`이나 `eas device:create`가 프로젝트 아이디가 없다거나 식별자가 `app.example.yeongkk`라고 함 | 두 명령은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 8단계 3번) |
-| 웹 배포(`deploy`)가 `개인정보 문의처가 자리표시 … 그대로예요`로 멈춤 | 공개 방침 페이지에 자리표시가 보이는 것을 막는다 | 2단계 1번: `tools/privacy/contact.ts`를 고치고 `npm run privacy`, 합친다 |
+| 웹 배포(`deploy`)가 `개인정보 문의처가 자리표시 … 그대로예요`로 멈춤 | 공개 방침 페이지에 자리표시가 보이는 것을 막는다 | 2단계 1번: `tools/privacy/contact.ts`가 자리표시나 빈 값이 됐다. 실제 문의처로 고치고 `npm run privacy`, 합친다 |

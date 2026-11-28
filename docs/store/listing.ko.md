@@ -21,7 +21,7 @@
 | 카테고리 | 1순위 게임 > 퀴즈, 2순위 교육 | | 제안 |
 | 지원 URL | David가 적는다 | 필수. 실제 연락처로 이어져야 한다 | David가 적는다 |
 | 마케팅 URL | David가 적는다(웹 퀴즈 주소) | 선택 | David가 적는다 |
-| 개인정보 처리방침 URL | `https://<도메인>/privacy/` | 필수 | 도메인은 David가 정한다. 페이지는 이 저장소의 `web/public/privacy/index.html` |
+| 개인정보 처리방침 URL | `https://mwonmal.mydav.dev/privacy/` | 필수 | 페이지는 이 저장소의 `web/public/privacy/index.html` |
 | 저작권 | `<연도> <이름>` | 필수 | David가 적는다 |
 
 Google Play는 앱 이름 30자, 짧은 설명 80자, 긴 설명 4000자다(Play Console 입력칸 기준. 이 도움말 페이지는 읽지 못했다. 입력할 때 화면 한도를 따른다).
@@ -80,7 +80,7 @@ iPad 스크린샷은 필요 없다. `ios.supportsTablet`이 `false`라서 iPhone
 ## David가 적는다 (이 문서의 빈칸 전부)
 
 - 앱 이름 최종 확정. 상표(KIPRIS) 확인 전이다(`docs/decisions.md`의 「아직 안 정한 것」).
-- 지원 URL, 마케팅 URL, 개인정보 처리방침 URL의 도메인.
+- 지원 URL, 마케팅 URL. 개인정보 처리방침 URL은 `https://mwonmal.mydav.dev/privacy/`로 정해졌다.
 - 저작권 표기의 이름.
 - App Review 연락처(이름, 이메일, 전화번호. 전화는 `+82`처럼 국가 번호가 앞에 붙어야 한다).
 - 스크린샷.
