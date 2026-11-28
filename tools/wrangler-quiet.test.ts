@@ -246,6 +246,34 @@ describe("wrangler-quiet 걸러내기", () => {
       expect(out2).toContain("https://mwonmal.mydav.dev");
     });
 
+    it.each([
+      ["{ 줄", "{"],
+      ["} 줄", "}"],
+      ["[ 줄", "["],
+      ["] 줄", "]"],
+      ['" 로 시작하는 줄', '"database_id": "11111111-2222-3333-4444-555555555555"'],
+      ["들여쓴 \" 줄", '      "binding": "DB",'],
+      ["✅ 줄", "✅ Successfully created DB 'yeongkk' in region APAC"],
+      ["🌀 줄", "🌀 Executing on remote database yeongkk"],
+      ["Total Upload 줄", "Total Upload: 1 KiB / gzip: 1 KiB"],
+      ["Uploaded 줄", "Uploaded yeongkk (1.00 sec)"],
+      ["Deployed 줄", "Deployed yeongkk triggers (0.50 sec)"],
+      ["Current Version ID 줄", "Current Version ID: 00000000-0000-0000-0000-000000000001"],
+      ["Published 줄", "Published yeongkk (0.50 sec)"],
+    ])("성공이면 %s 에서 구역을 닫고 그 줄부터 남긴다 (뜻: 이 표시를 빼면 잡힘)", (_name, row) => {
+      const out = filter(0, lines(...whoami, row, "TAIL"));
+      expect(out).not.toContain("my-secret-team");
+      expect(out).toContain(row);
+      expect(out).toContain("TAIL");
+    });
+
+    it("실패(1)에서는 결과 줄이 구역을 닫지 않는다 (뜻: 성공 전용 조건을 빼면 잡힘)", () => {
+      const out = filter(1, lines(...whoami, "Deployed yeongkk triggers", "SECRET after deployed", "🪵  Logs were written to x", "after"));
+      expect(out).not.toContain("SECRET after deployed");
+      expect(out).not.toContain("Deployed yeongkk triggers");
+      expect(out).toContain("after");
+    });
+
     it("구역 밖의 표 줄은 성공이면 남긴다 (d1 migrations 표)", () => {
       const migrations = [
         "Migrations to be applied:",
