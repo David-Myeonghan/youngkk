@@ -7,6 +7,7 @@ name: deploy
 on:
   push:
     branches: [main]
+    # 배포되는 코드가 import 하는 폴더와 배포 잡이 읽는 것만 둔다. tools/privacy/privacy.test.ts 가 import 를 따라가 빠진 것과 남는 것을 잡는다.
     paths:
       - "config/**"
       - "registry/**"
@@ -17,6 +18,9 @@ on:
       - "quiz-state/**"
       - "telemetry/**"
       - "api/**"
+      - "tools/privacy/**"
+      - "tools/support/**"
+      - "scripts/ci/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy.yml"

@@ -1,3 +1,4 @@
+import { isWordLocale } from "../../registry/word-rules";
 import { json } from "./http";
 
 export const MAX_BODY_BYTES = 16384;
@@ -52,14 +53,13 @@ export const readJsonObject = async (request: Request): Promise<Parsed<JsonObjec
 };
 
 const ANON_ID = /^[A-Za-z0-9_-]{8,64}$/;
-const LOCALE = /^[a-z]{2}-[A-Z]{2}$/;
 const APP_VERSION = /^[0-9A-Za-z.+-]{1,32}$/;
 
 export const parseAnonId = (value: unknown): string | null =>
   typeof value === "string" && ANON_ID.test(value) ? value : null;
 
-export const parseLocale = (value: unknown): string | null =>
-  typeof value === "string" && LOCALE.test(value) ? value : null;
+// 로케일 모양은 단어 규칙의 것 하나만 쓴다. 관리 API 의 넣기(parseWord)와 목록 · 상태 바꾸기가 같은 로케일을 받아야 넣은 단어를 게시할 수 있다.
+export const parseLocale = (value: unknown): string | null => (isWordLocale(value) ? value : null);
 
 export const parseHost = (value: unknown): "app" | "browser" | null =>
   value === "app" || value === "browser" ? value : null;

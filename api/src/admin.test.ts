@@ -155,6 +155,23 @@ describe("GET /api/admin/words", () => {
   });
 });
 
+describe("세 관리 길의 로케일 판정", () => {
+  // 넣기(PUT)가 받는 로케일을 목록 · 상태 바꾸기가 막으면, 넣은 단어를 게시할 수 없다. 반대면 없는 로케일을 묻게 된다.
+  it("넣기 · 목록 · 상태 바꾸기가 같은 로케일만 받는다", async () => {
+    for (const locale of ["ko-KR", "en-US", "ko", "ko-kr", "KO-KR", "kor-KR", "ko_KR", "ko-KRX", "ko-KR\n", ""]) {
+      await clearWords();
+      const put = (await putWord(sampleWord({ locale }))).status;
+      expect([201, 400], locale).toContain(put);
+      const accepted = put === 201;
+      const list = await admin(`/api/admin/words?locale=${encodeURIComponent(locale)}&status=all`);
+      expect(list.status === 200, `목록 ${JSON.stringify(locale)}`).toBe(accepted);
+      const status = await setStatus(["gatsaeng"], "active", locale);
+      expect(status.status === 200, `상태 ${JSON.stringify(locale)}`).toBe(accepted);
+      if (accepted) expect(await status.json()).toEqual({ changed: 1, missing: [] });
+    }
+  });
+});
+
 describe("POST /api/admin/words/status", () => {
   it("바뀐 수와 없는 아이디를 돌려준다(이미 그 상태인 것은 세지 않는다)", async () => {
     await putWord(sampleWord());

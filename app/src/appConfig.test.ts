@@ -58,6 +58,11 @@ describe("app.config.ts", () => {
     expect(plugins.has("expo-tracking-transparency")).toBe(true);
   });
 
+  it("안드로이드 자동 백업을 끈다 (뜻: 기기에 둔 기록이 계정 백업으로 나가지 않는다)", async () => {
+    const config = await load({});
+    expect(config.android?.allowBackup).toBe(false);
+  });
+
   it("식별자는 APP_IDENTIFIER 한 곳에서 두 OS 로 간다", async () => {
     const config = await load({ APP_IDENTIFIER: "kr.mynmal.app" });
     expect([config.ios?.bundleIdentifier, config.android?.package]).toEqual(["kr.mynmal.app", "kr.mynmal.app"]);
