@@ -3,7 +3,7 @@ import type { Word } from "../../../quiz-core/types";
 import type { Progress } from "../../../quiz-state/progress";
 import type { RoundState } from "./roundFlow";
 import type { History } from "../history/history";
-import { HOME_COPY, NOTICE, homeModel } from "./homeModel";
+import { CONSENT_COPY, HOME_COPY, NOTICE, homeModel, showConsentCard } from "./homeModel";
 
 const word = (i: number): Word => ({ id: `w${i}`, word: `단어${i}`, meaning: `뜻${i}`, examples: [], addedAt: "2026-01-01" });
 const WORDS = Array.from({ length: 12 }, (_, i) => word(i));
@@ -85,5 +85,27 @@ describe("homeModel", () => {
   it("알림 한 줄은 받은 그대로", () => {
     expect(homeModel({ words: WORDS, round: none, history: EMPTY, notice: NOTICE.wordsChanged }).notice).toBe(NOTICE.wordsChanged);
     expect(homeModel({ words: WORDS, round: none, history: EMPTY, notice: null }).notice).toBeNull();
+  });
+});
+
+describe("사용 기록 동의 카드", () => {
+  it("아직 답하지 않았고 추적 허용 창이 끝났을 때만 보인다", () => {
+    expect(showConsentCard("unasked", true)).toBe(true);
+    expect(showConsentCard("unasked", false)).toBe(false);
+  });
+
+  it.each(["granted", "denied"] as const)("%s 를 고른 뒤에는 다시 보이지 않는다", (consent) => {
+    expect(showConsentCard(consent, true)).toBe(false);
+    expect(showConsentCard(consent, false)).toBe(false);
+  });
+
+  it("카드 글. 두 버튼은 「보내기」 · 「안 보내기」이고 어디에도 「추적」이 없다", () => {
+    expect(CONSENT_COPY).toEqual({
+      question: "사용 기록을 보내서 문제를 고르는 데 써도 될까요?",
+      detail: "어느 화면을 열었는지와 문제를 맞혔는지만 보내요. 이름 · 연락처 · 위치는 없어요.",
+      yes: "보내기",
+      no: "안 보내기",
+    });
+    expect(Object.values(CONSENT_COPY).join(" ")).not.toContain("추적");
   });
 });
