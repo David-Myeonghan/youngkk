@@ -10,8 +10,12 @@ export interface ResultRow {
   word: string;
   meaning: string;
   correct: boolean;
-  mark: "맞힘" | "틀림";
-  label: string;
+}
+
+/** 단어 줄의 맞힘 · 틀림 표시와 화면 읽기 글. 결과의 이번 판 줄과 단어장의 줄이 같은 것을 쓴다. */
+export function markOf(word: string, correct: boolean): { mark: "맞힘" | "틀림"; label: string } {
+  const mark = correct ? "맞힘" : "틀림";
+  return { mark, label: `${word}, ${mark}` };
 }
 
 export interface ResultModel {
@@ -32,8 +36,7 @@ export function resultModel(progress: Progress, words: Word[], origin: string): 
   const rows = progress.answers.flatMap((a): ResultRow[] => {
     const word = byId.get(a.wordId);
     if (word === undefined) return [];
-    const mark = a.correct ? "맞힘" : "틀림";
-    return [{ wordId: word.id, word: word.word, meaning: word.meaning, correct: a.correct, mark, label: `${word.word}, ${mark}` }];
+    return [{ wordId: word.id, word: word.word, meaning: word.meaning, correct: a.correct }];
   });
   return {
     score: `${correct} / ${total}`,

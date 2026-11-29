@@ -1,19 +1,21 @@
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
-import { useCallback, useRef } from "react";
+import { useIsFocused } from "@react-navigation/native";
 import { View } from "react-native";
 import { match } from "ts-pattern";
 import { loadHistory } from "../history/history";
-import type { StackScreenProps } from "../navigation/types";
+import { useRoundStarter } from "../navigation/actions";
+import type { TabScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { HOME_COPY, NOTICE, homeModel } from "../quiz/homeModel";
-import { beginRound, checkResume, roundState } from "../quiz/roundFlow";
+import { beginReview, beginRound, checkResume, roundState } from "../quiz/roundFlow";
+import { SETTINGS_COPY } from "../settings/model";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
-import { Screen } from "../ui/Screen";
+import { GearMark } from "../ui/Marks";
+import { BarButton, Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
 
-export function HomeScreen({ navigation }: StackScreenProps<"Home">) {
+export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   const session = useQuizSession();
   const palette = usePalette();
   // 판을 끝내고 돌아오면 기록 줄이 바뀌어야 하므로, 화면에 다시 올 때마다 저장소에서 읽는다.
@@ -26,24 +28,9 @@ export function HomeScreen({ navigation }: StackScreenProps<"Home">) {
   });
 
   // 두 번 눌러도 판은 하나만 만든다. 홈에 다시 오면 풀린다.
-  const leaving = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      leaving.current = false;
-    }, []),
-  );
-  const once = (fn: () => void) => {
-    if (leaving.current) return;
-    leaving.current = true;
-    fn();
-  };
-
-  const start = () =>
-    once(() => {
-      session.setProgress(beginRound(session.store, session.words, Date.now()));
-      session.setNotice(null);
-      navigation.navigate("Question", { index: 0 });
-    });
+  const { once, start: startRound } = useRoundStarter();
+  const { review } = model;
+  const start = () => startRound(() => beginRound(session.store, session.words, Date.now()));
 
   // 「이어 풀기」 · 「결과 보기」: 홈을 띄운 뒤 시간이 지났을 수 있어서 누르는 순간 저장소에서 다시 본다.
   const goOn = () =>
@@ -74,6 +61,11 @@ export function HomeScreen({ navigation }: StackScreenProps<"Home">) {
 
   return (
     <Screen
+      corner={
+        <BarButton testID="home-settings" label={SETTINGS_COPY.title} onPress={() => navigation.navigate("Settings")}>
+          <GearMark color={palette.muted} hole={palette.background} />
+        </BarButton>
+      }
       footer={
         <>
           <Button
@@ -85,6 +77,14 @@ export function HomeScreen({ navigation }: StackScreenProps<"Home">) {
               .exhaustive()}
           />
           {model.restart && <Button testID="home-restart" kind="secondary" label={HOME_COPY.restart} onPress={start} />}
+          {review !== null && (
+            <Button
+              testID="home-review"
+              kind="secondary"
+              label={review.label}
+              onPress={() => startRound(() => beginReview(session.store, review.wordIds, Date.now()))}
+            />
+          )}
         </>
       }
     >

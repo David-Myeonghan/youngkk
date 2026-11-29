@@ -3,6 +3,7 @@ import { AccessibilityInfo, View } from "react-native";
 import { isNew } from "../../../quiz-core/round";
 import { roundDay } from "../../../quiz-state/session";
 import { answerHaptic } from "../native/haptics";
+import { goHome } from "../navigation/actions";
 import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { REVEAL_MS, position, questionModel } from "../quiz/questionModel";
@@ -28,7 +29,7 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
   useEffect(() => {
     if (!broken) return;
     if (progress !== null) session.abandon();
-    navigation.popToTop();
+    goHome(navigation);
   }, [broken, progress, session, navigation]);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
   };
 
   return (
-    <Screen topBar={{ title: where.text, titleLabel: where.label, onClose: () => navigation.popToTop() }}>
+    <Screen topBar={{ kind: "round", title: where.text, titleLabel: where.label, onClose: () => goHome(navigation) }}>
       <Segments index={index} total={total} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginBottom: SPACE.md }}>
         {isNew(word, roundDay(progress)) && (
