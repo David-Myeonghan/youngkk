@@ -26,8 +26,8 @@ function toRecord(raw: unknown): WordRecord | null {
   return { last, at, favorite };
 }
 
-// 단어 아이디가 "constructor" · "__proto__" 같아도 Object 의 것을 기록으로 읽지 않는다.
-const recordOf = (history: History, wordId: string): WordRecord | undefined =>
+/** 단어 하나의 기록. 아이디가 "constructor" · "__proto__" 같아도 Object 의 것을 기록으로 읽지 않는다. */
+export const recordOf = (history: History, wordId: string): WordRecord | undefined =>
   Object.hasOwn(history.words, wordId) ? history.words[wordId] : undefined;
 
 // 계산된 키로 펼쳐 만든다. 대입(words[id] = …)은 "__proto__" 에서 원형을 바꾼다.

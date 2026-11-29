@@ -1,7 +1,8 @@
 import type { Word } from "../../../quiz-core/types";
 import { match } from "ts-pattern";
-import { summary, wrongWordIds, type History } from "../history/history";
+import { summary, type History } from "../history/history";
 import { CARD_COPY } from "./questionModel";
+import { reviewEntry, type ReviewEntry } from "./review";
 import type { RoundState } from "./roundFlow";
 
 // 웹 홈(web/src/activities/Home.tsx)과 같은 글.
@@ -23,14 +24,13 @@ export interface HomeModel {
   restart: boolean;
   /** 푼 판 수 · 아는 말 수 한 줄. 아무것도 풀지 않았으면 null. */
   record: string | null;
-  /** 지금 목록에 있는, 마지막에 틀린 단어 수. 없으면 null. */
-  review: { count: number } | null;
+  /** 「틀린 단어 다시 풀기 (n)」과 그 단어들. 틀린 단어가 없으면 null. */
+  review: ReviewEntry | null;
   notice: string | null;
 }
 
 export function homeModel({ words, round, history, notice }: HomeInput): HomeModel {
   const { rounds, known, seen } = summary(history);
-  const wrong = wrongWordIds(history, words).length;
   return {
     primary: match(round)
       .with({ kind: "none" }, () => ({ kind: "start" as const, label: HOME_COPY.start }))
@@ -43,7 +43,7 @@ export function homeModel({ words, round, history, notice }: HomeInput): HomeMod
       .exhaustive(),
     restart: round.kind !== "none",
     record: rounds > 0 || seen > 0 ? `지금까지 ${rounds}판 풀었고, 아는 말은 ${known}개예요.` : null,
-    review: wrong > 0 ? { count: wrong } : null,
+    review: reviewEntry(history, words),
     notice,
   };
 }
