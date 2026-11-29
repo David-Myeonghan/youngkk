@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HTML_CACHE_CONTROL, rejectMalformedUrl, revalidateHtml, serveEdge } from "./edge";
+import { HTML_CACHE_CONTROL, rejectMalformedUrl, revalidateHtml, serveEdge, withNoindex } from "./edge";
+import { NOINDEX_ROBOTS_TAG } from "./noindex";
 
 describe("rejectMalformedUrl", () => {
   it("깨진 경로는 400 BAD_URL", async () => {
@@ -37,8 +38,36 @@ describe("revalidateHtml", () => {
   });
 });
 
+describe("withNoindex", () => {
+  const page = () => new Response("<p>", { status: 404, statusText: "Not Found", headers: { "content-type": "text/html", etag: '"a"' } });
+
+  it("NOINDEX 가 \"1\" 이면 X-Robots-Tag 를 달고, 상태 · 본문 · 다른 머리말은 그대로 둔다", async () => {
+    const res = withNoindex(page(), "1");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(res.status).toBe(404);
+    expect(res.statusText).toBe("Not Found");
+    expect(res.headers.get("content-type")).toBe("text/html");
+    expect(res.headers.get("etag")).toBe('"a"');
+    expect(await res.text()).toBe("<p>");
+  });
+
+  it("머리말을 바꿀 수 없는 응답(fetch · 캐시가 준 것)에도 단다", () => {
+    const frozen = Response.redirect("https://x.test/", 302);
+    expect(withNoindex(frozen, "1").headers.get("x-robots-tag")).toBe(NOINDEX_ROBOTS_TAG);
+  });
+
+  it.each([undefined, "", "0", "true"])("NOINDEX 가 %j 이면 받은 응답을 그대로 돌려준다", (flag) => {
+    const res = page();
+    expect(withNoindex(res, flag)).toBe(res);
+    expect(res.headers.has("x-robots-tag")).toBe(false);
+  });
+});
+
 describe("serveEdge — Worker 가 요청 하나를 받는 길", () => {
-  function setup(respond: (req: Request) => Response = () => new Response("<p>", { headers: { "content-type": "text/html" } })) {
+  function setup(
+    respond: (req: Request) => Response = () => new Response("<p>", { headers: { "content-type": "text/html" } }),
+    noindex: string | undefined = undefined,
+  ) {
     const store = new Map<string, Response>();
     const seen: Request[] = [];
     const pending: Promise<unknown>[] = [];
@@ -49,6 +78,7 @@ describe("serveEdge — Worker 가 요청 하나를 받는 길", () => {
         delete: async (key: RequestInfo | URL) => store.delete(String(key)),
       },
       now: () => 0,
+      noindex,
       waitUntil: (p: Promise<unknown>) => void pending.push(p),
       next: async (req: Request) => {
         seen.push(req);
@@ -105,5 +135,27 @@ describe("serveEdge — Worker 가 요청 하나를 받는 길", () => {
       () => new Response("<p>", { headers: { "content-type": "text/html", "cache-control": "s-maxage=31536000" } }),
     );
     expect((await send("https://x.test/")).headers.get("cache-control")).toBe(HTML_CACHE_CONTROL);
+  });
+
+  it("NOINDEX 가 \"1\" 이면 깨진 주소의 400 · 캐시를 거친 MISS 와 HIT · 캐시하지 않는 응답 모두 X-Robots-Tag 를 단다", async () => {
+    const { send } = setup(undefined, "1");
+    const responses = [
+      await send("https://x.test/%ff"),
+      await send("https://x.test/w/gatsaeng"),
+      await send("https://x.test/w/gatsaeng"),
+      await send("https://x.test/api/health"),
+    ];
+    expect(responses.map((r) => [r.status, r.headers.get("x-yk-cache"), r.headers.get("x-robots-tag")])).toEqual([
+      [400, null, NOINDEX_ROBOTS_TAG],
+      [200, "MISS", NOINDEX_ROBOTS_TAG],
+      [200, "HIT", NOINDEX_ROBOTS_TAG],
+      [200, null, NOINDEX_ROBOTS_TAG],
+    ]);
+  });
+
+  it("NOINDEX 가 없으면 어느 응답에도 X-Robots-Tag 가 없다", async () => {
+    const { send } = setup();
+    for (const url of ["https://x.test/%ff", "https://x.test/w/gatsaeng", "https://x.test/w/gatsaeng", "https://x.test/"])
+      expect((await send(url)).headers.has("x-robots-tag")).toBe(false);
   });
 });
