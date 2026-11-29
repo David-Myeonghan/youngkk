@@ -4,17 +4,32 @@
 // fetch 가 던진 문구에 주소가 섞여 와도 결과에 담기 전에 지운다.
 import { WEAK_ETAG } from "../../api/src/etag";
 import { dayOf } from "../../api/src/time";
+import type { Word } from "../../registry/word-rules";
+import { escapeHtml } from "../../tools/privacy/render";
 
-export type SmokeContext = { base: string; fetch: typeof fetch; statsToken?: string };
-export type Check = { name: string; run(ctx: SmokeContext): Promise<void> };
-export type CheckResult = { name: string; ok: true } | { name: string; ok: false; error: string };
+/** 기다리는 확인(게시한 단어가 목록에 보이기까지)이 쓰는 시계. 시험에서는 흐르지 않는 시계로 바꾼다. */
+export type Clock = { now(): number; sleep(ms: number): Promise<void> };
+export const realClock: Clock = { now: () => Date.now(), sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
+
+/** adminToken 이 있으면 관리 흐름(adminChecks)까지 돈다. */
+export type SmokeContext = { base: string; fetch: typeof fetch; statsToken?: string; adminToken?: string; clock: Clock };
+/** run 이 글을 돌려주면 판정에 쓰지 않는 기록으로 결과에 남긴다(`SMOKE info …`). */
+export type Check = { name: string; run(ctx: SmokeContext): Promise<void | string> };
+export type CheckResult = { name: string; ok: true; info?: string } | { name: string; ok: false; error: string };
 
 /** `/` 가 받아야 하는 캐시 머리말: 브라우저 · 중간 캐시가 배포 뒤 옛 화면을 붙잡지 않게 매번 다시 묻는다. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
 const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
-/** 단어 응답도 매번 다시 묻는다(게시하면 바로 보이게). ETag 로 304 를 받아 본문을 아낀다. */
+/** 단어 응답도 브라우저 · 중간 캐시가 매번 다시 묻는다(담아 두는 것은 Worker 의 가장자리 캐시뿐이다). ETag 로 304 를 받아 본문을 아낀다. */
 const WORDS_CACHE_CONTROL = HTML_CACHE_CONTROL;
 /** 한 요청이 이보다 오래 걸리면 실패로 본다. 멈춘 요청 하나가 CI 를 붙잡지 않게 한다. */
 const REQUEST_TIMEOUT_MS = 15_000;
+/**
+ * 게시한 단어가 /words.ko-KR.json 에 보이기를 기다리는 최대 시간. 가장자리 캐시가 단어 목록을 60초 동안 다시 읽지 않으므로
+ * (web/server/edge-cache.ts 의 FRESH_MS) 그보다 넉넉히 기다린다. 쿼리를 붙여도 캐시 열쇠에서 떼므로 캐시를 비켜 갈 수 없다.
+ * 몇 초 만에 보였는지를 기록으로 남긴다. 0초면 캐시가 돌지 않은 것이다.
+ */
+const LISTED_DEADLINE_MS = 75_000;
+const LISTED_POLL_MS = 5_000;
 
 class CheckFailed extends Error {}
 
@@ -53,6 +68,59 @@ export function eventBody(at: number): string {
 }
 
 type StatsDay = { day?: unknown; opened?: unknown };
+
+/** 관리 흐름이 넣고 게시했다가 끝에 내리는 시험 단어. 다른 사이트의 https 출처 둘이라 사람이 넣는 단어 규칙을 지난다. */
+export const SMOKE_FIXTURE: Word = {
+  id: "smoke-fixture",
+  locale: "ko-KR",
+  kind: "word",
+  word: "스모크확인용말",
+  meaning: "배포 확인 목록이 넣었다 내리는 시험 단어",
+  examples: ["스모크확인용말 하나 넣어 봐요", "배포 때마다 스모크확인용말이 보여요"],
+  funnyWrong: ["연기 나는 말"],
+  sources: ["https://example.com/a", "https://example.org/b"],
+  addedBy: "human",
+  addedAt: "2026-11-29",
+  status: "draft",
+};
+/** 같은 말을 다른 아이디로 넣는다. D1 의 유일 색인이 막아 409 DUPLICATE 가 와야 한다. 들어가지 않으니 지울 것도 없다. */
+const DUPLICATE_ID = "smoke-fixture-dup";
+const FIXTURE_PAGE = `/w/${SMOKE_FIXTURE.id}`;
+/** 단어 페이지가 받아야 하는 제목. 서버 코드에서 가져오지 않고 따로 적어야 확인이 된다. */
+const FIXTURE_TITLE = `${SMOKE_FIXTURE.word} 뜻 — 뭔말이야`;
+
+function adminInit(ctx: SmokeContext, method: string, body: unknown): RequestInit {
+  return {
+    method,
+    headers: { Authorization: `Bearer ${ctx.adminToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+const putWord = (ctx: SmokeContext, word: Word) => call(ctx, "/api/admin/words", adminInit(ctx, "PUT", { word }));
+
+async function setFixtureStatus(ctx: SmokeContext, status: "active" | "retired"): Promise<void> {
+  const res = await call(ctx, "/api/admin/words/status", adminInit(ctx, "POST", { locale: SMOKE_FIXTURE.locale, ids: [SMOKE_FIXTURE.id], status }));
+  expectStatus(res, `POST /api/admin/words/status(${status})`, 200);
+}
+
+/** 단어 목록에 시험 단어가 있는지. */
+async function fixtureListed(ctx: SmokeContext): Promise<boolean> {
+  const res = await get(ctx, "/words.ko-KR.json", 200);
+  const body = (await res.json().catch(() => null)) as { words?: { id?: unknown }[] } | null;
+  if (!Array.isArray(body?.words)) fail("GET /words.ko-KR.json: words 가 목록이 아님");
+  return body.words.some((w) => w.id === SMOKE_FIXTURE.id);
+}
+
+/** `<meta property="og:…" content="…">` 의 content(HTML 그대로). 없으면 null. */
+function ogContent(html: string, property: string): string | null {
+  for (const tag of html.match(/<meta\s[^>]*>/g) ?? []) {
+    if (!tag.includes(`property="${property}"`)) continue;
+    const content = /\scontent="([^"]*)"/.exec(tag);
+    if (content !== null) return content[1];
+  }
+  return null;
+}
 
 export const checks: Check[] = [
   {
@@ -159,6 +227,83 @@ export const checks: Check[] = [
       if (opened < 1) fail(`GET /api/stats: 오늘 opened ${opened} (기대 1 이상)`);
     },
   },
+  {
+    name: "word-missing",
+    async run(ctx) {
+      await get(ctx, "/w/smoke-missing-word", 404);
+    },
+  },
+  {
+    name: "support",
+    async run(ctx) {
+      const res = await get(ctx, "/support/", 200);
+      if (!/<title>[^<]*지원[^<]*<\/title>/.test(await res.text())) fail("GET /support/: 제목에 「지원」이 없음");
+    },
+  },
+];
+
+/**
+ * 관리 토큰이 있을 때만 도는 흐름. 시험 단어를 넣고 게시해 공개 응답과 단어 페이지에서 보고, 같은 말이 막히는지 본 뒤 내린다.
+ * 하나가 실패해도 다음 줄은 돈다(runChecks). 그래서 마지막 내리기는 앞이 실패해도 돈다.
+ */
+export const adminChecks: Check[] = [
+  {
+    name: "word-put",
+    async run(ctx) {
+      const res = await putWord(ctx, SMOKE_FIXTURE);
+      // 지난 실행이 넣어 둔 것이 있으면 내용만 바뀌어 200 이다.
+      if (res.status !== 201 && res.status !== 200) fail(`PUT /api/admin/words: 상태 ${res.status} (기대 201 또는 200)`);
+    },
+  },
+  {
+    name: "word-publish",
+    async run(ctx) {
+      await setFixtureStatus(ctx, "active");
+    },
+  },
+  {
+    name: "word-listed",
+    async run(ctx) {
+      const start = ctx.clock.now();
+      for (;;) {
+        if (await fixtureListed(ctx)) return `words-visible-after ${Math.round((ctx.clock.now() - start) / 1000)}s`;
+        if (ctx.clock.now() - start >= LISTED_DEADLINE_MS) break;
+        await ctx.clock.sleep(LISTED_POLL_MS);
+      }
+      fail(`GET /words.ko-KR.json: 게시한 ${SMOKE_FIXTURE.id} 가 ${LISTED_DEADLINE_MS / 1000}초 안에 목록에 나오지 않음`);
+    },
+  },
+  {
+    name: "word-page",
+    async run(ctx) {
+      const first = await get(ctx, FIXTURE_PAGE, 200);
+      const html = await first.text();
+      if (!html.includes(escapeHtml(SMOKE_FIXTURE.meaning))) fail(`GET ${FIXTURE_PAGE}: 뜻이 페이지에 없음`);
+      if (!html.includes(`<title>${escapeHtml(FIXTURE_TITLE)}</title>`)) fail(`GET ${FIXTURE_PAGE}: <title> 이 「${FIXTURE_TITLE}」 가 아님`);
+      if (ogContent(html, "og:title") !== escapeHtml(FIXTURE_TITLE)) fail(`GET ${FIXTURE_PAGE}: og:title 이 「${FIXTURE_TITLE}」 가 아님`);
+      // staging 은 도메인 설정(SITE_ORIGIN)이 없어 요청이 온 주소로 절대 주소를 만든다.
+      const wantUrl = `${new URL(ctx.base).origin}${FIXTURE_PAGE}`;
+      if (ogContent(html, "og:url") !== wantUrl) fail(`GET ${FIXTURE_PAGE}: og:url 이 이 주소의 단어 페이지가 아님`);
+      // 판정에 쓰지 않는다. workers.dev 에서 Cache API 가 도는지 재는 값이다.
+      const second = await get(ctx, FIXTURE_PAGE, 200);
+      await second.body?.cancel();
+      return `edge-cache ${first.headers.get("x-yk-cache") ?? "none"}/${second.headers.get("x-yk-cache") ?? "none"}`;
+    },
+  },
+  {
+    name: "word-duplicate",
+    async run(ctx) {
+      const res = await putWord(ctx, { ...SMOKE_FIXTURE, id: DUPLICATE_ID });
+      expectStatus(res, "PUT /api/admin/words(같은 말, 다른 아이디)", 409);
+      await expectCode(res, "PUT /api/admin/words(같은 말, 다른 아이디)", "DUPLICATE");
+    },
+  },
+  {
+    name: "word-retire",
+    async run(ctx) {
+      await setFixtureStatus(ctx, "retired");
+    },
+  },
 ];
 
 /** 던진 것을 한 줄로. Node 의 fetch 는 「fetch failed」만 주고 까닭(연결 거부 · DNS 등)은 cause 에 둔다. */
@@ -184,13 +329,13 @@ function scrub(text: string, base: string): string {
     .reduce((out, secret) => out.split(secret).join("[주소]"), text);
 }
 
-/** 목록을 차례로 돌린다. 하나가 실패하거나 던져도 나머지는 계속 돈다. */
-export async function runChecks(ctx: SmokeContext, list: Check[] = checks): Promise<CheckResult[]> {
+/** 목록을 차례로 돌린다. 하나가 실패하거나 던져도 나머지는 계속 돈다. 목록을 주지 않으면 늘 보는 것에, 관리 토큰이 있으면 관리 흐름을 더한다. */
+export async function runChecks(ctx: SmokeContext, list: Check[] = ctx.adminToken === undefined ? checks : [...checks, ...adminChecks]): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
   for (const check of list) {
     try {
-      await check.run(ctx);
-      results.push({ name: check.name, ok: true });
+      const info = await check.run(ctx);
+      results.push(info === undefined ? { name: check.name, ok: true } : { name: check.name, ok: true, info: scrub(info, ctx.base) });
     } catch (error) {
       results.push({ name: check.name, ok: false, error: scrub(describeError(error), ctx.base) });
     }

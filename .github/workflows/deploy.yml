@@ -82,13 +82,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk-staging --env staging --remote
-      # 통계 · 관리 토큰은 실행마다 새로 만든다. 저장소 비밀값(실서버 토큰)을 staging 에 쓰지 않는다.
+      # 통계 토큰은 실행마다 새로 만든다. 실서버 토큰(STATS_TOKEN · ADMIN_TOKEN 비밀값)은 staging 에 쓰지 않는다.
+      # 관리 토큰은 staging 전용 비밀값 STAGING_ADMIN_TOKEN 이 있으면 그것(사람이 npm run word 로 staging 에 단어를 넣을 수 있게),
+      # 없으면 실행마다 새로 만든다. 어느 쪽이든 확인 목록의 관리 흐름이 쓰도록 파일로 넘기고, 마지막 단계가 지운다.
       # 출력은 파일에 받아 주소를 뽑고 가린 뒤에야 wrangler-quiet 걸러내기를 거쳐 화면에 낸다.
       - name: staging 에 올리기
         working-directory: web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STAGING_ADMIN_TOKEN: ${{ secrets.STAGING_ADMIN_TOKEN }}
         run: |
           umask 077
           secrets_file="$RUNNER_TEMP/staging-secrets.json"
@@ -97,8 +100,13 @@ jobs:
           token="$(openssl rand -hex 16)"
           echo "::add-mask::$token"
           printf '%s' "$token" > "$RUNNER_TEMP/stats-token"
-          admin_token="$(openssl rand -hex 16)"
+          if [ -n "$STAGING_ADMIN_TOKEN" ]; then
+            admin_token="$STAGING_ADMIN_TOKEN"
+          else
+            admin_token="$(openssl rand -hex 16)"
+          fi
           echo "::add-mask::$admin_token"
+          printf '%s' "$admin_token" > "$RUNNER_TEMP/admin-token"
           jq -n --arg t "$token" --arg a "$admin_token" '{STATS_TOKEN: $t, ADMIN_TOKEN: $a}' > "$secrets_file"
           code=0
           npm exec --no -- wrangler deploy --env staging --secrets-file "$secrets_file" > "$out" 2>&1 || code=$?
@@ -141,12 +149,14 @@ jobs:
           done
           echo "::error::${limit}초 안에 새로 올린 staging 이 이번 실행의 토큰을 받지 않았습니다(마지막 상태 $code, $tries 번 시도)."
           exit 1
+      # 관리 토큰을 주므로 시험 단어(smoke-fixture)를 넣고 게시해 단어 목록 · 단어 페이지에서 보고, 같은 말이 막히는지 본 뒤 내린다.
+      # 단어 목록은 가장자리 캐시가 60초 동안 다시 읽지 않아 최대 75초를 기다린다. x-yk-cache 값은 기록(SMOKE info)으로만 남는다.
       - name: staging 확인 목록
         working-directory: web
-        run: npx tsx smoke/run.ts --base-file "$RUNNER_TEMP/base-url" --stats-token-file "$RUNNER_TEMP/stats-token"
+        run: npx tsx smoke/run.ts --base-file "$RUNNER_TEMP/base-url" --stats-token-file "$RUNNER_TEMP/stats-token" --admin-token-file "$RUNNER_TEMP/admin-token"
       - name: 주소 · 토큰 파일 지우기
         if: always()
-        run: rm -f "$RUNNER_TEMP/base-url" "$RUNNER_TEMP/stats-token"
+        run: rm -f "$RUNNER_TEMP/base-url" "$RUNNER_TEMP/stats-token" "$RUNNER_TEMP/admin-token"
 
   production:
     needs: staging

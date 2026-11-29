@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { checks } from "./checks";
-import { FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
+import { adminChecks, checks } from "./checks";
+import { FAKE_ADMIN_TOKEN, FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
 
 const tsx = fileURLToPath(new URL("../../node_modules/.bin/tsx", import.meta.url));
 const runScript = fileURLToPath(new URL("./run.ts", import.meta.url));
@@ -26,7 +26,7 @@ async function serve(overrides: FakeOverrides = {}): Promise<string> {
     req.on("end", () => {
       const headers = new Headers();
       for (const [key, value] of Object.entries(req.headers)) if (typeof value === "string") headers.set(key, value);
-      const out = site({ method: req.method ?? "GET", path: req.url ?? "/", headers, body });
+      const out = site({ method: req.method ?? "GET", origin: `http://${req.headers.host}`, path: req.url ?? "/", headers, body });
       res.writeHead(out.status, out.headers);
       res.end(out.body ?? "");
     });
@@ -46,13 +46,15 @@ function run(args: string[]): Promise<{ code: number; stdout: string; stderr: st
   });
 }
 
-function files(base: string, token?: string): { baseFile: string; tokenFile: string } {
+function files(base: string, token?: string, admin?: string): { baseFile: string; tokenFile: string; adminFile: string } {
   const dir = mkdtempSync(join(tmpdir(), "smoke-run-"));
   const baseFile = join(dir, "base-url");
   const tokenFile = join(dir, "stats-token");
+  const adminFile = join(dir, "admin-token");
   writeFileSync(baseFile, `${base}\n`);
   if (token !== undefined) writeFileSync(tokenFile, token);
-  return { baseFile, tokenFile };
+  if (admin !== undefined) writeFileSync(adminFile, admin);
+  return { baseFile, tokenFile, adminFile };
 }
 
 describe("smoke/run.ts", () => {
@@ -84,6 +86,28 @@ describe("smoke/run.ts", () => {
     const out = await run(["--base-file", baseFile, "--stats-token-file", tokenFile]);
     expect(out.code).toBe(2);
     expect(out.stderr).toContain("--stats-token-file");
+    expect(out.stdout).not.toContain("SMOKE");
+  });
+
+  it("관리 토큰 파일을 주면 관리 흐름까지 돌고 기록 줄(SMOKE info)을 찍는다. 토큰은 찍지 않는다", async () => {
+    const base = await serve();
+    const { baseFile, tokenFile, adminFile } = files(base, FAKE_STATS_TOKEN, FAKE_ADMIN_TOKEN);
+    const out = await run(["--base-file", baseFile, "--stats-token-file", tokenFile, "--admin-token-file", adminFile]);
+    expect(out.code).toBe(0);
+    for (const check of adminChecks) expect(out.stdout).toContain(`SMOKE ok ${check.name}\n`);
+    expect(out.stdout).toContain("SMOKE info words-visible-after 0s\n");
+    expect(out.stdout).toContain("SMOKE info edge-cache MISS/HIT\n");
+    expect(out.stdout).toContain(`SMOKE ${checks.length + adminChecks.length}/${checks.length + adminChecks.length} 통과`);
+    expect(out.stdout + out.stderr).not.toContain(FAKE_ADMIN_TOKEN);
+    expect(out.stdout + out.stderr).not.toContain(new URL(base).host);
+  });
+
+  it("관리 토큰 파일을 줬는데 비어 있으면 관리 흐름을 건너뛰지 않고 2 로 끝난다", async () => {
+    const base = await serve();
+    const { baseFile, adminFile } = files(base, undefined, "\n");
+    const out = await run(["--base-file", baseFile, "--admin-token-file", adminFile]);
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("--admin-token-file");
     expect(out.stdout).not.toContain("SMOKE");
   });
 

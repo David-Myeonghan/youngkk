@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BASE, clearWords, putWord, sampleWord, setStatus } from "../test/words-kit";
-import { WEAK_ETAG } from "./etag";
-import { readPublicWords, wordsResponse } from "./words";
+import { WEAK_ETAG, matchesEtag } from "./etag";
+import { readPublicWord, readPublicWords, wordsResponse } from "./words";
 
 const CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
@@ -104,6 +104,13 @@ describe("GET /words.<로케일>.json", () => {
     expect(table?.name).toBe("words");
   });
 
+  it("If-None-Match 비교는 쉼표 목록과 W/ 를 받아 준다(가장자리 캐시와 같은 판정)", () => {
+    expect(matchesEtag(null, 'W/"a"')).toBe(false);
+    expect(matchesEtag('"a"', 'W/"a"')).toBe(true);
+    expect(matchesEtag('W/"b", W/"a"', 'W/"a"')).toBe(true);
+    expect(matchesEtag('W/"b"', 'W/"a"')).toBe(false);
+  });
+
   it("DB 가 실패하면 503 UNAVAILABLE 이고 캐시하지 않는다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const broken = { ...env, DB: { prepare: () => { throw new Error("D1 down"); } } } as unknown as Env;
@@ -111,5 +118,31 @@ describe("GET /words.<로케일>.json", () => {
     expect(res.status).toBe(503);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({ code: "UNAVAILABLE" });
+  });
+});
+
+describe("readPublicWord — 단어 페이지 한 장의 단어", () => {
+  it("게시된 단어는 공개 칸과 출처를 준다", async () => {
+    await putWord(sampleWord());
+    await publish("gatsaeng");
+    const w = sampleWord();
+    expect(await readPublicWord(env, "ko-KR", "gatsaeng")).toEqual({
+      id: w.id, word: w.word, meaning: w.meaning, examples: w.examples, origin: w.origin, funnyWrong: w.funnyWrong, addedAt: w.addedAt, sources: w.sources,
+    });
+  });
+
+  it("초안 · 은퇴 · 없는 아이디 · 다른 로케일은 null", async () => {
+    await putWord(sampleWord());
+    expect(await readPublicWord(env, "ko-KR", "gatsaeng")).toBeNull();
+    await publish("gatsaeng");
+    expect(await readPublicWord(env, "en-US", "gatsaeng")).toBeNull();
+    expect(await readPublicWord(env, "ko-KR", "nope")).toBeNull();
+    expect((await setStatus(["gatsaeng"], "retired")).status).toBe(200);
+    expect(await readPublicWord(env, "ko-KR", "gatsaeng")).toBeNull();
+  });
+
+  it("DB 가 실패하면 던진다(페이지가 오류 화면으로 간다)", async () => {
+    const broken = { ...env, DB: { prepare: () => { throw new Error("D1 down"); } } } as unknown as Env;
+    await expect(readPublicWord(broken, "ko-KR", "gatsaeng")).rejects.toThrow("D1 down");
   });
 });
