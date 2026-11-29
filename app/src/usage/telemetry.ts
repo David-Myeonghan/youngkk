@@ -5,7 +5,7 @@ import { createTelemetry, type Telemetry } from "../../../telemetry/events";
 import { QUEUE_KEY, type PropValue } from "../../../telemetry/queue";
 import { loadUsageConsent, saveUsageConsent, type UsageConsent } from "../consent/usage";
 
-export interface UsageDeps<Timer> {
+interface UsageDeps<Timer> {
   store: KeyValue;
   fetchFn: typeof fetch;
   /** 이벤트 API 의 절대 주소. 보내는 쪽이 끝에 /events 를 붙인다. */

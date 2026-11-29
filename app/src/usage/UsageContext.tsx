@@ -3,7 +3,7 @@ import { AppState } from "react-native";
 import type { UsageConsent } from "../consent/usage";
 import type { Usage } from "./telemetry";
 
-export interface UsageView {
+interface UsageView {
   consent: UsageConsent;
   setConsent(value: "granted" | "denied"): void;
   track: Usage["track"];

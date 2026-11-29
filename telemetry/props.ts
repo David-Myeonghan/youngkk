@@ -14,7 +14,7 @@ export function roundStartProps(progress: Progress, words: Word[], resumed: bool
   return { size: progress.wordIds.length, newCount, resumed };
 }
 
-export interface AnsweredInput {
+interface AnsweredInput {
   progress: Progress;
   index: number;
   question: Question;
