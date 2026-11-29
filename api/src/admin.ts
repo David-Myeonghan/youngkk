@@ -1,5 +1,5 @@
 // 단어 관리 API. 전부 `Authorization: Bearer <ADMIN_TOKEN>` 이 있어야 한다.
-// 초안을 넣고(PUT) 상태만 바꾼다(POST status). 형식 · 규칙은 등록 도구와 같은 registry/word-rules.ts 로 본다.
+// 초안을 넣고(PUT) 상태만 바꾼다(POST status). 형식 · 규칙은 단어 명령(tools/words)과 같은 registry/word-rules.ts 로 본다.
 import { match } from "ts-pattern";
 import { bannedFor } from "../../registry/banned";
 import { checkWord, isWordId, isWordStatus, normKey, parseWord, type Word, type WordStatus } from "../../registry/word-rules";

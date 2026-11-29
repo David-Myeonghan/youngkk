@@ -43,3 +43,9 @@ export function checkConfig(c: LoadedConfig): Problem[] {
   }
   return out;
 }
+
+/** 검사 결과를 터미널 · CI 로그에 찍을 글로. */
+export function formatProblems(ps: Problem[]): string {
+  if (ps.length === 0) return "✅ 설정 검사 통과";
+  return ["❌ 설정 검사 실패", ...ps.map(p => `- [${p.rule}] ${p.file} — ${p.message}`)].join("\n");
+}

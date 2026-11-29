@@ -8,7 +8,6 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
-check-report.md
 .dev.vars*
 .wrangler/
 web/e2e/__screens__/

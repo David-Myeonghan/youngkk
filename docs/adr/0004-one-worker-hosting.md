@@ -5,7 +5,7 @@
 
 상태: 채택 · 정한 날 2026-11-22(같은 날 저녁에 「Pages + 따로 둔 Worker」에서 지금 모양으로 바꿈) · 사후 기록(2026-11-24, AI가 씀. David 확인 전) · 확신: 중간
 
-이어지는 ADR: [0007](0007-next-on-cloudflare-workers.md)(2026-11-29). 「Worker 하나」는 그대로이고, 웹 틀이 Next가 되면서 Worker의 진입점과 설정 파일이 바뀌었다. 아래 「결정」의 `api/wrangler.jsonc` · `assets` · `run_worker_first` 줄은 그날까지의 모양이다. 지금 배포 설정은 `web/wrangler.jsonc`다.
+이어지는 ADR: [0007](0007-next-on-cloudflare-workers.md)(2026-11-29). 「Worker 하나」는 그대로이고, 웹 틀이 Next가 되면서 Worker의 진입점과 설정 파일이 바뀌었다. 아래 「결정」의 `api/wrangler.jsonc` · `assets` · `run_worker_first` 줄은 그날까지의 모양이다. 지금 배포 설정은 `web/wrangler.jsonc`다. 「단어를 합칠 때마다 배포한다」는 배경 · 후보의 말도 그날 기준이다. [0008](0008-words-live-in-the-database.md)(2026-11-29)부터 단어는 D1에 있어 단어를 넣어도 배포하지 않는다.
 
 ## 배경
 
