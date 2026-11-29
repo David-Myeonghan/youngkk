@@ -17,8 +17,8 @@
 - `schema/` 단어와 설정의 JSON 스키마.
 - `registry/` 단어 등록 검사 · 묶기 · `add-word`(TypeScript).
 - `quiz-core/` 한 판 구성 · 문제 · 채점 · 실험 배정. 화면 없는 순수 로직.
-- `quiz-state/` 웹과 앱이 같이 쓰는 한 판의 상태(진행 저장 · 판 시작 · 오늘 날짜 · 단어 파일 읽기). 저장소와 시계는 주입받는다.
-- `telemetry/` 웹과 앱이 같이 쓰는 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디).
+- `quiz-state/` 한 판의 상태(진행 저장 · 판 시작 · 오늘 날짜 · 단어 파일 읽기). 지금은 웹이 쓴다. 화면이 없고 저장소와 시계를 주입받아 앱도 그대로 쓸 수 있다.
+- `telemetry/` 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디). 지금은 웹이 쓴다. 화면이 없어 앱도 그대로 쓸 수 있다.
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
 - `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
 - `app/` 웹을 웹뷰로 여는 Expo 앱 껍데기(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 안드로이드 에뮬레이터에서만 돌려 봤다. 자세한 것은 `app/README.md`.

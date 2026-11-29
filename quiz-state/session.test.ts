@@ -84,6 +84,9 @@ describe("startRoundFrom — 고른 단어로 판을 만든다", () => {
     expect(p.wordIds).toHaveLength(10);
     expect(new Set(p.wordIds).size).toBe(10);
     expect(p.wordIds.every((id) => ids(12).includes(id))).toBe(true);
+    // 앞 10개만 잘라 섞으면 뒤의 두 단어는 영영 복습에 못 나온다. 다 섞은 뒤 자르는지 본다(r2 는 w10 · w11 을 고른다).
+    expect(p.wordIds).toContain("w10");
+    expect(p.wordIds).toContain("w11");
   });
 
   it("중복 아이디는 한 번만", () => {
