@@ -1,5 +1,5 @@
 // 서버에서 그리는 페이지가 절대 주소(og:url · canonical · 공유 주소)를 만들 때 쓰는 앞부분.
-// 실서버는 설정(SITE_ORIGIN)으로 정하고, 도메인이 없는 staging 과 로컬은 요청이 온 주소를 쓴다.
+// 배포하는 환경(실서버 · staging)과 로컬 미리 보기는 설정(SITE_ORIGIN)으로 정하고, 설정이 없는 next dev 는 요청이 온 주소를 쓴다.
 
 /** `get` 만 쓰는 머리말. Next 의 headers() 와 Request.headers 가 이 모양이다. */
 type HeaderReader = { get(name: string): string | null };

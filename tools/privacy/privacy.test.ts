@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { unstable_readConfig } from "wrangler";
 import { EVENT_NAMES } from "../../quiz-core/events";
 import { PRIVACY_CONTACT, PRIVACY_CONTACT_PLACEHOLDER } from "./contact";
 import { CONTACT_ERROR, OUTPUTS, build, requireContact } from "./cli";
@@ -270,15 +271,89 @@ describe("배포 전 문의처 검사", () => {
     expect(at("npm ci")).toBeGreaterThan(0);
     expect(contact).toBeGreaterThan(at("npm ci"));
     expect(at("npm run check")).toBeGreaterThan(contact);
-    expect(at("wrangler deploy --env staging")).toBeGreaterThan(contact);
+    expect(at("wrangler-quiet.sh deploy --env staging")).toBeGreaterThan(contact);
   });
 
   it("실서버 잡은 staging 잡(확인 목록까지)이 통과해야 돌고, 올리기 앞에서 D1 을 확인한다 (관문을 지우면 빨개진다)", () => {
     const { staging, production } = deployJobs();
     expect(production).toMatch(/^ {4}needs: staging$/m);
-    expect(staging.indexOf("wrangler deploy --env staging")).toBeGreaterThan(0);
-    expect(staging.indexOf("smoke/run.ts")).toBeGreaterThan(staging.indexOf("wrangler deploy --env staging"));
+    expect(staging.indexOf("wrangler-quiet.sh deploy --env staging")).toBeGreaterThan(0);
+    expect(staging.indexOf("smoke/run.ts")).toBeGreaterThan(staging.indexOf("wrangler-quiet.sh deploy --env staging"));
     expect(production.indexOf("DB 가 만들어졌는지 확인")).toBeGreaterThan(0);
     expect(production.indexOf("wrangler-quiet.sh deploy")).toBeGreaterThan(production.indexOf("DB 가 만들어졌는지 확인"));
+  });
+
+  /** 잡 안에서 smoke/run.ts 를 부르는 줄(인자까지). 줄마다 하나씩. */
+  const smokeRuns = (job: string) => job.split("\n").filter((line) => line.includes("smoke/run.ts"));
+
+  it("staging 잡은 올린 뒤 설정에서 읽은 주소로 전체 목록(관리 흐름 · 쓰는 확인까지)을 돌린다 (읽기만으로 줄이면 빨개진다)", () => {
+    const { staging } = deployJobs();
+    const deploy = staging.indexOf("wrangler-quiet.sh deploy --env staging");
+    expect(staging.indexOf("smoke/base-url.ts staging")).toBeGreaterThan(deploy);
+    const runs = smokeRuns(staging);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toContain("--admin-token-file");
+    expect(runs[0]).toContain("--stats-token-file");
+    expect(runs[0]).not.toContain("--read-only");
+  });
+
+  it("실서버 잡은 올린 뒤에 /api/health 를 기다리고, 그다음 읽기만 목록을 돌린다 (확인을 빼거나 올리기 앞으로 옮기면 빨개진다)", () => {
+    const { production } = deployJobs();
+    const deploy = production.lastIndexOf("wrangler-quiet.sh deploy");
+    const wait = production.indexOf("smoke/base-url.ts production");
+    expect(deploy).toBeGreaterThan(0);
+    expect(wait).toBeGreaterThan(deploy);
+    expect(production.indexOf("/api/health", wait)).toBeGreaterThan(wait);
+    expect(production).toMatch(/^ {10}limit=300$/m);
+    const runs = smokeRuns(production);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toContain("--read-only");
+    expect(production.indexOf(runs[0])).toBeGreaterThan(wait);
+    // 실서버에 쓰는 확인에 필요한 토큰을 넘기지 않는다.
+    expect(runs[0]).not.toMatch(/--(stats|admin)-token-file/);
+  });
+
+  it("noindex 는 설정에서 NOINDEX 를 켠 staging 만 기대하고, 실서버 확인은 noindex 가 없어야 통과한다", () => {
+    const { staging, production } = deployJobs();
+    expect(workerConfig("staging").vars.NOINDEX).toBe("1");
+    expect(workerConfig(undefined).vars.NOINDEX).toBeUndefined();
+    expect(smokeRuns(staging)[0]).toContain("--noindex");
+    expect(smokeRuns(production)[0]).not.toContain("--noindex");
+  });
+
+  it("정적 파일의 noindex 규칙은 실서버로 넘길 빌드를 올린 뒤, staging 에 올리기 전에만 더한다 (순서를 바꾸면 실서버에 noindex 가 실린다)", () => {
+    const { staging, production } = deployJobs();
+    const upload = staging.indexOf("actions/upload-artifact");
+    const rule = staging.indexOf("smoke/noindex-assets.ts");
+    expect(upload).toBeGreaterThan(0);
+    expect(rule).toBeGreaterThan(upload);
+    expect(staging.indexOf("wrangler-quiet.sh deploy --env staging")).toBeGreaterThan(rule);
+    expect(production).not.toContain("noindex-assets");
+  });
+
+  it("워크플로는 도메인을 적지 않고 설정(web/wrangler.jsonc)에서 읽는다", () => {
+    const yml = read(".github", "workflows", "deploy.yml");
+    for (const env of ["staging", undefined]) expect(yml).not.toContain(customDomains(env)[0]);
+    expect(yml).not.toMatch(/workers\.dev/);
+  });
+});
+
+/** web/wrangler.jsonc 를 wrangler 가 읽는 대로 읽는다. env 가 없으면 맨 위(실서버) 설정. */
+const workerConfig = (env: string | undefined) => unstable_readConfig({ config: join(root, "web", "wrangler.jsonc"), env }, { hideWarnings: true });
+const customDomains = (env: string | undefined) =>
+  (workerConfig(env).routes ?? []).flatMap((route) => (typeof route === "object" && "custom_domain" in route && route.custom_domain === true ? [route.pattern] : []));
+
+describe("Worker 주소 (web/wrangler.jsonc)", () => {
+  it.each([["실서버", undefined], ["staging", "staging"]])("%s 는 커스텀 도메인이 꼭 하나이고 workers.dev 주소는 꺼져 있다", (_, env) => {
+    expect(customDomains(env)).toHaveLength(1);
+    expect(workerConfig(env).workers_dev).toBe(false);
+  });
+
+  it("두 환경의 도메인이 서로 다르고, 단어 페이지의 절대 주소(SITE_ORIGIN)는 그 환경의 도메인이다", () => {
+    const [production] = customDomains(undefined);
+    const [staging] = customDomains("staging");
+    expect(production).not.toBe(staging);
+    expect(workerConfig(undefined).vars.SITE_ORIGIN).toBe(`https://${production}`);
+    expect(workerConfig("staging").vars.SITE_ORIGIN).toBe(`https://${staging}`);
   });
 });

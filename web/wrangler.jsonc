@@ -3,8 +3,11 @@
   "main": "./worker.ts",
   "compatibility_date": "2026-11-22",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // 주소는 커스텀 도메인 하나뿐이다. 웹과 API 가 같은 출처에서 나간다. 올리기(wrangler deploy)가 도메인을 붙이고 DNS · 인증서를 만든다.
+  // 배포 워크플로는 확인할 주소를 여기 routes 에서 읽는다(web/smoke/base-url.ts). 주소를 다른 곳에 다시 적지 않는다.
   "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "mwonmal.mydav.dev", "custom_domain": true }],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yeongkk" }],
   "d1_databases": [
@@ -15,14 +18,15 @@
       "migrations_dir": "../api/migrations"
     }
   ],
-  // SITE_ORIGIN: 단어 페이지의 절대 주소(og:url · canonical) 앞부분. staging 에는 적지 않아 요청이 온 주소를 쓴다.
+  // SITE_ORIGIN: 단어 페이지의 절대 주소(og:url · canonical) 앞부분. 환경마다 그 환경의 도메인을 적는다.
   "vars": { "ALLOWED_ORIGINS": "http://localhost:3000", "SITE_ORIGIN": "https://mwonmal.mydav.dev" },
   "env": {
     // 배포 관문(deploy 워크플로의 staging 잡)이 먼저 올려 확인하는 Worker. 이름은 wrangler 가 yeongkk-staging 으로 만든다.
-    // 바인딩과 변수는 환경으로 이어지지 않아 위와 같은 것을 다시 적는다. 도메인이 없으니 workers.dev 주소를 켠다.
+    // 바인딩과 변수는 환경으로 이어지지 않아 위와 같은 것을 다시 적는다. 주소는 자기 커스텀 도메인 하나뿐이고 workers.dev 주소는 끈다.
+    // NOINDEX: "1" 이면 Worker 가 모든 응답에 X-Robots-Tag: noindex 를 단다. 확인용 사본이 검색에 잡히지 않게 staging 에만 둔다.
     // database_id 는 자리 표시다. 워크플로가 이름으로 찾아(없으면 만들어) 실행 때만 바꾼다. 실제 값을 커밋하지 않는다.
     "staging": {
-      "workers_dev": true,
+      "workers_dev": false,
       "preview_urls": false,
       "routes": [{ "pattern": "mwonmal-staging.mydav.dev", "custom_domain": true }],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yeongkk-staging" }],
@@ -34,7 +38,7 @@
           "migrations_dir": "../api/migrations"
         }
       ],
-      "vars": { "ALLOWED_ORIGINS": "http://localhost:3000" }
+      "vars": { "ALLOWED_ORIGINS": "http://localhost:3000", "SITE_ORIGIN": "https://mwonmal-staging.mydav.dev", "NOINDEX": "1" }
     }
   }
 }
