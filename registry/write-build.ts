@@ -1,27 +1,19 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { dirs, loadWords, LOCALE_DIR } from "./load";
+import { loadWords } from "./load";
 import { checkFormat } from "./checks";
 import { checkConfig, loadConfigs } from "./config";
-import { buildLocale } from "./build";
-import type { Word } from "./types";
 
+// 단어는 서버가 DB 에서 /words.<로케일>.json 으로 준다. 같은 이름의 정적 파일이 있으면 Cloudflare 가 그 파일을 먼저 내줘
+// 라우트가 가려지므로 단어 파일은 쓰지 않는다. 단어 파일의 형식은 여전히 본다(PR 검사의 「묶기」가 이 함수로 본다).
 export function writeBuild(root: string, outDir: string, opts: { withConfigs?: boolean } = {}): string[] {
-  const ws = loadWords(root);
-  const bad = ws.flatMap(checkFormat);
+  const bad = loadWords(root).flatMap(checkFormat);
   if (bad.length) throw new Error(`형식 틀린 파일 ${bad.length}건: ${bad.map(b => `${b.file} ${b.message}`).join("; ")}`);
   const cs = opts.withConfigs === false ? [] : loadConfigs(root);
   const badConfig = cs.flatMap(checkConfig);
   if (badConfig.length) throw new Error(`설정 파일 ${badConfig.length}건 틀림: ${badConfig.map(b => `${b.file} ${b.message}`).join("; ")}`);
-  const words = ws.map(w => w.data as Word);
   mkdirSync(outDir, { recursive: true });
   const written: string[] = [];
-  const locales = new Set([...ws.map(w => w.folderLocale), ...dirs(join(root, "words")).filter(d => LOCALE_DIR.test(d))]);
-  for (const locale of locales) {
-    const f = join(outDir, `words.${locale}.json`);
-    writeFileSync(f, JSON.stringify(buildLocale(words, locale)));
-    written.push(f);
-  }
   for (const c of cs) {
     const f = join(outDir, `config.${c.fileName}`);
     writeFileSync(f, JSON.stringify(c.data));
