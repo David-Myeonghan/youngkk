@@ -3,11 +3,11 @@ import { join } from "node:path";
 import type { RemoteConfig } from "../quiz-core/config";
 import { P, type LoadedConfig, type Problem } from "./types";
 import { schemaValidator } from "./schema";
+import { isWordLocale } from "./word-rules";
 
 export type { LoadedConfig };
 
 const validateConfigSchema = schemaValidator("config.schema.json");
-const LOCALE_FILE = /^[a-z]{2}-[A-Z]{2}\.json$/;
 
 export function loadConfigs(root: string): LoadedConfig[] {
   const dir = join(root, "config", "remote");
@@ -22,7 +22,8 @@ export function loadConfigs(root: string): LoadedConfig[] {
 export function checkConfig(c: LoadedConfig): Problem[] {
   if (c.parseError !== undefined) return [P(c.path, "형식", `JSON 아님: ${c.parseError}`)];
   const out: Problem[] = [];
-  if (!LOCALE_FILE.test(c.fileName)) out.push(P(c.path, "형식", "파일 이름은 <로케일>.json (예: ko-KR.json)"));
+  // 로케일 모양은 단어 규칙의 것을 쓴다. 설정 파일의 로케일과 단어의 로케일이 같은 모양이어야 서로 짝이 맞는다.
+  if (!(c.fileName.endsWith(".json") && isWordLocale(c.fileName.slice(0, -".json".length)))) out.push(P(c.path, "형식", "파일 이름은 <로케일>.json (예: ko-KR.json)"));
   const r = validateConfigSchema(c.data);
   if (!r.ok) {
     for (const e of r.errors) out.push(P(c.path, "형식", e));
@@ -42,4 +43,10 @@ export function checkConfig(c: LoadedConfig): Problem[] {
     }
   }
   return out;
+}
+
+/** 검사 결과를 터미널 · CI 로그에 찍을 글로. */
+export function formatProblems(ps: Problem[]): string {
+  if (ps.length === 0) return "✅ 설정 검사 통과";
+  return ["❌ 설정 검사 실패", ...ps.map(p => `- [${p.rule}] ${p.file} — ${p.message}`)].join("\n");
 }

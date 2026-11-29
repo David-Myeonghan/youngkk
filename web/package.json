@@ -3,33 +3,37 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
+    "dev": "next dev",
+    "build": "next build",
+    "cf:build": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare build && wrangler d1 migrations apply yeongkk --local && opennextjs-cloudflare preview --port 4173 --var STATS_TOKEN:e2e-token --var ADMIN_TOKEN:e2e-admin --var SITE_ORIGIN:http://localhost:4173",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "e2e": "playwright test",
     "screens": "tsx e2e/screenshots.ts",
     "test": "TZ=Asia/Seoul vitest run --passWithNoTests"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
     "@playwright/test": "^1.65.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vanilla-extract/css": "^1.21.3",
+    "@vanilla-extract/next-plugin": "2.5.2",
     "@vanilla-extract/vite-plugin": "^5.2.6",
-    "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "wrangler": "4.169.0"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.20.19",
     "@stackflow/config": "^2.0.0",
     "@stackflow/core": "^3.1.0",
     "@stackflow/plugin-basic-ui": "^1.19.2",
     "@stackflow/plugin-renderer-basic": "^1.1.16",
     "@stackflow/react": "^2.1.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "ts-pattern": "^5.9.2"
   }
 }

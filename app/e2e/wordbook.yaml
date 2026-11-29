@@ -1,0 +1,112 @@
+# 단어장 흐름: 처음 켠 단어장은 비어 있다 → 「시작」으로 한 판(늘 첫 보기를 골라 틀린 답이 생긴다) → 결과의 단어를 열어 본다
+# → 홈 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 틀린 단어 수만큼의 판 → 끝내면 홈.
+# 이어서 설정(문의 주소, 메일 앱이 없는 시뮬레이터에서 눌러도 그대로)과 뒤로.
+# 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/wordbook.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+appId: app.example.yeongkk
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab-wordbook"
+- assertVisible: "한 판을 풀면 여기에 모여요"
+# 아무것도 풀지 않았으면 어느 거르기에서도 같은 안내와 「시작」이다
+- tapOn:
+    id: "filter-wrong"
+- assertVisible: "한 판을 풀면 여기에 모여요"
+- tapOn:
+    id: "wordbook-start"
+    text: "시작"
+- repeat:
+    times: 10
+    commands:
+      - assertVisible:
+          id: "question-prompt"
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- assertVisible:
+    id: "result-score"
+    text: "\\d+ / 10"
+# 결과의 이번 판 단어를 누르면 단어가 열리고, 뒤로 가면 결과다
+- tapOn:
+    id: "result-row-.*"
+- assertVisible: "예문"
+- tapOn:
+    id: "screen-back"
+- assertVisible:
+    id: "result-score"
+- tapOn:
+    id: "result-home"
+# 단어장 탭에서 시작한 판이어도 끝나면 퀴즈 탭의 홈이다
+- assertVisible:
+    id: "home-start"
+    text: "시작"
+- assertVisible:
+    id: "home-review"
+    text: "틀린 단어 다시 풀기 \\(\\d+\\)"
+- copyTextFrom:
+    id: "home-review"
+- evalScript: ${output.wrong = maestro.copiedText.match(/\((\d+)\)/)[1]}
+- tapOn:
+    id: "tab-wordbook"
+# 마지막에 고른 거르기(틀린 것)가 남아 있다. 전체로 돌린다
+- tapOn:
+    id: "filter-all"
+- assertVisible:
+    id: "word-row-.*"
+- assertNotVisible: "한 판을 풀면 여기에 모여요"
+- tapOn:
+    id: "filter-favorite"
+- assertVisible: "여기에 해당하는 단어가 아직 없어요"
+- tapOn:
+    id: "filter-all"
+- tapOn:
+    id: "word-star-.*"
+    index: 0
+- tapOn:
+    id: "filter-favorite"
+- assertVisible:
+    id: "word-row-.*"
+- assertNotVisible: "여기에 해당하는 단어가 아직 없어요"
+- tapOn:
+    id: "filter-wrong"
+- assertVisible:
+    id: "word-row-.*"
+- tapOn:
+    id: "wordbook-review"
+    text: "다시 풀기"
+# 위쪽 「1 / n」은 화면 읽기 글 「n문제 중 1번째」로 읽힌다
+- assertVisible: "${output.wrong}문제 중 1번째"
+- repeat:
+    times: ${output.wrong}
+    commands:
+      - assertVisible:
+          id: "question-prompt"
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- assertVisible:
+    id: "result-score"
+    text: "\\d+ / ${output.wrong}"
+- tapOn:
+    id: "result-home"
+- assertVisible:
+    id: "home-start"
+    text: "시작"
+# 설정: 문의 주소를 누르면 메일 앱을 열려 하고, 열 앱이 없어도 화면은 그대로다
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "settings-contact"
+    text: ".*privacy@mydav\\.dev"
+- assertVisible: "개인정보 처리방침"
+- tapOn:
+    id: "settings-contact"
+- assertVisible:
+    id: "settings-contact"
+- tapOn:
+    id: "screen-back"
+- assertVisible:
+    id: "home-start"

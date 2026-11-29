@@ -4,9 +4,11 @@ declare namespace Cloudflare {
   }
   interface Env {
     DB: D1Database;
-    ASSETS: Fetcher;
     ALLOWED_ORIGINS: string;
     STATS_TOKEN: string;
+    ADMIN_TOKEN: string;
+    /** 단어 페이지가 만드는 절대 주소(og:url · canonical)의 앞부분. 없으면 요청의 주소를 쓴다(staging · 로컬). */
+    SITE_ORIGIN?: string;
   }
 }
 

@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { match } from "ts-pattern";
-import { LOCALE } from "../data/locale";
+import { REPORT_LABEL } from "@yk/quiz-core/report";
+import { LOCALE } from "@yk/quiz-state/locale";
 import * as q from "../styles/quiz.css";
 import { submitReport, type ReportResult } from "../telemetry/report";
 import { visuallyHidden } from "./a11y.css";
@@ -52,7 +53,7 @@ export function ReportForm() {
     <form className={q.report} onSubmit={onSubmit}>
       <div className={q.reportRow}>
         <label className={visuallyHidden} htmlFor="report-word">
-          요즘 들은 말
+          {REPORT_LABEL}
         </label>
         <input
           id="report-word"
@@ -60,7 +61,7 @@ export function ReportForm() {
           type="text"
           value={word}
           maxLength={MAX_WORD}
-          placeholder="요즘 들은 말 알려 주기"
+          placeholder={`${REPORT_LABEL} 알려 주기`}
           enterKeyHint="send"
           autoComplete="off"
           autoCapitalize="off"

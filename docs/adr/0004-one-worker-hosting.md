@@ -5,6 +5,8 @@
 
 상태: 채택 · 정한 날 2026-11-22(같은 날 저녁에 「Pages + 따로 둔 Worker」에서 지금 모양으로 바꿈) · 사후 기록(2026-11-24, AI가 씀. David 확인 전) · 확신: 중간
 
+이어지는 ADR: [0007](0007-next-on-cloudflare-workers.md)(2026-11-29). 「Worker 하나」는 그대로이고, 웹 틀이 Next가 되면서 Worker의 진입점과 설정 파일이 바뀌었다. 아래 「결정」의 `api/wrangler.jsonc` · `assets` · `run_worker_first` 줄은 그날까지의 모양이다. 지금 배포 설정은 `web/wrangler.jsonc`다. 「단어를 합칠 때마다 배포한다」는 배경 · 후보의 말도 그날 기준이다. [0008](0008-words-live-in-the-database.md)(2026-11-29)부터 단어는 D1에 있어 단어를 넣어도 배포하지 않는다.
+
 ## 배경
 
 필요한 것은 정적 웹 파일 호스팅, 이벤트와 제보를 받는 서버, 그 데이터를 넣을 DB다.
@@ -37,7 +39,7 @@
 
 - `api/wrangler.jsonc`의 `assets`가 `web/dist`를 서빙한다. `/api/*`만 코드가 먼저 받고(`run_worker_first`), 나머지는 파일로 답한다.
 - 서버 경로는 전부 `/api/` 아래이고 웹과 같은 출처다. 웹이 다른 출처를 부르지 않으니 서버에 CORS 응답이 없다.
-- 설정 파일의 `api` 값은 `/`로 시작하는 상대 경로만 받는다. 검사기(`schema/config.schema.json`)가 막는다. 웹 쪽 읽기(`web/src/data/guards.ts`)는 아직 `https://` 주소도 받는다. 설정이 검사를 거쳐 들어오므로 지금은 문제가 되지 않지만, 두 곳이 같지 않다.
+- 설정 파일의 `api` 값은 `/`로 시작하는 상대 경로만 받는다. 검사기(`schema/config.schema.json`)가 막는다. 웹 쪽 읽기(`web/src/data/apiBase.ts`)는 아직 `https://` 주소도 받는다. 설정이 검사를 거쳐 들어오므로 지금은 문제가 되지 않지만, 두 곳이 같지 않다.
 - DB는 서버의 `api/src/db.ts` 한 곳에서만 부른다.
 - 빌드는 GitHub Actions가 하고 `wrangler deploy`로 올린다. Cloudflare 쪽 빌드 횟수 한도를 쓰지 않는다.
 
@@ -56,13 +58,13 @@
 - D1 쓰기가 하루 10만 행이다. `events` 표는 색인이 둘이라 이벤트 1건이 3행이다. 한 판에 이벤트 15개라고 가정하면 하루 약 2,200판이 한계다. 넘으면 그날 쓰기가 막히고, 이벤트는 다음에 다시 보낸다. 쓰기 한도를 서버가 스스로 세는 코드는 없다.
 - 서버를 다른 주소로 옮기려면 서버에 CORS를 넣고 설정 스키마를 같이 고쳐야 한다.
 - 무료는 지원과 가용성 약속이 없다. 결제(카드 정보 수집)를 붙이는 날에는 유료 플랜이 필요하다.
-- 아직 배포한 적이 없다. D1은 만들었고 `database_id`도 넣었다(2026-11-29). 토큰 권한이 실제 배포에서 충분한지는 모른다.
+- 2026-11-29에 처음 배포했다(원격 마이그레이션과 Worker 올리기). 토큰 권한은 그 배포에 충분했다. 공개 주소는 아직 없다(도메인 연결 전).
 
 ## 확인 방법
 
-- `api/src/index.test.ts`: `/api/`가 아닌 요청은 파일(ASSETS)로 넘기고, 다른 출처의 POST는 403이다.
+- `api/src/index.test.ts`: 다른 출처의 POST는 403이다. `/api/`가 아닌 요청은 404다(2026-11-29부터. 정적 파일은 Worker 앞에서 Cloudflare가 주고, 화면은 Next가 준다. [0007](0007-next-on-cloudflare-workers.md)).
 - `registry/config.test.ts`: 설정의 `api`가 `/`로 시작하는 경로만 받는지(`https://…`, `//x`, `/\x`는 거절).
-- `web/src/data/guards.test.ts`: 웹 쪽 읽기. 여기서는 `https://example.com/api`를 받아들인다.
+- `web/src/data/apiBase.test.ts`: 웹 쪽 읽기. 여기서는 `https://example.com/api`를 받아들인다.
 - 실제 배포와 D1: 아직 없음. 로컬 Worker + 로컬 D1에서 한 판이 끝까지 돈 것을 2026-11-24에 손으로 확인했다(계획 문서의 실측 기록).
 
 ## 다시 볼 조건

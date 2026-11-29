@@ -60,8 +60,8 @@
 - 10개 단어, 이번 주 새 단어(NEW) 정확히 3개, 중복 없음, 내린 단어(`retired`) 없음. `quiz-core/round.test.ts`
 - NEW는 오늘 포함 7일 이내 추가. 8일 전 · 미래 · 잘못된 날짜는 NEW가 아니다. `quiz-core/round.test.ts`
 - 단어가 모자라면 있는 만큼의 짧은 판이고, 0개면 빈 판이다. 던지지 않는다. `quiz-core/round.test.ts`
-- 같은 판 id면 같은 단어 · 문제 유형 · 보기다. 저장했다가 이어 풀어도 같다. `web/src/state/session.test.ts`
-- 「오늘」은 기기의 달력 날짜다. 자정을 넘겨 이어 풀어도 시작한 날이 바뀌지 않는다. `web/src/state/today.test.ts`, `web/src/state/session.test.ts`
+- 같은 판 id면 같은 단어 · 문제 유형 · 보기다. 저장했다가 이어 풀어도 같다. `quiz-state/session.test.ts`
+- 「오늘」은 기기의 달력 날짜다. 자정을 넘겨 이어 풀어도 시작한 날이 바뀌지 않는다. `quiz-state/today.test.ts`, `quiz-state/session.test.ts`
 
 ### 홈
 
@@ -72,7 +72,7 @@
 - 설정은 단어를 기다리게 하지 않는다. 3초 안에 안 오면 기본 설정, 늦게 오면 덮어쓴다. `web/src/app/loadAppData.test.ts`
 - 빈 단어 목록, 틀린 모양은 구별한다. 깨진 단어 하나는 버리고 나머지를 쓴다. `web/src/data/loadWords.test.ts`
 - 5번째 문제에서 새로 고침해도 이어 풀기로 같은 문제 · 같은 보기를 만난다. `web/e2e/round.spec.ts`
-- 저장한 지 6시간이 지난 판, 시작 시각이 5분보다 더 미래인 판, 모양이 틀린 저장값은 이어 풀지 않는다. 저장소가 막혀도 던지지 않는다. `web/src/state/progress.test.ts`, `web/src/state/storage.test.ts`
+- 저장한 지 6시간이 지난 판, 시작 시각이 5분보다 더 미래인 판, 모양이 틀린 저장값은 이어 풀지 않는다. 저장소가 막혀도 던지지 않는다. `quiz-state/progress.test.ts`, `web/src/state/storage.test.ts`
 - 판 도중 6시간이 지나면 홈으로 보내고 시간이 지났다고 알린다. `web/e2e/round.spec.ts`
 - 시작을 두 번 눌러도 이동은 한 번이다. 테스트 없음
 - 홈에는 어느 상태(불러오는 중 · 실패 · 준비됨 · 이어 풀기)에서든 「개인정보 처리방침」 링크가 있고 `/privacy/`로 간다. 그 페이지 위와 아래의 「← 뭔말이야로 돌아가기」 링크가 홈으로 돌아온다. 앱 웹뷰에는 브라우저 뒤로 가기 버튼이 없어서다. `web/e2e/privacy.spec.ts`, `tools/privacy/privacy.test.ts`, `app/src/navigation.test.ts`(`/privacy/`는 같은 출처). 이어 풀기 상태는 테스트 없음
@@ -81,12 +81,12 @@
 
 규칙: 보기는 넷이고 정답은 하나다. 답은 한 번만 기록된다.
 
-- 유형은 뜻 고르기와 단어 고르기. 한 판에 둘 다 나온다. `quiz-core/question.test.ts`, `web/src/state/session.test.ts`
+- 유형은 뜻 고르기와 단어 고르기. 한 판에 둘 다 나온다. `quiz-core/question.test.ts`, `quiz-state/session.test.ts`
 - 보기는 서로 다르고 정답은 한 번만 나온다. 같은 뜻을 가진 다른 단어가 있어도 정답이 둘 되지 않는다. 다른 단어가 모자라면 던지지 않고 보기를 줄인다. `quiz-core/question.test.ts`
 - 웃긴 오답이 켜진 판의 뜻 고르기에서 오답 하나는 그 단어의 웃긴 오답이다. 정답과 같으면 쓰지 않는다. 단어 고르기에서는 쓰지 않는다. `quiz-core/question.test.ts`
 - 웃긴 오답을 켤지는 판을 시작할 때 한 번 정한다. `off` 변형이면 꺼지고, 도중에 설정이 바뀌어도 이어 풀어도 그 판의 값이 유지된다. `web/src/state/variants.test.ts`, `quiz-core/experiment.test.ts`
-- 두 번 누르기 · 지난 칸 · 건너뛴 칸의 답은 무시한다. 끝난 판에는 더 붙지 않는다. `web/src/state/session.test.ts`
-- 저장된 판과 맞지 않는 주소(이미 답한 문제, 끝난 판)로 오면 맞는 화면으로 보낸다. `web/src/state/session.test.ts`
+- 두 번 누르기 · 지난 칸 · 건너뛴 칸의 답은 무시한다. 끝난 판에는 더 붙지 않는다. `quiz-state/session.test.ts`
+- 저장된 판과 맞지 않는 주소(이미 답한 문제, 끝난 판)로 오면 맞는 화면으로 보낸다. `quiz-state/session.test.ts`
 - 앱에 진동 기능이 있을 때만 정답 · 오답에 다른 진동을 내고, 실패해도 화면은 영향받지 않는다. `web/src/platform/haptics.test.ts`
 - 정답과 내 답 표시, 새 단어 표시. 테스트 없음
 
@@ -95,7 +95,7 @@
 규칙: 답한 뒤에만 보이고, 다음 문제나 결과로 이어진다. 화면은 쌓지 않고 바꿔 끼운다.
 
 - 답하면 카드로, 카드에서 다음 문제로, 마지막 카드에서 결과로 간다. `web/e2e/round.spec.ts`
-- 답하지 않은 칸의 카드 주소로 오면 그 문제로 보낸다. `web/src/state/session.test.ts`
+- 답하지 않은 칸의 카드 주소로 오면 그 문제로 보낸다. `quiz-state/session.test.ts`
 - 카드의 뜻 · 예문(최대 둘) · 유래(있을 때만), 정답과 고른 답 표시. 테스트 없음
 
 ### 결과
@@ -105,7 +105,7 @@
 - 점수대는 다섯이다. 10문제에서 0~2 · 3~4 · 5~6 · 7~9 · 10점이 한 점수대씩이고, 10문제가 아니면 비율로 같은 점수대에 넣는다. 전체가 0이어도 던지지 않는다. `quiz-core/score.test.ts`
 - 점수대 문구 다섯은 모두 비어 있지 않다. 다섯 중 셋(0~2점 · 5~6점 · 7~9점)은 `quiz-core/score.ts`에 「임시 문구 — David 확정 전」으로 들어 있다. `quiz-core/score.test.ts`
 - 한 판을 끝까지 풀면 점수와 점수대 문구 하나가 보이고, 그동안 서버가 아닌 곳으로 요청이 나가지 않는다. `web/e2e/round.spec.ts`
-- 같은 판의 `round_complete`는 처음 한 번만 보낸다. 저장소가 막혀도 이번 실행 동안은 한 번이다. `web/src/state/completed.test.ts`
+- 같은 판의 `round_complete`는 처음 한 번만 보낸다. 저장소가 막혀도 이번 실행 동안은 한 번이다. `quiz-state/completed.test.ts`
 - 이벤트 서버가 응답하지 않아도 결과가 보이고 다시 할 수 있다. `web/e2e/round.spec.ts`
 - 앱 안에서만 「월요일에 알려 줄까요?」 버튼이 보인다. 앱에 `notify`가 없으면(일반 브라우저 · 옛 앱) 아무것도 보이지 않고 요청도 보내지 않는다. `web/src/platform/reminder.test.ts`, `web/e2e/round.spec.ts`
 - 처음 열 때 `status`로 묻는다. 이미 예약돼 있으면 「월요일에 알려 줄게요」와 끄는 버튼이 보이고, 끄면 `cancel`을 보내고 버튼이 돌아온다. 이때 권한을 묻지 않는다. `web/src/platform/reminder.test.ts`, `web/e2e/round.spec.ts`
@@ -134,14 +134,14 @@
 
 ## 안 하는 것
 
-- 연속 학습일, 레벨, 복습, 배지. 학습 앱이 아니다. 노는 방식은 푸는 사람에게 맡긴다.
+- 연속 학습일, 레벨, 배지. 학습 앱이 아니다. 노는 방식은 푸는 사람에게 맡긴다. 웹 퀴즈에는 복습도 없다. 앱에는 마지막에 틀린 단어로 한 판을 다시 푸는 「틀린 단어 다시 풀기」 하나만 있다(결정 기록 11-30).
 - 계정과 로그인. 이메일 · 전화번호 · 아이디 · IP를 저장하지 않는다.
 - 결제. 수익은 앱 하단 배너 광고 하나다. 전면 광고는 넣지 않는다.
 - 유저에게 보이는 AI 기능. 「들은 말 물어보기」는 서버에 자리만 만들고 켜지 않는다.
 
 ## 위험
 
-- 매주 단어를 못 채우면 「뒷북 앱」이 된다. 그래서 단어는 PR로만 들어오고, 수집과 검사를 자동으로 돌린다.
+- 매주 단어를 못 채우면 「뒷북 앱」이 된다. 그래서 단어는 DB에 두어 배포 없이 넣고 게시한다. 넣을 때 검사는 서버가 자동으로 하고, 자동 수집도 같은 관리 API로 초안을 넣는다.
 - 웹을 감싸기만 한 앱은 애플 심사에서 거절될 수 있다. 판 구성과 채점을 화면과 분리해 두고, 거절되면 퀴즈 화면만 네이티브로 옮긴다.
 - 이름. 처음 이름은 「영크크 따라잡기」였고 2026-11-22에 「뭔말이야」로 바꿨다. GitHub 저장소 이름은 2026-11-29에 `youngkk`로 바꿨고, 코드 · Worker · DB 이름(`yeongkk`)은 그대로다. 상표는 확인 전이다.
 - 광고 수익은 작을 것이다. 목표는 수익이 아니라 「끝까지 내 본 경험」이다.

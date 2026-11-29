@@ -5,6 +5,7 @@ import { blockedPermissions } from "./src/androidPermissions.ts";
 import { present, resolveAdsConfig } from "./src/adsConfig.ts";
 import { PLACEHOLDER_IDENTIFIER, assertReleaseReady } from "./src/releaseCheck.ts";
 import { THEME } from "./src/theme.ts";
+import { readBundledWordCount } from "./src/words/countFile.ts";
 
 const filled = (raw: string | undefined): string | undefined => present(raw)?.trim();
 
@@ -18,6 +19,7 @@ assertReleaseReady({
   webUrl: process.env.EXPO_PUBLIC_WEB_URL,
   projectId: EAS_PROJECT_ID,
   privacyContact: PRIVACY_CONTACT,
+  bundledWordCount: readBundledWordCount(),
 });
 
 const ADS_TRACKING_TEXT = "맞는 광고를 보여 주려고 이 기기의 광고 식별자를 사용해요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.";
@@ -56,6 +58,8 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: APP_IDENTIFIER, supportsTablet: false, config: { usesNonExemptEncryption: false } },
   android: {
     package: APP_IDENTIFIER,
+    // 값을 안 주면 프리빌드가 자동 백업을 켠다. 푼 기록이 계정 백업에 실려 다시 깔 때 돌아오지 않게 끈다(방침의 「안드로이드 앱은 자동 백업을 꺼 두었다」).
+    allowBackup: false,
     blockedPermissions: blockedPermissions(ads.enabled),
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: THEME.light.accent },
   },

@@ -1,9 +1,9 @@
-// 이미 빌드된 web/dist 를 vite preview 로 띄우고 화면별 PNG 를 web/e2e/__screens__/ 에 남긴다.
-// 사용: npm run build -w web && npm run screens -w web
+// 이미 빌드된 web/.open-next 를 opennextjs-cloudflare preview 로 띄우고 화면별 PNG 를 web/e2e/__screens__/ 에 남긴다.
+// 사용: npm run cf:build -w web && npm run screens -w web
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page, type ViewportSize } from "@playwright/test";
-import type { Progress } from "../src/state/progress";
+import type { Progress } from "../../quiz-state/progress";
 import { startPreview, stubNetwork, words } from "./support";
 
 const outDir = fileURLToPath(new URL("./__screens__/", import.meta.url));

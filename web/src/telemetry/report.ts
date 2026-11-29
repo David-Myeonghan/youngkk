@@ -1,4 +1,4 @@
-import { deadline } from "./timeout";
+import { deadline } from "@yk/telemetry/timeout";
 
 export type ReportResult = "ok" | "rejected" | "limited" | "failed";
 

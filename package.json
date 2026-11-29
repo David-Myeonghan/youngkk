@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run",
+    "test": "TZ=Asia/Seoul vitest run",
     "typecheck": "tsc --noEmit",
     "check": "tsx registry/cli-check.ts",
     "build": "tsx registry/cli-build.ts",
-    "add-word": "GH_TOKEN=$(gh auth token --user David-Myeonghan) tsx registry/add-word.ts",
+    "word": "tsx tools/words/cli.ts",
     "lint": "eslint .",
     "review": "tsx tools/review/run.ts",
     "privacy": "tsx tools/privacy/cli.ts"

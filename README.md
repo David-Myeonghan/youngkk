@@ -1,45 +1,71 @@
 # 뭔말이야
 
 요즘 10~20대 신조어를 퀴즈로 맞히는 앱이다. GitHub 저장소 이름은 `youngkk`이고, 코드 · Worker · DB 이름은 `yeongkk`로 둔다.
-웹 퀴즈가 먼저고, Worker 하나가 웹 파일과 API를 같이 내준다. 앱 껍데기(`app/`, Expo)가 그 웹을 웹뷰로 연다. 빌드 프로필 · 자리표시 설정 검사 · 개인정보 처리방침 · 스토어 등록 초안은 준비돼 있다. 안드로이드는 에뮬레이터에서(2026-11-27), iOS는 시뮬레이터에서(2026-11-28) 한 번씩 돌려 봤다(`docs/device-checklist.md`). 진짜 폰과 EAS 빌드는 아직이다.
+웹 퀴즈가 먼저고, Worker 하나가 웹 파일과 API를 같이 내준다. 앱(`app/`, Expo)은 한 판(홈 · 문제 · 단어 카드 · 결과)과 단어장 · 틀린 단어 다시 풀기 · 설정을 네이티브 화면으로 그리고, 단어는 앱 꾸러미에 들어 있어 연결 없이도 한 판이 된다. 빌드 프로필 · 자리표시 설정 검사 · 개인정보 처리방침 · 스토어 등록 초안은 준비돼 있다. 안드로이드는 에뮬레이터에서(2026-11-27), iOS는 시뮬레이터에서(2026-11-28) 한 번씩 돌려 봤다(`docs/device-checklist.md`). 진짜 폰과 EAS 빌드는 아직이다.
 
 ## 아직 없는 것
 
-- 배포된 곳이 없다. 배포 워크플로는 있지만 아직 한 번도 성공하지 못했다.
-- 게시된 단어가 0개다(`words/ko-KR/`는 비어 있다).
+- 공개 주소가 없다. Worker는 올라가 있지만(실서버 Worker는 `main`에서 올렸고, staging Worker는 배포 워크플로가 올린다) 사용자 도메인을 아직 붙이지 않았다.
+- 실서버 DB에 게시된 단어가 0개다. 단어는 D1의 `words` 표에 두는데(아래 「단어」), 실서버에는 아직 게시한 단어가 없다.
 - 자동 수집은 없다. 광고(기본 꺼짐)와 월요일 알림은 안드로이드 에뮬레이터와 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
 - 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자와 Expo 프로젝트는 아직 정하지 않았고(도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`로 정했다), 아이콘과 스플래시는 자리표시다. 남은 순서는 `docs/release.md`.
 
 ## 폴더
 
-- `words/` 게시 단어. PR로만 추가한다.
-- `config/` 금칙어(`ko-KR/banned.txt`)와 원격 설정(`remote/ko-KR.json`).
-- `schema/` 단어와 설정의 JSON 스키마.
-- `registry/` 단어 등록 검사 · 묶기 · `add-word`(TypeScript).
+- `config/` 원격 설정(`remote/ko-KR.json`). 금칙어는 단어 명령과 서버가 같이 쓰도록 `registry/banned.ts`에 둔다.
+- `schema/` 단어와 설정의 JSON 스키마. 단어 명령에 주는 JSON 파일도 단어 스키마의 모양이다.
+- `registry/` 단어 한 개의 규칙(`word-rules.ts`, 서버와 단어 명령이 같이 쓴다) · 금칙어 · 원격 설정 검사와 묶기(`npm run check` · `npm run build`).
 - `quiz-core/` 한 판 구성 · 문제 · 채점 · 실험 배정. 화면 없는 순수 로직.
+- `quiz-state/` 한 판의 상태(진행 저장 · 판 시작 · 오늘 날짜 · 단어 파일 읽기). 웹과 앱이 같이 쓴다. 화면이 없고 저장소와 시계를 주입받는다.
+- `telemetry/` 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디). 웹과 앱이 같이 쓴다. 다만 앱은 그 가운데 시간 제한(`timeout.ts`)만 쓰고, 사용 기록은 보내지 않는다.
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
-- `web/` 퀴즈 웹(React + Vite).
-- `app/` 웹을 웹뷰로 여는 Expo 앱 껍데기(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 안드로이드 에뮬레이터에서만 돌려 봤다. 자세한 것은 `app/README.md`.
-- `api/` Cloudflare Worker + D1. 이벤트 · 제보 · 통계.
-- `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`).
+- `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
+- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
+- `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계 · 단어 관리, 그리고 `/words.<로케일>.json`의 응답)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
+- `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`), 지원 페이지의 글과 문의처(`tools/support/`), 관리 API로 단어를 넣고 게시하는 명령(`tools/words/`, `npm run word`).
 - `scripts/` CI용 스크립트.
 - `docs/` 과정 기록과 출시 준비(`release.md`, `device-checklist.md`, `store/`, `privacy.md`). 시작은 `docs/README.md`.
-- `.github/workflows/` 검사 · 테스트 · 배포 · D1 만들기.
+- `.github/workflows/` 테스트 · 배포 · D1 만들기.
+
+## 단어
+
+단어는 D1의 `words` 표에 있다. 저장소에는 단어 목록이 없다([ADR 0008](docs/adr/0008-words-live-in-the-database.md)). 관리 API로만 바꾸고, 요청에는 `Authorization: Bearer <ADMIN_TOKEN>`이 있어야 한다.
+
+- `PUT /api/admin/words`에 `{ "word": … }`를 보내면 새 단어는 초안(`draft`)으로 들어간다. 있던 단어는 내용만 바뀌고 상태는 그대로다. 형식과 규칙은 `registry/word-rules.ts`가 본다.
+- `POST /api/admin/words/status`에 `{ "locale", "ids", "status" }`를 보내 `active`로 바꾸면 게시되고, `retired`로 바꾸면 내려간다.
+- `GET /api/admin/words?locale=ko-KR&status=all`은 목록이다(`draft` · `active` · `retired`로 거를 수 있다).
+
+웹과 앱은 `/words.ko-KR.json`에서 게시된(`active`) 단어만 받는다. 이 응답은 표에서 읽으므로 게시에 배포가 필요 없다.
+게시된 단어는 한 장짜리 단어 페이지 `/w/<아이디>`(예: `/w/gatsaeng`)로도 보인다. 단어 · 뜻 · 예문 · 유래 · 출처 링크와 공유하기 버튼이 있고, 초안 · 내린 단어 · 없는 아이디 · 아이디 모양(영문 소문자 · 숫자 · `-`)이 아닌 주소는 404다. 이 페이지는 사용 기록을 보내지 않고 퀴즈로 가는 링크도 두지 않는다(앱 안의 웹뷰에 담아도 퀴즈가 웹으로 열리지 않게). 지원 페이지는 `/support/`다.
+Worker가 단어 응답과 단어 페이지를 데이터 센터마다 60초씩 담아 두므로(`web/server/edge-cache.ts`, DB가 죽으면 하루까지 묵은 것을 준다) 게시하거나 내린 단어가 보이고 사라지기까지 최대 60초가 걸린다. 내린 단어의 404를 아직 받지 못한 데이터 센터는 그 사이 DB가 죽으면 내리기 전의 단어 페이지를 하루까지 묵은 것으로 줄 수 있다.
+
+사람은 `npm run word`로 관리 API를 부른다.
+
+```
+npm run word -- add new-words.json        # 초안으로 넣는다. 파일에는 단어 하나 또는 배열
+npm run word -- list --status draft       # draft · active · retired · all(기본)
+npm run word -- publish gatsaeng jmt      # 게시(active)
+npm run word -- retire jmt                # 내림(retired)
+```
+
+서버 주소는 `--base` 또는 환경 변수 `YK_BASE`(`https://…`, 로컬은 `http://localhost` · `http://127.0.0.1`)로 준다. 토큰은 `--token-file`로 준 파일, 없으면 환경 변수 `YK_ADMIN_TOKEN`, 그것도 없으면 `~/.config/yeongkk/admin-token`에서 읽는다. 둘 다 출력하지 않는다.
+파일의 단어는 `schema/word.schema.json` 모양이다. 빠진 `status` · `addedBy` · `addedAt`은 서버에 이미 있는 아이디면 서버의 값을 그대로 쓴다(고쳐 넣은 단어가 새 단어로 보이지 않고, 제보 · 자동 수집 단어가 `human`이 되지 않는다). 새 아이디면 `draft` · `human` · 오늘(서울 날짜)을 채운다. `kind`와 `locale`은 채우지 않는다. 서버의 목록을 받지 못하면 아무것도 보내지 않는다.
+보내기 전에 서버와 같은 규칙(`registry/word-rules.ts`), 묶음 안의 중복, 서버에 이미 있는 같은 말을 본다. 하나라도 걸리면 아무것도 보내지 않고 문제를 전부 적은 뒤 1로 끝난다. 사용법 · 설정 오류는 2다. 자세한 것은 `npm run word -- --help`.
 
 ## 로컬에서 돌리기
 
 ```
 npm ci
-npm run check
-npm run build
-npm run build -w web
-cp dist/*.json web/dist/
-cd api
-npx wrangler d1 migrations apply yeongkk --local
-npx wrangler dev --port 8787
+npm run check        # 원격 설정(config/remote/*.json) 검사
+npm run build        # 설정을 dist/config.<로케일>.json 으로
+cp dist/config.*.json web/public/
+cd web
+npm run preview
 ```
 
-브라우저에서 `http://localhost:8787`을 열면 홈 화면이 뜬다. 게시 단어가 0개인 지금은 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 단어 파일을 `words/ko-KR/`에 넣고 `npm run build`부터 다시 하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/words.ko-KR.json`과 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadWords.ts`).
+`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 통계 토큰은 시험용 값 `e2e-token`, 관리 토큰은 `e2e-admin`으로 준다(`/api/stats` · `/api/admin/*`에 `Authorization: Bearer <토큰>`). 단어 페이지의 절대 주소(`og:url`)가 실서버 도메인 대신 이 미리 보기를 가리키게 `SITE_ORIGIN`도 `http://localhost:4173`으로 바꿔 준다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 단어는 D1의 `words` 표에서 `/words.ko-KR.json` 라우트(`web/app/words.ko-KR.json/route.ts`)가 읽어 준다(Worker가 60초씩 담아 둔다). 로컬 D1에 게시한 단어가 없으면 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 관리 API로 단어를 게시하면 1분 안에 퀴즈를 풀 수 있다(`YK_ADMIN_TOKEN=e2e-admin npm run word -- add <파일> --base http://localhost:4173` 뒤에 `publish`). `cp`가 필요한 것은 웹이 같은 주소에서 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadConfig.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`). `web/public/`에 `words.*.json`을 두면 그 정적 파일이 라우트를 가리니 넣지 않는다.
+
+화면을 고치는 동안에는 `npm run dev -w web`(`next dev`, `http://localhost:3000`)이 빠르다. 같은 `web/wrangler.jsonc`의 로컬 D1을 쓴다. 배포와 같은 런타임에서 확인하는 것은 `npm run preview`다.
 
 ## 테스트
 
@@ -52,7 +78,14 @@ npm run typecheck
 npm run typecheck -w web
 npm run typecheck -w api
 npm run typecheck -w app
+npx playwright test -c web
 ```
+
+화면 테스트(`npx playwright test -c web`)는 설정 JSON을 만들어 `web/public/`에 넣고, `web/`를 빌드하고, 로컬 D1에 표를 만든 뒤 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
+
+## 배포
+
+`main`에 합쳐지면 `deploy` 워크플로가 돈다. 한 번 빌드한 것을 먼저 staging Worker(`yeongkk-staging`, `workers.dev` 주소)에 올리고 확인 목록(`web/smoke/run.ts`)을 돌린다. 확인 목록은 관리 토큰으로 시험 단어(`smoke-fixture`)를 넣고 게시해 단어 목록과 단어 페이지에서 본 뒤 내린다. 전부 통과해야 같은 빌드를 실서버 Worker(`yeongkk`)에 올린다. 손으로 돌리면(`gh workflow run deploy.yml --ref <브랜치>`) `main`이 아닌 브랜치에서는 staging까지만 간다. `main`에서 손으로 돌리면 staging을 통과한 뒤 실서버까지 간다. staging 주소는 로그에서 가린다. 자세한 것은 `docs/release.md` 2단계.
 
 개인정보 처리방침을 고친 뒤에는 `npm run privacy`로 문서와 웹 페이지를 다시 만든다(어긋나면 테스트가 실패한다).
 

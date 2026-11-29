@@ -1,3 +1,4 @@
+import { getAdminWords, postAdminWordStatus, putAdminWord } from "./admin";
 import { postAsk } from "./ask";
 import { postEvents } from "./events";
 import { postReports } from "./reports";
@@ -12,6 +13,8 @@ export const routes: Routes = {
   "/api/reports": { POST: postReports },
   "/api/stats": { GET: getStats },
   "/api/ask": { POST: postAsk },
+  "/api/admin/words": { GET: getAdminWords, PUT: putAdminWord },
+  "/api/admin/words/status": { POST: postAdminWordStatus },
 };
 
 const ownValue = <T>(table: Record<string, T>, key: string): T | undefined =>
@@ -22,9 +25,13 @@ const allowedOrigins = (env: Env): string[] =>
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter((origin) => origin !== "");
 
+/** 읽기만 하는 메서드. 이것 말고는 모두 상태를 바꿀 수 있어 출처를 본다. */
+const SAFE_METHODS = new Set(["GET", "HEAD"]);
+
+// Origin 이 없는 요청(관리 CLI · 앱)은 브라우저가 남의 사이트에서 대신 보낸 것이 아니라 막지 않는다.
 const isForbiddenOrigin = (request: Request, env: Env): boolean => {
   const origin = request.headers.get("Origin");
-  if (request.method !== "POST" || origin === null) return false;
+  if (SAFE_METHODS.has(request.method) || origin === null) return false;
   return origin !== new URL(request.url).origin && !allowedOrigins(env).includes(origin);
 };
 
@@ -49,7 +56,7 @@ type Worker = { fetch(request: Request, env: Env, ctx: ExecutionContext): Promis
 export const createHandler = (table: Routes, now: Now = Date.now): Worker =>
   ({
     async fetch(request, env) {
-      if (!new URL(request.url).pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+      if (!new URL(request.url).pathname.startsWith("/api/")) return json("NOT_FOUND", 404);
       try {
         return await handleApi(request, env, table, now);
       } catch (error) {

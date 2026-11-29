@@ -52,7 +52,7 @@
 
 - 받는 쪽: `api/src/events.test.ts`(크기 한도, 속성 걸러내기, 날짜가 UTC+9인지, IP · User-Agent를 저장하지 않는지)
 - 세는 쪽: `api/src/stats.test.ts`(같은 사람이 여러 번 열어도 1명, 실험 변형별 수, 취소한 공유는 공유로 세지 않음)
-- 보내는 쪽: `web/src/telemetry/events.test.ts`, `web/src/telemetry/queue.test.ts`, `web/src/telemetry/send.test.ts`
+- 보내는 쪽: `telemetry/events.test.ts`, `telemetry/queue.test.ts`, `telemetry/send.test.ts`
 - 이벤트가 느려도 화면이 막히지 않는지: `web/e2e/round.spec.ts`의 「이벤트는 화면을 막지 않는다」
 - 실제 D1과 실제 기기: 사람. 아직 없음.
 

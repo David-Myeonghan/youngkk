@@ -1,4 +1,4 @@
-import type { Word, LoadedWord } from "./types";
+import type { Word } from "./word-rules";
 export function sampleWord(o: Partial<Word> = {}): Word {
   return {
     id: "gatsaeng", locale: "ko-KR", kind: "word", word: "갓생",
@@ -8,8 +8,4 @@ export function sampleWord(o: Partial<Word> = {}): Word {
     sources: ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.instagram.com/p/XYZ/"],
     addedBy: "human", addedAt: "2026-12-01", status: "active", ...o,
   };
-}
-export function loaded(data: unknown, path = "words/ko-KR/gatsaeng.json"): LoadedWord {
-  const [, folderLocale, fileName] = path.split("/");
-  return { path, folderLocale, fileName, data };
 }

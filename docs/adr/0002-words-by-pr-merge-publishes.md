@@ -3,7 +3,9 @@
 > 결론: 단어는 git 파일 하나(`words/<로케일>/<id>.json`)이고, 넣는 길은 PR 하나다. 사람 · 자동 수집 · 제보 어느 입구든 같은 검사를 거친다.
 > 검사 문지기는 돈다. 하지만 이 길로 합쳐진 단어는 아직 0개이고, 합치면 게시하는 배포(PR #12, 합침 2026-11-24)는 main에서 네 번 돌아 모두 D1 자리 표시 값 검사에서 멈췄다. 성공한 배포는 아직 없다.
 
-상태: 채택 · 정한 날 2026-11-19 · 사후 기록(2026-11-24, AI가 씀. David 확인 전) · 확신: 중간
+상태: 대체됨 → [0008](0008-words-live-in-the-database.md) · 정한 날 2026-11-19 · 사후 기록(2026-11-24, AI가 씀. David 확인 전) · 확신: 중간
+
+이어지는 ADR: [0008](0008-words-live-in-the-database.md)(2026-11-29). 단어의 원본이 D1의 `words` 표로 옮겨 갔고, 단어는 관리 API로 초안을 넣고 게시한다. 이 문서가 말하는 `words/` 폴더, 단어 PR 검사(`.github/workflows/check.yml`), `registry/checks.ts` · `registry/validate.ts` · `registry/build.ts` · `registry/add-word.ts`는 그날 지웠다. 아래는 그날까지의 기록이다.
 
 ## 배경
 

@@ -1,6 +1,6 @@
 name: d1-create
 # 한 번만 손으로 돌린다. D1 데이터베이스를 만들고 로그에 UUID 를 남긴다.
-# 그 값을 api/wrangler.jsonc 의 database_id 에 넣고 커밋한다. 이미 있으면 실패한다(정상).
+# 그 값을 web/wrangler.jsonc 의 database_id 에 넣고 커밋한다. 이미 있으면 실패한다(정상).
 on:
   workflow_dispatch:
 permissions:

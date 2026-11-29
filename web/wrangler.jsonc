@@ -1,0 +1,39 @@
+{
+  "name": "yeongkk",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-22",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yeongkk" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yeongkk",
+      "database_id": "ac108b66-adf1-4095-b7c8-20c7a4708118",
+      "migrations_dir": "../api/migrations"
+    }
+  ],
+  // SITE_ORIGIN: 단어 페이지의 절대 주소(og:url · canonical) 앞부분. staging 에는 적지 않아 요청이 온 주소를 쓴다.
+  "vars": { "ALLOWED_ORIGINS": "http://localhost:3000", "SITE_ORIGIN": "https://mwonmal.mydav.dev" },
+  "env": {
+    // 배포 관문(deploy 워크플로의 staging 잡)이 먼저 올려 확인하는 Worker. 이름은 wrangler 가 yeongkk-staging 으로 만든다.
+    // 바인딩과 변수는 환경으로 이어지지 않아 위와 같은 것을 다시 적는다. 도메인이 없으니 workers.dev 주소를 켠다.
+    // database_id 는 자리 표시다. 워크플로가 이름으로 찾아(없으면 만들어) 실행 때만 바꾼다. 실제 값을 커밋하지 않는다.
+    "staging": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yeongkk-staging" }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "yeongkk-staging",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../api/migrations"
+        }
+      ],
+      "vars": { "ALLOWED_ORIGINS": "http://localhost:3000" }
+    }
+  }
+}

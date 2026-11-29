@@ -1,6 +1,7 @@
 import type { Block, PrivacyDoc } from "./content";
 
-const escapeHtml = (text: string): string =>
+/** HTML 본문 · 큰따옴표 속성에 넣을 글. 방침 페이지와 배포 확인 목록(web/smoke)이 같이 쓴다. */
+export const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const markdownBlock = (block: Block): string => ("p" in block ? block.p : block.ul.map((item) => `- ${item}`).join("\n"));

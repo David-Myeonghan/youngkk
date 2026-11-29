@@ -5,7 +5,6 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
-check-report.md
 .dev.vars*
 .wrangler/
 web/e2e/__screens__/
@@ -13,9 +12,16 @@ web/test-results/
 web/playwright-report/
 review-context/
 review-out/
+.superpowers/
 .expo/
 app/ios/
 app/android/
 app/dist/
 expo-env.d.ts
 *.tsbuildinfo
+.next/
+.open-next/
+next-env.d.ts
+web/public/words.*.json
+web/public/config.*.json
+app/assets/words.*.json

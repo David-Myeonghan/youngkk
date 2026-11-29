@@ -1,55 +1,17 @@
-import type { KeyValue } from "./progress";
+import { fallbackStore } from "@yk/quiz-state/fallbackStore";
+import type { KeyValue } from "@yk/quiz-state/progress";
 
 type WebStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
+/** localStorage 를 공용 fallbackStore 에 잇는다. 막히거나 던질 때의 규칙은 그쪽에 있다. */
 export function createStore(open: () => WebStorage | undefined = () => globalThis.localStorage): KeyValue {
-  const memory = new Map<string, string | null>();
-  let storage: WebStorage | null | undefined;
-
-  const backing = (): WebStorage | null => {
-    if (storage === undefined) {
-      try {
-        storage = open() ?? null;
-      } catch {
-        storage = null;
-      }
-    }
-    return storage;
-  };
-
-  return {
-    get(key) {
-      if (memory.has(key)) return memory.get(key) ?? null;
-      const s = backing();
-      if (!s) return null;
-      try {
-        return s.getItem(key);
-      } catch {
-        return null;
-      }
-    },
-    set(key, value) {
-      const s = backing();
-      if (s) {
-        try {
-          s.setItem(key, value);
-          memory.delete(key);
-          return;
-        } catch {
-          // 이 키만 메모리에 둔다
-        }
-      }
-      memory.set(key, value);
-    },
-    remove(key) {
-      const s = backing();
-      memory.delete(key);
-      if (!s) return;
-      try {
-        s.removeItem(key);
-      } catch {
-        memory.set(key, null);
-      }
-    },
-  };
+  return fallbackStore(() => {
+    const storage = open();
+    if (storage === undefined) return null;
+    return {
+      get: (key) => storage.getItem(key),
+      set: (key, value) => storage.setItem(key, value),
+      remove: (key) => storage.removeItem(key),
+    };
+  });
 }

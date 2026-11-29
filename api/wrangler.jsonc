@@ -1,15 +1,8 @@
+// 테스트 전용. 배포 설정은 web/wrangler.jsonc
 {
-  "name": "yeongkk",
+  "name": "yeongkk-api-test",
   "main": "./src/index.ts",
   "compatibility_date": "2026-11-22",
-  "workers_dev": false,
-  "preview_urls": false,
-  "assets": {
-    "directory": "../web/dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
   "d1_databases": [
     {
       "binding": "DB",

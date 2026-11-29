@@ -1,7 +1,7 @@
 # 결정 문서(ADR)
 
 > 결론: 되돌리기 비싼 결정은 한 줄 장부(`../decisions.md`)에서 한 파일로 펼쳐 이유 · 후보 · 잃는 것을 길게 적는다.
-> 지금 여섯 개가 있다. 모두 결정한 뒤에 적은 사후 기록이고, David 확인 전이다.
+> 지금 여덟 개가 있다. 0001 ~ 0006은 결정한 뒤에 적은 사후 기록이다. 모두 David 확인 전이다.
 
 상태: 초안(2026-11-24, AI가 씀). David 확인 전.
 
@@ -11,11 +11,13 @@ Nygard(2011)가 처음 제안한 틀에 MADR 4의 칸을 줄여 쓰고, Azure We
 | 번호 | 제목 | 상태 | 확신 |
 | --- | --- | --- | --- |
 | [0001](0001-webview-shell-app.md) | 앱은 웹뷰 껍데기로 만든다 | 채택 | 낮음 |
-| [0002](0002-words-by-pr-merge-publishes.md) | 단어는 PR로만 들어오고, 합치는 순간이 게시다 | 채택 | 중간 |
-| [0003](0003-gate-runs-from-main.md) | 검사 문지기는 언제나 main의 것을 쓴다 | 채택 | 높음 |
+| [0002](0002-words-by-pr-merge-publishes.md) | 단어는 PR로만 들어오고, 합치는 순간이 게시다 | 대체됨 → [0008](0008-words-live-in-the-database.md) | 중간 |
+| [0003](0003-gate-runs-from-main.md) | 검사 문지기는 언제나 main의 것을 쓴다 | 대체됨 → [0008](0008-words-live-in-the-database.md) | 높음 |
 | [0004](0004-one-worker-hosting.md) | 웹 파일과 서버를 Cloudflare Worker 하나에 둔다 | 채택 | 중간 |
 | [0005](0005-capability-asking-bridge.md) | 웹과 앱은 「기능을 묻고 쓰는」 규약으로 잇는다 | 채택 | 중간 |
 | [0006](0006-first-party-events.md) | 이벤트는 직접 받는다 (Firebase를 쓰지 않는다) | 채택 | 중간 |
+| [0007](0007-next-on-cloudflare-workers.md) | 웹을 Next로 바꾸고 OpenNext로 같은 Worker에 올린다 | 채택 | 중간 |
+| [0008](0008-words-live-in-the-database.md) | 단어는 DB에 두고, 관리 API로 초안을 넣고 게시한다 | 채택 | 중간 |
 
 ## 언제 쓰나
 
@@ -48,4 +50,4 @@ Nygard(2011)가 처음 제안한 틀에 MADR 4의 칸을 줄여 쓰고, Azure We
 ## 아직 ADR이 없는 결정
 
 결정 기록에 「이유」가 비어 있는 것은 David가 이유를 적기 전에는 ADR로 만들지 않는다.
-Vite + React SPA(Next.js 대신), Stackflow와 vanilla-extract, GraphQL을 넣지 않는 것, 앱 이름 「뭔말이야」가 그렇다.
+Stackflow와 vanilla-extract, GraphQL을 넣지 않는 것, 앱 이름 「뭔말이야」가 그렇다. 「Vite + React SPA(Next.js 대신)」는 2026-11-29에 Next로 뒤집었고 이유는 [0007](0007-next-on-cloudflare-workers.md)에 적었다.

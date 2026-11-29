@@ -18,11 +18,6 @@ test("방침 페이지는 스크립트 없이 오고 밖으로 요청하지 않�
   expect(await page.locator("script").count()).toBe(0);
 });
 
-test("알 수 없는 경로는 여전히 앱(SPA)으로 간다", async ({ page }) => {
-  await page.goto("/nothing-here");
-  await expect(page.locator("#root")).toHaveCount(1);
-});
-
 test("홈의 처리방침 링크로 가고, 돌아가기 링크로 홈에 돌아온다", async ({ context, page }) => {
   await stubNetwork(context);
   await page.goto("/");

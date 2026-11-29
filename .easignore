@@ -1,0 +1,32 @@
+# EAS 빌드에 올릴 파일. EAS 는 이 파일이 있으면 모든 .gitignore 대신 이것만 본다(https://docs.expo.dev/build-reference/easignore/).
+# .gitignore 와 같게 두고, 저장소에 넣지 않는 앱 꾸러미 단어 파일만 맨 끝에서 다시 넣는다(app/src/easIgnore.test.ts 가 지킨다).
+
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+.dev.vars*
+.wrangler/
+web/e2e/__screens__/
+web/test-results/
+web/playwright-report/
+review-context/
+review-out/
+.superpowers/
+.expo/
+app/ios/
+app/android/
+app/dist/
+expo-env.d.ts
+*.tsbuildinfo
+.next/
+.open-next/
+next-env.d.ts
+web/public/words.*.json
+web/public/config.*.json
+
+# npm run words -w app 이 만든 꾸러미 단어. 빌드 서버에 없으면 스토어 빌드 검사가 멈춘다.
+!app/assets/words.*.json

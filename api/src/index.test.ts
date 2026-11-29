@@ -47,15 +47,10 @@ describe("라우팅", () => {
     expect((await call("/api/health", { method: "OPTIONS" })).status).toBe(405);
   });
 
-  it("/api/ 가 아닌 요청은 ASSETS 로 넘긴다", async () => {
-    const assets = { fetch: vi.fn(async () => new Response("asset")) };
-    const res = await worker.fetch(
-      new Request("https://yeongkk.test/index.html"),
-      { ...env, ASSETS: assets as unknown as Fetcher },
-      ctx,
-    );
-    expect(assets.fetch).toHaveBeenCalledOnce();
-    expect(await res.text()).toBe("asset");
+  it("/api/ 가 아닌 요청은 404", async () => {
+    const res = await worker.fetch(new Request("https://yeongkk.test/index.html"), env, ctx);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ code: "NOT_FOUND" });
   });
 });
 
@@ -105,6 +100,29 @@ describe("출처 검사", () => {
     expect((await post()).status).toBe(405);
   });
 
+  it("상태를 바꾸는 메서드(PUT · PATCH · DELETE)도 다른 출처면 403", async () => {
+    for (const method of ["PUT", "PATCH", "DELETE"]) {
+      const res = await worker.fetch(
+        new Request("https://yeongkk.test/api/health", { method, headers: { Origin: "https://evil.example" } }),
+        env,
+        ctx,
+      );
+      expect(res.status, method).toBe(403);
+      expect(await res.json()).toEqual({ code: "FORBIDDEN_ORIGIN" });
+    }
+  });
+
+  it("GET · HEAD 는 다른 출처여도 출처 검사를 하지 않는다", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      const res = await worker.fetch(
+        new Request("https://yeongkk.test/api/health", { method, headers: { Origin: "https://evil.example" } }),
+        env,
+        ctx,
+      );
+      expect(res.status, method).toBe(200);
+    }
+  });
+
   it("ALLOWED_ORIGINS 는 공백 · 끝 슬래시 · 빈 항목을 정리해 읽는다", async () => {
     const e = { ...env, ALLOWED_ORIGINS: " https://a.example/ , ,https://b.example " };
     expect((await post("https://a.example", e)).status).toBe(405);
@@ -115,6 +133,23 @@ describe("출처 검사", () => {
 });
 
 describe("D1 표", () => {
+  it("words 표와 색인 둘이 있다", async () => {
+    const { results } = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE tbl_name = 'words' AND name NOT LIKE 'sqlite_autoindex_%' ORDER BY name",
+    ).all<{ name: string }>();
+    expect(results.map((r) => r.name)).toEqual(["words", "words_locale_status", "words_locale_word_key"]);
+  });
+
+  it("words 의 상태는 draft · active · retired 만 받는다", async () => {
+    const insert = (status: string) =>
+      env.DB.prepare(
+        "INSERT INTO words (locale, id, status, word, word_key, meaning, examples, funny_wrong, sources, added_by, added_at, updated_at) VALUES ('ko-KR', ?1, ?1, 'w', ?1, 'm', '[]', '[]', '[]', 'human', '2026-11-29', '2026-11-29T00:00:00.000Z')",
+      ).bind(status).run();
+    await expect(insert("gone")).rejects.toThrow(/CHECK constraint failed/);
+    await insert("draft");
+    await env.DB.prepare("DELETE FROM words").run();
+  });
+
   it("events · reports 표와 색인 넷이 있다", async () => {
     const { results } = await env.DB.prepare(
       "SELECT name FROM sqlite_master WHERE name IN ('events','reports','events_day_name','events_anon_day','reports_locale_word','reports_anon_day') ORDER BY name",
