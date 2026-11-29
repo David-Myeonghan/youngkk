@@ -4,12 +4,17 @@ import { originOf } from "./navigation.ts";
 
 export const PLACEHOLDER_IDENTIFIER = "app.example.yeongkk";
 
+/** 스토어 빌드에 든 단어가 이보다 적으면 첫 실행이 연결 없이 몇 판 만에 같은 단어를 되풀이한다. */
+export const MIN_STORE_WORDS = 100;
+
 export interface ReleaseInput {
   profile: string | undefined;
   identifier: string;
   webUrl: string | undefined;
   projectId: string | undefined;
   privacyContact: string;
+  /** 꾸러미 단어 파일(app/assets/words.ko-KR.json)의 단어 수. 없거나 못 읽으면 null. */
+  bundledWordCount: number | null;
 }
 
 export class ReleaseSettingsError extends Error {}
@@ -57,6 +62,13 @@ function urlProblems(raw: string | undefined, level: Level): string[] {
   return [`${hint} 가 주인의 도메인이 아니에요(${why}). 설치된 앱 안의 주소는 바꿀 수 없으니 주인의 도메인을 쓰세요. 받은 값: ${JSON.stringify(raw)}`];
 }
 
+function bundledWordsProblem(count: number | null): string | null {
+  const make = `npm run words -w app -- --min ${MIN_STORE_WORDS}`;
+  if (count === null) return `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요. \`${make}\` 로 만드세요.`;
+  if (count < MIN_STORE_WORDS) return `꾸러미 단어가 ${count}개뿐이에요. 스토어 빌드는 ${MIN_STORE_WORDS}개 이상이어야 해요. 서버 단어를 늘린 뒤 \`${make}\` 를 다시 돌리세요.`;
+  return null;
+}
+
 function identifierProblems(id: string, level: Level): string[] {
   if (id === PLACEHOLDER_IDENTIFIER) {
     return [`APP_IDENTIFIER 가 자리표시 값(${PLACEHOLDER_IDENTIFIER}) 그대로예요. 주인이 정한 식별자를 주세요.`];
@@ -76,6 +88,8 @@ export function releaseProblems(input: ReleaseInput): string[] {
     if (isPlaceholderContact(input.privacyContact)) {
       found.push(`개인정보 문의처가 자리표시(${PRIVACY_CONTACT_PLACEHOLDER}) 그대로예요. tools/privacy/contact.ts 를 고치고 npm run privacy 를 돌리세요.`);
     }
+    const words = bundledWordsProblem(input.bundledWordCount);
+    if (words !== null) found.push(words);
   }
   return found;
 }

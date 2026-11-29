@@ -13,6 +13,7 @@ web/test-results/
 web/playwright-report/
 review-context/
 review-out/
+.superpowers/
 .expo/
 app/ios/
 app/android/
@@ -24,3 +25,4 @@ expo-env.d.ts
 next-env.d.ts
 web/public/words.*.json
 web/public/config.*.json
+app/assets/words.*.json

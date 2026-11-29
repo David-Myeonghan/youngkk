@@ -122,17 +122,19 @@ staging의 `workers.dev` 주소에는 계정의 하위 도메인이 들어 있�
    cd app
    EAS_BUILD_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> npx expo config --type public
    ```
-   성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다.
+   성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다. 꾸러미 단어 파일을 아직 만들지 않았으면 단어 문제가 같이 나온다. 6단계 첫 줄의 `npm run words`를 먼저 돌린다.
 5. 「사람」 Apple Developer 계정(유료)과 Google Play Console 계정이 필요하다. 첫 `eas build`가 인증서를 만들어 주겠다고 물을 때 Apple 계정으로 로그인한다.
 
 ## 6. preview 빌드 → 실기기 점검
 
 1. 「명령」
    ```
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    EAS_PROJECT_ID=<UUID> npx eas-cli device:create        # iPhone 등록(iOS 내부 배포는 기기를 등록해야 한다). 프로필의 env를 읽지 않아 아이디를 직접 붙인다
    npx eas-cli build --profile preview --platform all
    ```
+   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 100개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
    Expo 문서: iOS 내부 배포는 유료 Apple 계정과 기기 등록이 필요하고, 새 계정은 등록한 기기가 설치 가능해지기까지 24~72시간이 걸릴 수 있다. 안드로이드는 APK다.
    성공하면: 두 빌드가 끝나고 설치 주소와 QR이 나온다.
 2. 「사람」 실제 iPhone 한 대와 안드로이드 폰 한 대에 설치한다.
@@ -154,6 +156,7 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
 2. 「사람」 `app/eas.json`의 `submit.production`에 `{ "ios": { "ascAppId": "<번호>" } }`를 적는다.
 3. 「명령」
    ```
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform ios
    APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
@@ -171,6 +174,7 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
 1. 「사람」 Play Console에서 앱을 만들고, 서비스 계정 키를 Expo에 올린다(Expo 문서: `eas submit`에 필요).
 2. 「명령」
    ```
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform android
    APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
@@ -206,6 +210,7 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
 | `… 주인의 도메인이 아니에요(localhost / IP / workers.dev / 도메인이 아니에요)` | 설치된 앱 안의 주소는 바꿀 수 없다. 내 도메인이어야 서버를 옮길 수 있다 | `https://mwonmal.mydav.dev`를 쓴다(2단계 7번에서 붙인다). `preview` 검사는 workers.dev를 막지 않지만 Worker의 workers.dev 주소는 꺼 두었다 |
 | `EAS_PROJECT_ID 가 없어요` | EAS가 이 빌드를 어느 프로젝트에 넣을지 모른다 | 5단계 2번의 UUID를 `env`에 적는다 |
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
+| `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 100개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100`. 게시된 단어가 100개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
 | 위가 아닌 광고 관련 오류(`AdMob …`, `autolinking.exclude …`) | `app/README.md`의 광고 스위치가 어긋났다 | `app/README.md`의 「광고」 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
 | `eas submit`이나 `eas device:create`가 프로젝트 아이디가 없다거나 식별자가 `app.example.yeongkk`라고 함 | 두 명령은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 8단계 3번) |
