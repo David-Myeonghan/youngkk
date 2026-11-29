@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { isFinished } from "../../../quiz-state/session";
 import { WEB_ORIGIN } from "../config";
 import { shareResult } from "../native/share";
-import type { ScreenProps } from "../navigation/types";
+import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { RESULT_ACTIONS, resultModel } from "../quiz/resultModel";
 import { beginRound, finish } from "../quiz/roundFlow";
@@ -13,7 +13,7 @@ import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
 
-export function ResultScreen({ navigation }: ScreenProps<"Result">) {
+export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const session = useQuizSession();
   const palette = usePalette();
   const { words, store } = session;
@@ -26,7 +26,7 @@ export function ResultScreen({ navigation }: ScreenProps<"Result">) {
       navigation.popToTop();
       return;
     }
-    // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다.
+    // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. 처음인지(firstTime)는 아직 쓰는 곳이 없다.
     finish(store, progress);
   }, [progress, store, navigation]);
 

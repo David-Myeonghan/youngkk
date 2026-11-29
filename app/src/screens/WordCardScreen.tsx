@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { View } from "react-native";
 import { match } from "ts-pattern";
-import type { ScreenProps } from "../navigation/types";
+import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { CARD_COPY, cardModel } from "../quiz/questionModel";
 import { questionFor } from "../quiz/roundFlow";
@@ -10,7 +10,7 @@ import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
 
-export function WordCardScreen({ navigation, route }: ScreenProps<"WordCard">) {
+export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard">) {
   const { index } = route.params;
   const session = useQuizSession();
   const palette = usePalette();

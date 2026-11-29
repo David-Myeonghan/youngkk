@@ -3,7 +3,7 @@ import { AccessibilityInfo, View } from "react-native";
 import { isNew } from "../../../quiz-core/round";
 import { roundDay } from "../../../quiz-state/session";
 import { answerHaptic } from "../native/haptics";
-import type { ScreenProps } from "../navigation/types";
+import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { REVEAL_MS, position, questionModel } from "../quiz/questionModel";
 import { pick, questionFor } from "../quiz/roundFlow";
@@ -14,7 +14,7 @@ import { Segments } from "../ui/Segments";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
 
-export function QuestionScreen({ navigation, route }: ScreenProps<"Question">) {
+export function QuestionScreen({ navigation, route }: StackScreenProps<"Question">) {
   const { index } = route.params;
   const session = useQuizSession();
   const palette = usePalette();

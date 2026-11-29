@@ -8,4 +8,4 @@ export type RootStackParamList = {
   Result: undefined;
 };
 
-export type ScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, Name>;
+export type StackScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, Name>;

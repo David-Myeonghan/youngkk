@@ -3,22 +3,27 @@ import { useCallback, useRef } from "react";
 import { View } from "react-native";
 import { match } from "ts-pattern";
 import { loadHistory } from "../history/history";
-import type { ScreenProps } from "../navigation/types";
+import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { HOME_COPY, NOTICE, homeModel } from "../quiz/homeModel";
-import { beginRound, checkResume } from "../quiz/roundFlow";
+import { beginRound, checkResume, roundState } from "../quiz/roundFlow";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
 
-export function HomeScreen({ navigation }: ScreenProps<"Home">) {
+export function HomeScreen({ navigation }: StackScreenProps<"Home">) {
   const session = useQuizSession();
   const palette = usePalette();
   // 판을 끝내고 돌아오면 기록 줄이 바뀌어야 하므로, 화면에 다시 올 때마다 저장소에서 읽는다.
   useIsFocused();
-  const model = homeModel({ words: session.words, progress: session.progress, history: loadHistory(session.store), notice: session.notice });
+  const model = homeModel({
+    words: session.words,
+    round: roundState(session.store, session.progress),
+    history: loadHistory(session.store),
+    notice: session.notice,
+  });
 
   // 두 번 눌러도 판은 하나만 만든다. 홈에 다시 오면 풀린다.
   const leaving = useRef(false);
@@ -40,14 +45,21 @@ export function HomeScreen({ navigation }: ScreenProps<"Home">) {
       navigation.navigate("Question", { index: 0 });
     });
 
-  // 홈을 띄운 뒤 시간이 지났을 수 있어서 누르는 순간 저장소에서 다시 본다.
-  const resume = () =>
+  // 「이어 풀기」 · 「결과 보기」: 홈을 띄운 뒤 시간이 지났을 수 있어서 누르는 순간 저장소에서 다시 본다.
+  const goOn = () =>
     match(checkResume(session.store, session.words, Date.now()))
       .with({ kind: "resume" }, ({ progress }) =>
         once(() => {
           session.setProgress(progress);
           session.setNotice(null);
           navigation.navigate("Question", { index: progress.answers.length });
+        }),
+      )
+      .with({ kind: "result" }, ({ progress }) =>
+        once(() => {
+          session.setProgress(progress);
+          session.setNotice(null);
+          navigation.navigate("Result");
         }),
       )
       .with({ kind: "none" }, () => {
@@ -69,7 +81,7 @@ export function HomeScreen({ navigation }: ScreenProps<"Home">) {
             label={model.primary.label}
             onPress={match(model.primary.kind)
               .with("start", () => start)
-              .with("resume", () => resume)
+              .with("resume", "result", () => goOn)
               .exhaustive()}
           />
           {model.restart && <Button testID="home-restart" kind="secondary" label={HOME_COPY.restart} onPress={start} />}

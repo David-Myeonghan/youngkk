@@ -30,7 +30,7 @@ export default function App() {
         store={deviceStore}
         words={words}
         progress={match(startup)
-          .with({ kind: "resume" }, ({ progress }) => progress)
+          .with({ kind: "resume" }, { kind: "result" }, ({ progress }) => progress)
           .otherwise(() => null)}
         notice={match(startup)
           .with({ kind: "words-changed" }, () => NOTICE.wordsChanged)

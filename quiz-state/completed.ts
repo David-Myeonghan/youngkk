@@ -19,3 +19,13 @@ export function markRoundCompleted(store: KeyValue, roundId: string): boolean {
   }
   return true;
 }
+
+/** 이 판의 완주가 이미 적혀 있는지. 적지는 않는다(markRoundCompleted 가 적는다). */
+export function isRoundCompleted(store: KeyValue, roundId: string): boolean {
+  if (heldInMemory.has(roundId)) return true;
+  try {
+    return store.get(COMPLETED_KEY) === roundId;
+  } catch {
+    return false;
+  }
+}
