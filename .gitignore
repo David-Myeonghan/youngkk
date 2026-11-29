@@ -24,3 +24,4 @@ expo-env.d.ts
 next-env.d.ts
 web/public/words.*.json
 web/public/config.*.json
+app/assets/words.*.json
