@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checks, runChecks, type Check, type CheckResult, type SmokeContext } from "./checks";
-import { FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
+import { SMOKE_FIXTURE, adminChecks, checks, runChecks, type Check, type CheckResult, type Clock, type SmokeContext } from "./checks";
+import { FAKE_ADMIN_TOKEN, FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
 
 // 공개 로그에 나가면 안 되는 주소. 결과 어디에도 이 글자가 있으면 안 된다.
 const BASE = "https://yeongkk-staging.someone.workers.dev";
@@ -12,6 +12,7 @@ function fakeFetch(overrides: FakeOverrides = {}): typeof fetch {
     if (url.origin !== BASE) throw new Error(`엉뚱한 곳으로 보냈어요: ${url.origin}`);
     const res = site({
       method: init?.method ?? "GET",
+      origin: url.origin,
       path: url.pathname + url.search,
       headers: new Headers(init?.headers),
       body: typeof init?.body === "string" ? init.body : "",
@@ -20,7 +21,20 @@ function fakeFetch(overrides: FakeOverrides = {}): typeof fetch {
   };
 }
 
-const ctx = (fetchFn: typeof fetch, statsToken?: string): SmokeContext => ({ base: BASE, fetch: fetchFn, statsToken });
+/** 기다림이 진짜로 흐르지 않는 시계. sleep 한 만큼 now 가 늘어난다. */
+function fakeClock(): Clock & { slept: number[] } {
+  let t = 0;
+  const slept: number[] = [];
+  return { slept, now: () => t, sleep: async (ms) => void (slept.push(ms), (t += ms)) };
+}
+
+const ctx = (fetchFn: typeof fetch, statsToken?: string, adminToken?: string): SmokeContext => ({
+  base: BASE,
+  fetch: fetchFn,
+  statsToken,
+  adminToken,
+  clock: fakeClock(),
+});
 const failed = (results: { name: string; ok: boolean }[]) => results.filter((r) => !r.ok).map((r) => r.name);
 const only = (name: string): Check[] => checks.filter((c) => c.name === name);
 function errorOf(results: CheckResult[], name: string): string {
@@ -30,10 +44,19 @@ function errorOf(results: CheckResult[], name: string): string {
 }
 
 describe("확인 목록", () => {
-  it("이름이 겹치지 않고 열한 가지(health · home · config · words · privacy · not-found · missing-static · bad-url · api-not-found · events · stats)를 모두 본다", () => {
-    const names = checks.map((c) => c.name);
+  it("이름이 겹치지 않고 늘 보는 열세 가지와 관리 토큰이 있을 때만 보는 여섯 가지가 이 순서다", () => {
+    const names = [...checks, ...adminChecks].map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual(["health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats"]);
+    expect(checks.map((c) => c.name)).toEqual([
+      "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats",
+      "word-missing", "support",
+    ]);
+    expect(adminChecks.map((c) => c.name)).toEqual(["word-put", "word-publish", "word-listed", "word-page", "word-duplicate", "word-retire"]);
+  });
+
+  it("관리 토큰이 없으면 관리 흐름을 돌리지 않는다(결과에 그 줄이 없다)", async () => {
+    const results = await runChecks(ctx(fakeFetch(), FAKE_STATS_TOKEN));
+    expect(results.map((r) => r.name)).toEqual(checks.map((c) => c.name));
   });
 
   it("(가) 전부 맞게 답하면 전부 ok — 토큰이 있으면 통계까지 본다", async () => {
@@ -168,5 +191,83 @@ describe("확인 목록", () => {
         },
       },
     ]);
+  });
+});
+
+describe("관리 흐름(관리 토큰이 있을 때)", () => {
+  const all = [...checks, ...adminChecks].map((c) => c.name);
+
+  it("시험 단어를 넣고 · 게시하고 · 목록과 페이지에서 보고 · 같은 말을 막고 · 내린다. 캐시 값과 보이기까지 걸린 시간을 적는다", async () => {
+    const seen: string[] = [];
+    const inner = fakeFetch();
+    const spy: typeof fetch = async (input, init) => {
+      seen.push(`${init?.method ?? "GET"} ${new URL(String(input)).pathname}`);
+      return inner(input, init);
+    };
+    const results = await runChecks(ctx(spy, FAKE_STATS_TOKEN, FAKE_ADMIN_TOKEN));
+    expect(results.map((r) => r.name)).toEqual(all);
+    expect(results.filter((r) => !r.ok)).toEqual([]);
+    const info = results.flatMap((r) => (r.ok && r.info !== undefined ? [r.info] : []));
+    expect(info).toEqual(["words-visible-after 0s", "edge-cache MISS/HIT"]);
+    // 마지막에 내린다. 단어가 staging 에 게시된 채로 남지 않는다.
+    expect(seen.at(-1)).toBe("POST /api/admin/words/status");
+  });
+
+  it("시험 단어는 서버의 단어 규칙을 지난다", async () => {
+    const { checkWord, parseWord } = await import("../../registry/word-rules");
+    const parsed = parseWord(SMOKE_FIXTURE);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(checkWord(parsed.word, [])).toEqual([]);
+  });
+
+  it("관리 토큰이 틀리면 넣기부터 실패하지만, 내리기 줄도 돌고(실패로) 나머지 확인은 계속 돈다", async () => {
+    const results = await runChecks(ctx(fakeFetch(), FAKE_STATS_TOKEN, "wrong"));
+    expect(results.map((r) => r.name)).toEqual(all);
+    expect(failed(results)).toEqual(["word-put", "word-publish", "word-listed", "word-page", "word-duplicate", "word-retire"]);
+    expect(errorOf(results, "word-put")).toContain("상태 401");
+  });
+
+  it("게시한 단어가 목록에 끝내 안 나오면 75초를 기다린 뒤 실패한다", async () => {
+    const empty = () => ({
+      status: 200,
+      headers: { "content-type": "application/json", "cache-control": "public, max-age=0, must-revalidate", etag: 'W/"0123456789abcdef"' },
+      body: JSON.stringify({ locale: "ko-KR", count: 0, words: [] }),
+    });
+    const c = ctx(fakeFetch({ "/words.ko-KR.json": empty }), undefined, FAKE_ADMIN_TOKEN);
+    const results = await runChecks(c, adminChecks);
+    expect(errorOf(results, "word-listed")).toContain("75초");
+    const slept = (c.clock as ReturnType<typeof fakeClock>).slept.reduce((a, b) => a + b, 0);
+    expect(slept).toBeGreaterThanOrEqual(75_000);
+    expect(slept).toBeLessThan(80_000);
+  });
+
+  it("단어 페이지에 뜻이 없거나 og:title · og:url 이 틀리면 실패한다", async () => {
+    const page = (body: string) => () => ({ status: 200, headers: { "content-type": "text/html" }, body });
+    const title = `${SMOKE_FIXTURE.word} 뜻 — 뭔말이야`;
+    const ok = `<title>${title}</title><meta property="og:title" content="${title}"/><meta property="og:url" content="${BASE}/w/${SMOKE_FIXTURE.id}"/><p>${SMOKE_FIXTURE.meaning}</p>`;
+    const run = async (body: string) =>
+      runChecks(ctx(fakeFetch({ [`/w/${SMOKE_FIXTURE.id}`]: page(body) }), undefined, FAKE_ADMIN_TOKEN), adminChecks);
+    expect(failed(await run(ok))).toEqual([]);
+    expect(errorOf(await run(ok.replace(SMOKE_FIXTURE.meaning, "")), "word-page")).toContain("뜻");
+    expect(errorOf(await run(ok.replace('property="og:title"', 'property="og:x"')), "word-page")).toContain("og:title");
+    expect(errorOf(await run(ok.replace(`<title>${title}</title>`, "<title>뭔말이야</title>")), "word-page")).toContain("<title>");
+    expect(errorOf(await run(ok.replace(`${BASE}/w/`, "https://evil.example/w/")), "word-page")).toContain("og:url");
+  });
+
+  it("같은 말을 다른 아이디로 넣었는데 409 DUPLICATE 가 아니면 실패한다", async () => {
+    const results = await runChecks(
+      ctx(fakeFetch({}), undefined, FAKE_ADMIN_TOKEN),
+      adminChecks.filter((c) => c.name !== "word-put"),
+    );
+    // 원래 단어를 넣지 않았으니 같은 말이 없어 201 이 온다.
+    expect(errorOf(results, "word-duplicate")).toContain("상태 201");
+  });
+
+  it("없는 단어 페이지가 404 가 아니거나 지원 페이지가 없으면 실패한다", async () => {
+    const results = await runChecks(
+      ctx(fakeFetch({ "/w/smoke-missing-word": () => ({ status: 200, body: "<p>" }), "/support/": () => ({ status: 404 }) })),
+      checks.filter((c) => c.name === "word-missing" || c.name === "support"),
+    );
+    expect(failed(results)).toEqual(["word-missing", "support"]);
   });
 });
