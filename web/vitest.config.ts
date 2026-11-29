@@ -14,5 +14,5 @@ export default defineConfig({
       "@yk/quiz-core": sibling("quiz-core"),
     },
   },
-  test: { include: ["src/**/*.test.ts", "src/**/*.test.tsx", "server/**/*.test.ts"] },
+  test: { include: ["src/**/*.test.ts", "src/**/*.test.tsx", "server/**/*.test.ts", "smoke/**/*.test.ts"] },
 });
