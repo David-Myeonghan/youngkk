@@ -6,6 +6,7 @@ declare namespace Cloudflare {
     DB: D1Database;
     ALLOWED_ORIGINS: string;
     STATS_TOKEN: string;
+    ADMIN_TOKEN: string;
   }
 }
 

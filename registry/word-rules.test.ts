@@ -16,7 +16,7 @@ const PARITY: [string, unknown, boolean][] = [
   ["유래가 없어도 된다", without("origin"), true],
   ["id 40자", sampleWord({ id: "a".repeat(40) }), true],
   ["이모지 30개(코드 포인트로 센다)", sampleWord({ word: "😀".repeat(30) }), true],
-  ["이모지 이음 글자(ZWJ)", sampleWord({ examples: ["갓생 👨‍👩‍👧", "갓생 살기"] }), true],
+  ["이모지 이음 글자(ZWJ)", sampleWord({ examples: ["갓생 👨\u200d👩\u200d👧", "갓생 살기"] }), true],
   ["윤년 2월 29일", sampleWord({ addedAt: "2024-02-29" }), true],
   ["출처 6개", sampleWord({ sources: ["https://a.com/1", "https://b.com/2", "https://c.com/3", "https://d.com/4", "https://e.com/5", "https://f.com/6"] }), true],
   ["자동 수집 · 제보", sampleWord({ addedBy: "auto" }), true],
@@ -36,7 +36,7 @@ const PARITY: [string, unknown, boolean][] = [
   ["이모지 31개", sampleWord({ word: "😀".repeat(31) }), false],
   ["뜻이 공백만", sampleWord({ meaning: "   " }), false],
   ["뜻 1자", sampleWord({ meaning: "삶" }), false],
-  ["방향 뒤집는 글자", sampleWord({ word: "킹‮받네" }), false],
+  ["방향 뒤집는 글자", sampleWord({ word: "킹\u202e받네" }), false],
   ["예문의 제어 글자", sampleWord({ examples: ["갓생\u0007", "갓생 살기"] }), false],
   ["예문 1개", sampleWord({ examples: ["갓생 살기"] }), false],
   ["예문 6개", sampleWord({ examples: Array.from({ length: 6 }, (_, i) => `갓생 ${i}`) }), false],
@@ -122,7 +122,7 @@ describe("checkWord 의 나머지 규칙", () => {
   test("예문에 그 말이 없으면 퀴즈 문제", () => expect(rules({ examples: ["아무 말", "갓생 있음"] })).toEqual(["퀴즈"]));
   test("이메일은 개인정보", () => expect(rules({ examples: ["a.b@mail.com 갓생", "갓생"] })).toEqual(["개인정보"]));
   test("normKey 는 공백 · 보이지 않는 글자 · 전각 · 대소문자를 지운다", () => {
-    expect(normKey(" 갓​생 ")).toBe("갓생");
+    expect(normKey(" 갓\u200b생 ")).toBe("갓생");
     expect(normKey("ＭＢＴＩ")).toBe("mbti");
   });
 });

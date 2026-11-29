@@ -14,8 +14,8 @@ export interface Word {
 
 export interface RuleProblem { rule: "형식" | "출처" | "금지어" | "퀴즈" | "개인정보"; message: string }
 
-export const WORD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-export const WORD_LOCALE = /^[a-z]{2}-[A-Z]{2}$/;
+const WORD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const WORD_LOCALE = /^[a-z]{2}-[A-Z]{2}$/;
 
 /** 같은 말인지 가리는 열쇠. 공백 · 보이지 않는 글자를 지우고 전각 · 대소문자를 맞춘다. */
 export const normKey = (s: string) => s.normalize("NFKC").replace(/[\s\p{Cf}]/gu, "").toLowerCase();
@@ -24,7 +24,7 @@ export const normText = (s: string) => s.normalize("NFKC").replace(/\p{Cf}/gu, "
 // ---- 형식 (schema/word.schema.json 과 같은 판정) ----
 
 /** 스키마의 $defs.text. 공백만인 글, 제어 · 서식 글자(방향 뒤집기 등)를 막고 이모지 이음 글자(ZWJ)만 허용한다. */
-const TEXT = /^(?!\s*$)(?:[^\p{Cc}\p{Cf}]|‍)+$/u;
+const TEXT = /^(?!\s*$)(?:[^\p{Cc}\p{Cf}]|\u200D)+$/u;
 const DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
 const DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** ajv-formats 의 "uri"(full 모드) 정규식을 그대로 옮겼다. 스키마는 여기에 `^https://` 를 더 건다. */
@@ -93,6 +93,10 @@ const FIELDS: Record<keyof Word, FieldRule> = {
   status: oneOf(WORD_STATUSES),
 };
 const OPTIONAL: ReadonlySet<string> = new Set<keyof Word>(["origin"]);
+
+/** 단어 아이디 모양(영문 소문자 · 숫자 · -, 40자 이하)인지. 상태만 바꾸는 요청도 같은 판정을 쓴다. */
+export const isWordId = (value: unknown): value is string => FIELDS.id(value) === null;
+export const isWordStatus = (value: unknown): value is WordStatus => FIELDS.status(value) === null;
 
 /** schema/word.schema.json 과 같은 판정을 손으로 한다(Worker 는 ajv 의 코드 생성을 못 돌린다). */
 export function parseWord(data: unknown): { ok: true; word: Word } | { ok: false; problems: RuleProblem[] } {
