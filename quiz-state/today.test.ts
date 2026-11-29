@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { localDate } from "./today";
 
 describe("localDate — 기기 달력 날짜", () => {
-  it("시험은 Asia/Seoul 로 돈다(web test 스크립트의 TZ)", () => {
+  it("시험은 Asia/Seoul 로 돈다(루트 package.json test 스크립트의 TZ)", () => {
     expect(new Date("2026-12-31T15:30:00Z").getTimezoneOffset()).toBe(-540);
   });
 

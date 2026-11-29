@@ -65,8 +65,8 @@ describe("방침이 코드와 맞는다", () => {
     for (const name of EVENT_NAMES) expect(text).toContain(name);
   });
 
-  it("기기에 저장하는 키를 전부 적었다 (web/src 어디든 yk. 키를 더하고 방침을 안 고치면 빨개진다)", () => {
-    const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "web/src"], { cwd: root, encoding: "utf8" })
+  it("기기에 저장하는 키를 전부 적었다 (web/src · quiz-state · telemetry 어디든 yk. 키를 더하고 방침을 안 고치면 빨개진다)", () => {
+    const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "web/src", "quiz-state", "telemetry"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
     const inCode = new Set(files.flatMap((f) => storageKeysIn(read(f))));
@@ -98,7 +98,7 @@ describe("방침이 코드와 맞는다", () => {
   });
 
   it("웹 코드가 쿠키를 만들지 않는다", () => {
-    const files = execFileSync("git", ["ls-files", "web/src", "bridge"], { cwd: root, encoding: "utf8" })
+    const files = execFileSync("git", ["ls-files", "web/src", "quiz-state", "telemetry", "bridge"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
     for (const f of files) expect(read(f)).not.toMatch(/document\.cookie/);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSafeApiBase } from "./guards";
+import { isSafeApiBase } from "./apiBase";
 
 describe("isSafeApiBase", () => {
   it.each(["/api", "/api/v2", "https://example.com/api"])("받아들인다: %j", (v) => {

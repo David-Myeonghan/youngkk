@@ -1,7 +1,7 @@
 import type { RemoteConfig } from "@yk/quiz-core/config";
 import type { EventName } from "@yk/quiz-core/events";
 import { assignVariant } from "@yk/quiz-core/experiment";
-import type { PropValue } from "./telemetry/queue";
+import type { PropValue } from "@yk/telemetry/queue";
 
 export interface ExperimentsDeps {
   getConfig: () => RemoteConfig | null;

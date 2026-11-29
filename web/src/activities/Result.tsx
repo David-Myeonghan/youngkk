@@ -14,8 +14,8 @@ import { quizAppBar, useBehind, useHeadingFocus, useQuizRoute, type QuizView } f
 import { getBridge } from "../platform/bridge";
 import { shareEnvFrom } from "../platform/shareEnv";
 import { shareDataFor, type ResultShareData } from "../platform/shareData";
-import { markRoundCompleted } from "../state/completed";
-import { clearProgress } from "../state/progress";
+import { markRoundCompleted } from "@yk/quiz-state/completed";
+import { clearProgress } from "@yk/quiz-state/progress";
 import { roundExperimentProps } from "../state/variants";
 import * as q from "../styles/quiz.css";
 import * as ui from "../styles/screen.css";

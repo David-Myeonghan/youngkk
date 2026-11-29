@@ -7,8 +7,8 @@ import { Icon, quizAppBar, useBehind, useHeadingFocus, useQuestion, useQuizRoute
 import { track } from "../app/services";
 import { getBridge } from "../platform/bridge";
 import { hapticForAnswer } from "../platform/haptics";
-import { saveProgress } from "../state/progress";
-import { answer, roundDay } from "../state/session";
+import { saveProgress } from "@yk/quiz-state/progress";
+import { answer, roundDay } from "@yk/quiz-state/session";
 import * as q from "../styles/quiz.css";
 import * as ui from "../styles/screen.css";
 import { vars } from "../styles/theme.css";

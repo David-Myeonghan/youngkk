@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { KeyValue } from "../state/progress";
+import type { KeyValue } from "../quiz-state/progress";
 import { createTelemetry, sanitizeProps, type TelemetryDeps } from "./events";
 
 const memoryStore = (): KeyValue => {

@@ -1,4 +1,4 @@
-import { isRecord } from "../data/guards";
+import { isRecord } from "./guards";
 
 export interface KeyValue {
   get(key: string): string | null;

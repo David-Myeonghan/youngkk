@@ -1,9 +1,9 @@
 import type { EventName } from "@yk/quiz-core/events";
 import { isNew } from "@yk/quiz-core/round";
 import type { Word } from "@yk/quiz-core/types";
-import type { PropValue } from "../telemetry/queue";
-import type { KeyValue, Progress } from "./progress";
-import { roundDay } from "./session";
+import type { PropValue } from "@yk/telemetry/queue";
+import type { KeyValue, Progress } from "@yk/quiz-state/progress";
+import { roundDay } from "@yk/quiz-state/session";
 import { FUNNY_WRONG, loadRoundFlags, saveRoundFlags, type RoundFlags } from "./variants";
 
 export interface RoundTrackerDeps {

@@ -1,11 +1,11 @@
 import { DEFAULT_CONFIG } from "@yk/quiz-core/config";
 import { getBridge } from "../platform/bridge";
 import { createExperiments } from "../experiments";
-import { newRoundId } from "../state/ids";
+import { newRoundId } from "@yk/quiz-state/ids";
 import { createRoundTracker } from "../state/rounds";
 import { createStore } from "../state/storage";
-import { getAnonId } from "../telemetry/anonId";
-import { createTelemetry } from "../telemetry/events";
+import { getAnonId } from "@yk/telemetry/anonId";
+import { createTelemetry } from "@yk/telemetry/events";
 import { getLiveConfig } from "./liveConfig";
 
 /** 앱 전체가 함께 쓰는 하나뿐인 객체들을 여기서만 만든다. */
