@@ -27,11 +27,11 @@ describe("resultModel", () => {
     expect(model.copy).toBe(RESULT_COPY["ko-KR"][3]);
   });
 
-  it("공유 글과 주소 (웹과 같은 모양)", () => {
-    expect(resultModel(finished(10), WORDS, ORIGIN).share).toEqual({
+  it("공유 글과 주소는 맞힌 수를 쓴다 (웹과 같은 모양, 문제 수와 헷갈리면 잡힌다)", () => {
+    expect(resultModel(finished(7), WORDS, ORIGIN).share).toEqual({
       title: "뭔말이야",
-      text: `10점 — ${RESULT_COPY["ko-KR"][4]}`,
-      url: "https://quiz.example.com/?r=10",
+      text: `7점 — ${RESULT_COPY["ko-KR"][3]}`,
+      url: "https://quiz.example.com/?r=7",
     });
   });
 
