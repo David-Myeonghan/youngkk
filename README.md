@@ -34,11 +34,10 @@ npm run check
 npm run build
 cp dist/*.json web/public/
 cd web
-npx wrangler d1 migrations apply yeongkk --local
 npm run preview
 ```
 
-`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 게시 단어가 0개인 지금은 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 단어 파일을 `words/ko-KR/`에 넣고 `npm run build`부터 다시 하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/words.ko-KR.json`과 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadWords.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`).
+`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 통계 토큰은 시험용 값 `e2e-token`으로 준다(`/api/stats`에 `Authorization: Bearer e2e-token`). 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 게시 단어가 0개인 지금은 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 단어 파일을 `words/ko-KR/`에 넣고 `npm run build`부터 다시 하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/words.ko-KR.json`과 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadWords.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`).
 
 화면을 고치는 동안에는 `npm run dev -w web`(`next dev`, `http://localhost:3000`)이 빠르다. 같은 `web/wrangler.jsonc`의 로컬 D1을 쓴다. 배포와 같은 런타임에서 확인하는 것은 `npm run preview`다.
 
@@ -56,7 +55,11 @@ npm run typecheck -w app
 npx playwright test -c web
 ```
 
-화면 테스트(`npx playwright test -c web`)는 `web/`를 빌드해 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다.
+화면 테스트(`npx playwright test -c web`)는 단어 · 설정 JSON을 만들어 `web/public/`에 넣고, `web/`를 빌드하고, 로컬 D1에 표를 만든 뒤 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
+
+## 배포
+
+`main`에 합쳐지면 `deploy` 워크플로가 돈다. 한 번 빌드한 것을 먼저 staging Worker(`yeongkk-staging`, `workers.dev` 주소)에 올리고 확인 목록(`web/smoke/run.ts`)을 돌린다. 전부 통과해야 같은 빌드를 실서버 Worker(`yeongkk`)에 올린다. 손으로 돌리면(`gh workflow run deploy.yml --ref <브랜치>`) 어느 브랜치든 staging까지만 간다. staging 주소는 로그에서 가린다. 자세한 것은 `docs/release.md` 2단계.
 
 개인정보 처리방침을 고친 뒤에는 `npm run privacy`로 문서와 웹 페이지를 다시 만든다(어긋나면 테스트가 실패한다).
 
