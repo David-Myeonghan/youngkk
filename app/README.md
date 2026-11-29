@@ -1,34 +1,69 @@
-# 앱 껍데기
+# 앱
 
-웹 퀴즈를 웹뷰로 여는 Expo(React Native) 앱이다.
-앱이 하는 일은 둘뿐이다. 웹을 열고, 웹이 부르는 기기 기능(공유, 진동, 알림)에 답한다.
-메시지 규약은 `../bridge/README.md`에 있다.
+「뭔말이야」 퀴즈의 Expo(React Native) 앱이다.
+한 판(홈 → 문제 → 단어 카드 → 결과)을 React Native 화면으로 그린다. 단어는 앱 꾸러미에 들어 있어서 연결이 없어도 한 판이 끝까지 된다.
+퀴즈 로직(판 고르기 · 문제 만들기 · 채점)과 진행 저장은 웹과 같은 공용 폴더(`../quiz-core`, `../quiz-state`)를 쓴다.
+
+지금 화면에 붙어 있지 않은 것: 웹뷰 화면, 광고 배너, 월요일 알림. 이 셋의 코드(`navigation.ts` · `recovery.ts` · `reply.ts` · `nativeHost.ts` · `Offline.tsx`, `ads*` · `AdBanner.tsx` · `bannerState.ts`, `notify.ts` · `nativeNotify.ts`)는 남아 있고 다음 작업에서 화면에 잇는다. 아래 「광고」 · 「월요일 알림」 · 「링크 처리의 한계」 절은 그 코드의 동작이다. 메시지 규약은 `../bridge/README.md`에 있다.
+
+## 켤 때
+
+`App.tsx`가 화면을 그리기 전에 기기에 있는 것만 읽는다. 단어는 `currentWords`(기기에 보관한 것이 쓸 만하면 그것, 아니면 꾸러미)이고, 저장된 판은 `checkResume`으로 이어 풀 수 있는지 본다. 판의 단어가 지금 목록에 없으면 그 판을 지우고 홈에 「단어가 바뀌어서 새로 시작해요.」를 보인다.
+첫 화면을 그린 뒤 `refreshWords`가 뒤에서 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`을 받아 쓸 만하면 보관한다. 이번 실행의 단어 목록은 바꾸지 않고 다음 실행부터 쓴다. 받기가 실패해도 화면에는 아무것도 나오지 않는다. 망 응답이 첫 화면을 기다리게 하는 곳은 없다.
+
+## 화면과 이동
+
+React Navigation의 native stack 하나다. 머리줄은 쓰지 않고 화면마다 `src/ui/Screen.tsx`가 안전 영역과 위쪽 막대를 그린다.
+
+- 홈: 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 알림 한 줄(있을 때), 주 버튼(「시작」 또는 「이어 풀기 (n/N)」), 이어 풀 판이 있으면 「새로 시작」, 기록이 있으면 푼 판 수와 아는 말 수 한 줄.
+- 문제: 왼쪽 위 「닫기」, 가운데 「n / N」, 진행 막대, 묻는 글, 말풍선, 보기 넷. 고르면 진동(맞음 · 틀림)과 정답 표시를 보이고 650ms 뒤 단어 카드로 바뀐다.
+- 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래, 「다음」 또는 마지막에 「결과 보기」.
+- 결과: 점수, 등급 문구, 「공유하기」(기기 공유 창에 「{점수}점 — {문구}」와 `{웹 출처}/?r={점수}`), 「한 판 더」, 「처음으로」, 이번 판의 단어와 맞힘 · 틀림.
+
+문제와 단어 카드는 서로를 바꿔(replace) 가며 홈 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 결과에서 밀면 홈이다.
+웃긴 오답은 늘 켠다(앱에는 실험 배정이 없다). 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
+
+## 시뮬레이터에서 돌려 보기 (Release 빌드)
+
+Metro 없이 JS 번들을 앱에 넣는 Release 구성으로 만든다. 꾸러미 단어는 저장소의 시험용 가짜 단어 12개다.
+
+```
+npm run words -w app -- --fixture
+cd app
+APP_PROFILE=development EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npx expo prebuild --platform ios
+cd ios
+APP_PROFILE=development EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev xcodebuild -workspace app.xcworkspace -scheme app \
+  -configuration Release -sdk iphonesimulator -destination 'id=<시뮬레이터 UDID>' -derivedDataPath <빌드 폴더> build
+xcrun simctl boot <시뮬레이터 UDID>
+xcrun simctl install <시뮬레이터 UDID> <빌드 폴더>/Build/Products/Release-iphonesimulator/app.app
+xcrun simctl launch <시뮬레이터 UDID> app.example.yeongkk
+```
+
+`expo prebuild`가 `pod install`까지 한다. `app/ios`와 빌드 폴더는 저장소에 넣지 않는다. 번들 단계가 `EXPO_PUBLIC_WEB_URL`을 읽으므로 `xcodebuild`에도 같은 값을 준다.
+
+한 판 흐름(시작 → 열 문제 → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)은 Maestro로 돌린다.
+
+```
+maestro --device <시뮬레이터 UDID> test app/e2e/round.yaml
+```
 
 ## 폰에서 돌려 보기 (Expo Go)
 
-폰이 맥에 닿아야 한다. 맥과 폰을 같은 와이파이에 둔다.
+폰이 맥에 닿아야 한다. 맥과 폰을 같은 와이파이에 둔다. 퀴즈는 꾸러미 단어로 돌아서 웹 서버가 필요 없다.
 
-1. 웹 서버를 띄운다. 순서는 루트 `README.md`의 「로컬에서 돌리기」와 같다(단어 · 설정 복사와 로컬 D1 마이그레이션까지). 마지막 `npm run preview`만 아래로 바꾼다. 빌드한 뒤 폰이 닿도록 모든 주소(`0.0.0.0`)에서, 앱의 기본 주소와 같은 8787 포트로 띄운다.
-
-   ```
-   cd web
-   npm run cf:build
-   npx opennextjs-cloudflare preview --ip 0.0.0.0 --port 8787
-   ```
-
-2. 맥의 LAN 주소를 확인한다. 예: `ipconfig getifaddr en0`
-3. 다른 터미널에서 앱을 띄운다.
+1. 꾸러미 단어 파일을 만든다: `npm run words -w app -- --fixture`(시험용 가짜 단어) 또는 「빌드 프로필과 출시 설정」의 진짜 단어.
+2. 앱을 띄운다.
 
    ```
    cd app
-   EXPO_PUBLIC_WEB_URL=http://<Mac의 LAN 주소>:8787 npx expo start --go
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npx expo start --go
    ```
 
-   `--go`는 Expo Go로 연다. `expo-dev-client`를 깔아 두었기 때문에, 이 옵션이 없으면 개발 빌드를 기다릴 수 있다(`expo start --help`에서 `--go`와 `--dev-client`를 확인했다. 기본값이 바뀌는지는 돌려 보지 않았다).
+   `--go`는 Expo Go로 연다. `expo-dev-client`를 깔아 두었기 때문에, 이 옵션이 없으면 개발 빌드를 기다릴 수 있다(`expo start --help`에서 `--go`와 `--dev-client`를 확인했다. 기본값이 바뀌는지는 돌려 보지 않았다). 퀴즈 화면으로 바꾼 뒤 Expo Go로는 돌려 보지 않았다.
 
-4. 폰의 Expo Go로 QR 코드를 읽는다.
+3. 폰의 Expo Go로 QR 코드를 읽는다.
 
-`EXPO_PUBLIC_WEB_URL`을 비우면 `http://localhost:8787`을 연다. 폰에서는 이 주소가 폰 자신을 가리키므로 열리지 않는다.
+`EXPO_PUBLIC_WEB_URL`은 결과 공유 주소와 새 단어를 받을 곳의 출처다. 비우면 `http://localhost:8787`이다(받기는 조용히 실패하고 꾸러미 단어로 돈다).
 주소가 `http://` 또는 `https://`로 시작하지 않으면 앱이 시작할 때 오류를 낸다.
 
 ## 광고
@@ -82,22 +117,30 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 
 ## 코드 지도
 
-- `src/config.ts` 웹 주소(`WEB_URL`)와 출처(`WEB_ORIGIN`).
-- `src/navigation.ts` 어떤 주소를 웹뷰에서 열고, 브라우저로 보내고, 무시할지.
+- `App.tsx` 켤 때 단어와 저장된 판을 읽고, 단어 뒤 받기를 걸고, 화면 쌓기를 띄운다.
+- `src/navigation/RootNavigator.tsx` 화면 쌓기(홈 · 문제 · 단어 카드 · 결과)와 밀기 설정. `src/navigation/types.ts` 화면 이름과 인자. `src/navigation/QuizSession.tsx` 이번 실행의 단어 목록 · 풀던 판 · 홈 알림 한 줄을 화면들이 함께 본다.
+- `src/screens/` 화면 넷. 그리기만 하고 판단은 아래 `src/quiz/`의 순수 함수에 맡긴다.
+- `src/quiz/roundFlow.ts` 한 판의 동작: `beginRound` · `beginReview`(판을 만들어 저장), `checkResume` · `resumable`(이어 풀 수 있는지, 단어가 사라진 판은 지운다), `questionFor`(웃긴 오답을 켠 문제), `pick`(답을 판과 단어 기록에 남긴다), `finish`(점수 · 등급, 처음 끝낸 판만 판 수를 센다).
+- `src/quiz/homeModel.ts` · `questionModel.ts` · `resultModel.ts` 화면이 그릴 글과 상태(주 버튼 글, 보기마다의 상태와 읽어 줄 글, 단어 카드의 다음 화면, 점수 · 공유 글 · 단어 목록).
+- `src/ui/` 공용 조각: `tokens.ts`(간격 · 글자 크기 · 글자 크기 상한 · 색 훅), `Text`, `Bubble`, `Button`, `ChoiceButton`, `Segments`, `Screen`(안전 영역 · 위쪽 막대 · 아래 버튼 자리).
+- `src/theme.ts` 색 13개(웹의 `theme.css.ts`와 같은 값, `theme.test.ts`가 비교한다).
+- `src/native/haptics.ts` 진동(`expo-haptics`). `src/native/share.ts` 기기 공유 창. 플랫폼별 공유 내용은 `src/host.ts`의 `shareContentFor` 한 곳에서 만든다(Android는 주소를 글 끝에 붙인다).
+- `src/config.ts` 웹 주소(`WEB_URL`)와 출처(`WEB_ORIGIN`). 공유 주소와 단어 받을 곳의 출처다.
+- `src/navigation.ts` 어떤 주소를 웹뷰에서 열고, 브라우저로 보내고, 무시할지(웹뷰 화면에서 쓴다).
 - `src/host.ts` 웹이 부르는 `share`, `haptics`, `notify`, `ads` 처리기. 기기 호출은 밖에서 받는다.
 - `src/notify.ts` `notify` 처리기와 알림 문구 · 시각. `src/nativeNotify.ts` 그 기기 호출을 `expo-notifications`에 늦게 불러 잇는다.
-- `src/nativeHost.ts` 그 기기 호출을 실제 `Share`, `expo-haptics`에 잇는다.
-- `src/reply.ts` 앱의 답을 웹에 주입할 스크립트로 만든다.
+- `src/nativeHost.ts` 그 기기 호출을 실제 `Share`, `src/native/haptics.ts`에 잇는다.
+- `src/reply.ts` 앱의 답을 웹에 주입할 스크립트로 만든다. `src/recovery.ts` 웹뷰 프로세스가 죽었을 때 할 일. `src/Offline.tsx` 연결 실패 화면.
 - `src/adsConfig.ts` 환경 변수를 광고 설정으로. `src/adsConsent.ts` 동의 순서(한 번만 돎). `src/bannerState.ts` 배너 보임 상태. `src/nativeAds.ts` 광고 모듈을 늦게 불러 호출을 잇는다. `src/AdBanner.tsx` 배너 화면.
 - `src/releaseCheck.ts` 스토어 빌드 설정 검사. `scripts/` 아이콘 만들기와 PNG 읽기.
 - `src/native/storage.ts` 기기 저장소 `deviceStore`. `expo-sqlite/kv-store`의 동기 API를 공용 `../quiz-state/fallbackStore.ts`(던지면 그 키만 메모리에 둔다. 웹의 localStorage도 같은 것을 쓴다)에 잇는다.
-- `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미)와 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
+- `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
 - `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`).
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
-- `src/Shell.tsx` 웹뷰와 위 조각을 묶는다. `src/Offline.tsx`는 연결 실패 화면이다.
+- `e2e/round.yaml` 시뮬레이터의 한 판 흐름(Maestro).
 
-순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
-`Shell.tsx`, `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/storage.ts`, `words/bundled.ts`는 시험이 없다.
+순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `theme`, `quiz/*`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
+화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml`)과 스크린샷으로 확인한다.
 
 ## 빌드 프로필과 출시 설정
 
@@ -135,10 +178,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 
 ## 안드로이드 뒤로 가기
 
-`src/back.ts`(순수 판정)와 `Shell.tsx`의 `BackHandler`가 한다. 판정은 「웹뷰에 기록이 있는가」가 아니라 「지금 문서가 어디인가」를 본다. `onNavigationStateChange`의 `url`을 적어 두고, 지금 문서가 시작 주소(`WEB_URL`)이면 기록이 있어도 시스템 기본(앱을 떠남)이다. 시작 주소가 아닌 페이지(예: `/privacy/`)에서 기록이 있고 오프라인 화면이 아니면 웹뷰 안에서 뒤로 간다. 현재 주소가 http(s)가 아니거나 깨졌으면 시스템 기본이다. 「다시」와 렌더러 복구로 웹뷰를 새로 만들면 `canGoBack`과 적어 둔 주소를 비운다.
-시작 주소 비교는 출처(스킴 · 호스트 · 기본 포트 무시)와 경로가 같은지 본다. 경로 끝의 `/`는 무시하고, 쿼리(`/?r=2` 같은 공유 링크)와 해시는 무시한다. 퀴즈가 시작 경로에 있기 때문이다.
-이유: 홈 → 개인정보 방침 → 방침의 「← 뭔말이야로 돌아가기」(`href="/"`) → 홈이면 웹뷰 기록이 홈 · 방침 · 홈이 된다. 기록만 보면 홈에서 뒤로 가기가 방침을 다시 띄우고, 문제를 풀다 눌러도 방침으로 간다.
-웹은 화면 쌓기(Stackflow)에 history 연동을 쓰지 않아서 홈 · 문제 · 단어 카드 · 결과 화면은 웹뷰 기록을 만들지 않는다. 이 화면들(모두 시작 주소)에서 뒤로 가기는 앱을 떠난다. 웹의 위쪽 「←」 버튼은 화면을 한 칸 뒤로 보내지만 하드웨어 뒤로 가기는 그렇지 않다. 이것이 맞는 동작인지는 웹 쪽에서 정할 일이다(이 앱은 바꾸지 않았다). 개인정보 방침 페이지는 실제 이동이라 기록이 생겨, 뒤로 가기가 홈으로 돌아간다(에뮬레이터 확인, D24 · D47). 링크로 홈에 돌아온 뒤에는 첫 번째 뒤로 가기에서 앱을 떠난다(2026-11-28 에뮬레이터 확인).
+화면 쌓기(native stack)의 기본 동작이다. 문제 · 단어 카드에서 뒤로 가기를 누르면 「닫기」와 같이 홈으로 간다(판은 저장돼 있다). 홈에서 누르면 앱을 떠난다. 안드로이드에서는 아직 돌려 보지 않았다.
 
 ## 안드로이드 권한
 
@@ -169,14 +209,13 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 확인한 것은 타입 검사, 순수 모듈 시험, Metro 번들 만들기(`npx expo export`), `expo-doctor`, 저장소 밖 복사본에서의 `expo prebuild`, 그리고 안드로이드 에뮬레이터와 iOS 시뮬레이터에서의 빌드 실행이다. 아래와 `../docs/device-checklist.md`의 표가 같은 목록이다.
 아래는 모두 사람이 폰에서 봐야 한다.
 
-- 웹이 앱 안에서 뜨는지, 첫 화면까지 걸리는 시간.
-- `injectedObjectJson()`이 두 OS에서 앱 정보를 주는지. 안 주면 웹이 `hello`로 묻는다.
+- 한 판 흐름이 진짜 폰에서 도는지, 첫 화면까지 걸리는 시간. 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서는 `e2e/round.yaml`이 돈다.
+- 웹뷰 화면을 다시 잇는 작업 뒤: `injectedObjectJson()`이 두 OS에서 앱 정보를 주는지(안 주면 웹이 `hello`로 묻는다).
 - 알림: 권한 창이 뜨는지, 월요일 9시쯤에 실제로 오는지(안드로이드는 정확한 시각이 아니라 한 시간까지 늦을 수 있다), 다시 눌러도 하나뿐인지, 끄면 안 오는지, 설정에서 껐을 때 `granted: false`가 오는지, 안드로이드 13 이상에서 권한 창이 채널을 만든 뒤 뜨는지, 알림을 누르면 앱이 열리는지, 없는 예약을 `cancel`해도 오류가 없는지.
 - 공유 창, 진동. 안드로이드는 공유 창을 닫아도 `completed: true`가 온다(RN이 닫음을 알려 주지 않는다).
 - 광고: 배너가 뜨는지(SDK 초기화 뒤), 동의창과 추적창 순서, 거부 뒤 비맞춤 요청, 숨길 때 자리가 사라지는지, 안전 영역. 안드로이드 에뮬레이터와 iOS 시뮬레이터에서 시험용 아이디로 배너가 뜨는 것까지만 봤다.
-- 노치와 홈 표시줄 아래로 내용이 들어가지 않는지. 앱이 안전 영역 여백을 주므로 웹의 `env(safe-area-inset-*)`는 0이어야 한다.
-- 오프라인 화면, 웹뷰 프로세스가 죽은 뒤 다시 불러오기, 앱이 앞으로 돌아올 때의 `resume` 이벤트.
-- 외부 링크가 브라우저로 열리는지.
+- 노치와 홈 표시줄 아래로 내용이 들어가지 않는지(시뮬레이터 스크린샷으로는 봤다).
+- 웹뷰 화면을 다시 잇는 작업 뒤: 오프라인 화면, 웹뷰 프로세스가 죽은 뒤 다시 불러오기, 앱이 앞으로 돌아올 때의 `resume` 이벤트, 외부 링크가 브라우저로 열리는지.
 
 ## 일부러 아직 안 한 것
 
