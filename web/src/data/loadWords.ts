@@ -1,5 +1,5 @@
 import type { Word } from "@yk/quiz-core/types";
-import { isRecord, isString } from "./guards";
+import { isRecord, isString } from "@yk/quiz-state/guards";
 
 export type LoadWordsResult =
   | { ok: true; words: Word[] }

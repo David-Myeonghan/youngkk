@@ -1,7 +1,7 @@
-import { makeQuestion, type Question } from "@yk/quiz-core/question";
-import { seededRng } from "@yk/quiz-core/rng";
-import { pickRound } from "@yk/quiz-core/round";
-import type { Word } from "@yk/quiz-core/types";
+import { makeQuestion, type Question } from "../quiz-core/question";
+import { seededRng } from "../quiz-core/rng";
+import { pickRound } from "../quiz-core/round";
+import type { Word } from "../quiz-core/types";
 import type { Progress } from "./progress";
 import { localDate } from "./today";
 

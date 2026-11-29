@@ -3,7 +3,7 @@
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page, type ViewportSize } from "@playwright/test";
-import type { Progress } from "../src/state/progress";
+import type { Progress } from "../../quiz-state/progress";
 import { startPreview, stubNetwork, words } from "./support";
 
 const outDir = fileURLToPath(new URL("./__screens__/", import.meta.url));

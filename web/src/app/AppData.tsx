@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { LOCALE } from "../data/locale";
 import { syncAdsWithConfig } from "../platform/ads";
 import type { LoadWordsResult } from "../data/loadWords";
-import type { KeyValue } from "../state/progress";
+import type { KeyValue } from "@yk/quiz-state/progress";
 import { visuallyHidden } from "./a11y.css";
 import { setLiveConfig } from "./liveConfig";
 import { loadAppData, type TimerPair } from "./loadAppData";

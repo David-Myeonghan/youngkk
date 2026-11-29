@@ -1,4 +1,4 @@
-import type { Word } from "@yk/quiz-core/types";
+import type { Word } from "../quiz-core/types";
 import { describe, expect, it } from "vitest";
 import type { Progress } from "./progress";
 import { answer, isFinished, parseIndex, questionAt, roundDay, routeFor, startRound } from "./session";

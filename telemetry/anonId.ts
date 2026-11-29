@@ -1,4 +1,4 @@
-import type { KeyValue } from "../state/progress";
+import type { KeyValue } from "../quiz-state/progress";
 
 export const ANON_KEY = "yk.anon.v1";
 const ANON_RULE = /^[A-Za-z0-9_-]{8,64}$/;

@@ -4,5 +4,5 @@
     "strict": true, "esModuleInterop": true, "resolveJsonModule": true,
     "skipLibCheck": true, "noEmit": true, "types": ["node"]
   },
-  "include": ["registry", "bridge", "quiz-core", "tools", "eslint.config.ts", "vitest.config.ts"]
+  "include": ["registry", "bridge", "quiz-core", "quiz-state", "telemetry", "tools", "eslint.config.ts", "vitest.config.ts"]
 }

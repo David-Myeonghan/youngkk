@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIG, type RemoteConfig } from "@yk/quiz-core/config";
 import type { Experiment } from "@yk/quiz-core/experiment";
-import { isRecord, isSafeApiBase, isString } from "./guards";
+import { isRecord, isSafeApiBase, isString } from "@yk/quiz-state/guards";
 
 function flag(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;

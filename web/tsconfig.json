@@ -17,7 +17,9 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@yk/bridge/*": ["../bridge/*"],
-      "@yk/quiz-core/*": ["../quiz-core/*"]
+      "@yk/quiz-core/*": ["../quiz-core/*"],
+      "@yk/quiz-state/*": ["../quiz-state/*"],
+      "@yk/telemetry/*": ["../telemetry/*"]
     }
   },
   "include": [

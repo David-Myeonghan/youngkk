@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { KeyValue } from "../state/progress";
+import type { KeyValue } from "../quiz-state/progress";
 import { createQueue, QUEUE_KEY, type QueuedEvent } from "./queue";
 
 const memoryStore = (): KeyValue & { data: Map<string, string> } => {

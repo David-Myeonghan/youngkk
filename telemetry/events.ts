@@ -1,6 +1,6 @@
-import type { EventName } from "@yk/quiz-core/events";
-import { LOCALE } from "../data/locale";
-import type { KeyValue } from "../state/progress";
+import type { EventName } from "../quiz-core/events";
+import { LOCALE } from "../quiz-state/locale";
+import type { KeyValue } from "../quiz-state/progress";
 import { createQueue, type PropValue, type QueuedEvent } from "./queue";
 import { buildBody, eventsUrl, sendEvents, type Envelope } from "./send";
 
