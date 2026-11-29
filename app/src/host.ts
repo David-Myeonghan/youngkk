@@ -1,17 +1,9 @@
 import { createNativeHost, type NativeHost } from "../../bridge/native-host";
 import { BridgeError, isObj } from "../../bridge/protocol";
-import type { ConsentOutcome } from "./adsConsent";
-import { notifyHandler, type NotifyDeps } from "./notify";
 
 export type HapticKind = "success" | "error";
 
 export type ShareContent = { title?: string } & ({ message: string; url?: string } | { url: string });
-
-export interface AdsDeps {
-  consent(): Promise<ConsentOutcome>;
-  show(nonPersonalized: boolean): boolean;
-  hide(): void;
-}
 
 export interface HostDeps {
   appVersion: string;
@@ -19,8 +11,6 @@ export interface HostDeps {
   dismissedAction: string;
   share(content: ShareContent): Promise<{ action: string }>;
   haptic(kind: HapticKind): Promise<void>;
-  notify: NotifyDeps;
-  ads?: AdsDeps;
 }
 
 const HAPTIC_KINDS: readonly string[] = ["success", "error"];
@@ -59,42 +49,15 @@ function shareContent(payload: unknown, platform: string): ShareContent {
   return shareContentFor({ ...head, url }, platform);
 }
 
-function adsHandler(ads: AdsDeps) {
-  let wanted = false;
-  const apply = async (visible: boolean): Promise<boolean> => {
-    if (!visible) {
-      ads.hide();
-      return false;
-    }
-    let outcome: ConsentOutcome;
-    try {
-      outcome = await ads.consent();
-    } catch {
-      outcome = { ok: false };
-    }
-    if (!wanted) return false;
-    if (outcome.ok && ads.show(outcome.nonPersonalized)) return true;
-    ads.hide();
-    return false;
-  };
-  return {
-    version: 1,
-    async handle(payload: unknown) {
-      const visible = isObj(payload) ? payload.visible : undefined;
-      if (typeof visible !== "boolean") throw new BridgeError("BAD_REQUEST", "visible must be a boolean");
-      wanted = visible;
-      return { visible: await apply(visible) };
-    },
-  };
-}
-
+/**
+ * 「단어 이야기」 웹뷰가 부를 수 있는 기능: 공유 · 진동(그 페이지가 지금 부르는 것은 공유하기 버튼뿐이다).
+ * 알림 · 광고는 앱 화면이 기기 모듈을 직접 불러 다루므로 브릿지에 싣지 않는다.
+ */
 export function createAppHost(deps: HostDeps): NativeHost {
   return createNativeHost({
     appVersion: deps.appVersion,
     platform: deps.platform,
     handlers: {
-      ...(deps.ads ? { ads: adsHandler(deps.ads) } : {}),
-      notify: notifyHandler(deps.notify),
       share: {
         version: 1,
         async handle(payload) {
