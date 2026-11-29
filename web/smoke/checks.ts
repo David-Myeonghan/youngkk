@@ -5,6 +5,7 @@
 import { WEAK_ETAG } from "../../api/src/etag";
 import { dayOf } from "../../api/src/time";
 import type { Word } from "../../registry/word-rules";
+import { escapeHtml } from "../../tools/privacy/render";
 
 /** 기다리는 확인(게시한 단어가 목록에 보이기까지)이 쓰는 시계. 시험에서는 흐르지 않는 시계로 바꾼다. */
 export type Clock = { now(): number; sleep(ms: number): Promise<void> };
@@ -110,9 +111,6 @@ async function fixtureListed(ctx: SmokeContext): Promise<boolean> {
   if (!Array.isArray(body?.words)) fail("GET /words.ko-KR.json: words 가 목록이 아님");
   return body.words.some((w) => w.id === SMOKE_FIXTURE.id);
 }
-
-const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => HTML_ESCAPES[c]);
 
 /** `<meta property="og:…" content="…">` 의 content(HTML 그대로). 없으면 null. */
 function ogContent(html: string, property: string): string | null {

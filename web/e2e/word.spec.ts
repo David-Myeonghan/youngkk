@@ -78,9 +78,17 @@ test("게시한 단어는 200 이고 단어 · 뜻 · 예문 전부 · 유래 ·
   expect(await page.locator("a").evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href))).not.toContainEqual(`${BASE_URL}/`);
 
   // 메타 태그는 스크립트를 돌리지 않는 미리 보기도 읽게 <head> 안에 처음부터 있다.
-  const html = await (await request.get(`/w/${published.id}`)).text();
+  const res = await request.get(`/w/${published.id}`);
+  const html = await res.text();
   expect(html.indexOf('property="og:title"')).toBeGreaterThan(-1);
   expect(html.indexOf('property="og:title"')).toBeLessThan(html.indexOf("</head>"));
+
+  // 끝 슬래시를 붙인 주소도 같은 캐시 한 장에서 나온다(Next 는 /w/<id>/ 에도 같은 화면을 그린다).
+  expect(res.headers()["x-yk-cache"]).toMatch(/^(MISS|HIT)$/);
+  const slash = await request.get(`/w/${published.id}/`);
+  expect(slash.status()).toBe(200);
+  expect(slash.headers()["x-yk-cache"]).toBe("HIT");
+  expect(await slash.text()).toBe(html);
 });
 
 test("단어 페이지 HTML 은 User-Agent 에 따라 달라지지 않는다(가장자리 캐시가 한 장을 모두에게 준다)", async ({ request }) => {

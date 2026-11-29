@@ -55,6 +55,12 @@ describe("isCacheable", () => {
     expect(isCacheable(new Request(`${PAGE}?r=3`))).toBe(true);
   });
 
+  it("끝 슬래시가 붙은 주소도 캐시한다(Next 가 같은 화면을 그리므로 캐시를 비켜 가는 길이 되지 않게)", () => {
+    expect(isCacheable(new Request(`${PAGE}/`))).toBe(true);
+    expect(isCacheable(new Request("https://x.test/words.ko-KR.json/"))).toBe(true);
+    expect(isCacheable(new Request(`${PAGE}//`))).toBe(false);
+  });
+
   it("POST · HEAD · /api/* · 다른 파일 · 아이디 모양이 아닌 /w/ 는 아니다", () => {
     expect(isCacheable(new Request(PAGE, { method: "POST" }))).toBe(false);
     expect(isCacheable(new Request(PAGE, { method: "HEAD" }))).toBe(false);
@@ -104,6 +110,16 @@ describe("withEdgeCache", () => {
     expect(await (await h.get()).text()).toBe("<p>2</p>");
   });
 
+  it("끝 슬래시는 열쇠에서 뗀다 — /w/<id>/ 와 /w/<id> 는 한 장을 같이 쓴다", async () => {
+    const h = harness(page());
+    await h.get(`${PAGE}/`);
+    const res = await h.get(PAGE);
+    expect(res.headers.get("x-yk-cache")).toBe("HIT");
+    expect((await h.get(`${PAGE}/?r=1`)).headers.get("x-yk-cache")).toBe("HIT");
+    expect(h.load).toHaveBeenCalledTimes(1);
+    expect([...h.store.keys()]).toEqual([PAGE]);
+  });
+
   it("쿼리는 열쇠에 넣지 않는다 — ?r= 로 캐시를 비켜 가거나 불릴 수 없다", async () => {
     const h = harness(page());
     await h.get(`${PAGE}?r=1`);
@@ -113,9 +129,10 @@ describe("withEdgeCache", () => {
     expect([...h.store.keys()]).toEqual([PAGE]);
   });
 
-  it("load 가 503 이고 하루 안에 담은 것이 있으면 그것을 200 STALE 로 준다", async () => {
+  // 단어 응답은 DB 가 죽으면 503, 단어 페이지는 Next 가 500 을 준다. 둘 다 묵은 것으로 받는다.
+  it.each([500, 503])("load 가 %i 이고 하루 안에 담은 것이 있으면 그것을 200 STALE 로 준다", async (status) => {
     let down = false;
-    const h = harness(async () => (down ? new Response('{"code":"UNAVAILABLE"}', { status: 503 }) : page()()));
+    const h = harness(async () => (down ? new Response('{"code":"UNAVAILABLE"}', { status }) : page()()));
     await h.get();
     down = true;
     h.advance(STALE_MS - 1);
@@ -236,6 +253,7 @@ describe("loadRequestFor", () => {
       new Request(`${PAGE}?r=1`, { headers: { "If-None-Match": 'W/"abc"', "If-Modified-Since": "x", Accept: "text/html" } }),
     );
     expect(req.url).toBe(PAGE);
+    expect(loadRequestFor(new Request(`${PAGE}/?r=1`)).url).toBe(PAGE);
     expect(req.method).toBe("GET");
     expect(req.headers.has("if-none-match")).toBe(false);
     expect(req.headers.has("if-modified-since")).toBe(false);

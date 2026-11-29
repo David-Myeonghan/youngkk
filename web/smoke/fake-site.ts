@@ -1,5 +1,6 @@
 // 확인 목록 시험용 가짜 사이트: 배포된 Worker 가 맞게 답할 때의 응답을 흉내 낸다.
 // checks.test 는 가짜 fetch 로, run.test 는 로컬 http 서버로 같은 응답을 쓴다.
+import { escapeHtml } from "../../tools/privacy/render";
 
 /** origin 은 확인 목록이 부른 주소의 앞부분이다. 단어 페이지의 og:url 을 그것으로 만든다. */
 export type FakeRequest = { method: string; origin: string; path: string; headers: Headers; body: string };
@@ -18,8 +19,6 @@ const json = (status: number, value: unknown): FakeResponse => ({
   headers: { "content-type": "application/json" },
   body: JSON.stringify(value),
 });
-
-const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** 관리 API 흉내: 토큰 · 같은 말(DUPLICATE) · 새 단어는 초안 · 상태 바꾸기. */
 function admin(req: FakeRequest, route: string, state: FakeState): FakeResponse | null {

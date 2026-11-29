@@ -34,17 +34,21 @@ export interface EdgeCacheDeps {
   load: () => Promise<Response>;
 }
 
-/** GET 이고 경로가 /words.ko-KR.json 또는 /w/<아이디 모양>. Next 의 화면 조각(RSC) 요청은 같은 주소라도 HTML 이 아니라 뺀다. */
+/** 끝 슬래시 하나를 뗀 경로. Next 는 /w/<id>/ 와 /words.ko-KR.json/ 에도 같은 응답을 그리므로 한 열쇠로 묶는다. */
+const pathOf = (url: URL): string => (url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname);
+
+/** GET 이고 경로가 /words.ko-KR.json 또는 /w/<아이디 모양>(끝 슬래시 하나는 허용). Next 의 화면 조각(RSC) 요청은 같은 주소라도 HTML 이 아니라 뺀다. */
 export function isCacheable(request: Request): boolean {
   if (request.method !== "GET" || request.headers.has("rsc")) return false;
-  const { pathname } = new URL(request.url);
-  if (pathname === WORDS_PATH) return true;
-  return pathname.startsWith(WORD_PAGE_PREFIX) && isWordId(pathname.slice(WORD_PAGE_PREFIX.length));
+  const path = pathOf(new URL(request.url));
+  if (path === WORDS_PATH) return true;
+  return path.startsWith(WORD_PAGE_PREFIX) && isWordId(path.slice(WORD_PAGE_PREFIX.length));
 }
 
-/** 캐시 열쇠와 load 가 받는 주소. 쿼리를 떼어 ?r= 같은 값으로 캐시를 비켜 가거나 불리지 못하게 한다. */
+/** 캐시 열쇠와 load 가 받는 주소. 쿼리와 끝 슬래시를 떼어 ?r= 같은 값이나 / 로 캐시를 비켜 가거나 불리지 못하게 한다. */
 const keyUrl = (request: Request): string => {
   const url = new URL(request.url);
+  url.pathname = pathOf(url);
   url.search = "";
   url.hash = "";
   return url.href;
@@ -67,12 +71,8 @@ function ageOf(cached: Response, now: number): number | null {
   return cached.headers.has(STORED_AT) && Number.isFinite(storedAt) ? now - storedAt : null;
 }
 
-/** 200 이고, Set-Cookie 가 없고(Cloudflare 가 담지 않는다), Vary: * 가 아닌(put 이 던진다) 응답만 담는다. */
-function isStorable(response: Response): boolean {
-  const vary = response.headers.get("vary");
-  const varyAll = vary !== null && vary.split(",").some((v) => v.trim() === "*");
-  return response.status === 200 && !response.headers.has("set-cookie") && !varyAll;
-}
+/** 200 이고 Set-Cookie 가 없는(Cloudflare 가 담지 않는다) 응답만 담는다. 그 밖에 put 이 거절하는 것(Vary: * 등)은 던지고, later 가 삼킨다. */
+const isStorable = (response: Response): boolean => response.status === 200 && !response.headers.has("set-cookie");
 
 function storedCopy(body: ArrayBuffer, response: Response, now: number): Response {
   const headers = new Headers(response.headers);
