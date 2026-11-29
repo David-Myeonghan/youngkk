@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checks, runChecks, type Check, type SmokeContext } from "./checks";
+import { checks, runChecks, type Check, type CheckResult, type SmokeContext } from "./checks";
 import { FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
 
 // 공개 로그에 나가면 안 되는 주소. 결과 어디에도 이 글자가 있으면 안 된다.
@@ -23,12 +23,17 @@ function fakeFetch(overrides: FakeOverrides = {}): typeof fetch {
 const ctx = (fetchFn: typeof fetch, statsToken?: string): SmokeContext => ({ base: BASE, fetch: fetchFn, statsToken });
 const failed = (results: { name: string; ok: boolean }[]) => results.filter((r) => !r.ok).map((r) => r.name);
 const only = (name: string): Check[] => checks.filter((c) => c.name === name);
+function errorOf(results: CheckResult[], name: string): string {
+  const result = results.find((r) => r.name === name);
+  if (result === undefined || result.ok) throw new Error(`${name} 줄이 실패하지 않았어요`);
+  return result.error;
+}
 
 describe("확인 목록", () => {
-  it("이름이 겹치지 않고, 계획의 열 가지를 모두 본다", () => {
+  it("이름이 겹치지 않고 열 가지(health · home · config · privacy · not-found · missing-static · bad-url · api-not-found · events · stats)를 모두 본다", () => {
     const names = checks.map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toHaveLength(10);
+    expect(names).toEqual(["health", "home", "config", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats"]);
   });
 
   it("(가) 전부 맞게 답하면 전부 ok — 토큰이 있으면 통계까지 본다", async () => {
@@ -46,9 +51,7 @@ describe("확인 목록", () => {
   });
 
   it("그날 opened 가 0 이면 통계 줄이 실패한다", async () => {
-    const [result] = await runChecks(ctx(fakeFetch(), FAKE_STATS_TOKEN), only("stats"));
-    expect(result.ok).toBe(false);
-    expect(result.error).toContain("opened");
+    expect(errorOf(await runChecks(ctx(fakeFetch(), FAKE_STATS_TOKEN), only("stats")), "stats")).toContain("opened");
   });
 
   it("(나) / 가 s-maxage 를 주면 그 줄만 실패하고, 오류 문구에 주소가 없다", async () => {
@@ -65,7 +68,7 @@ describe("확인 목록", () => {
       ),
     );
     expect(failed(results)).toEqual(["home"]);
-    expect(results.find((r) => r.name === "home")?.error).toContain("s-maxage");
+    expect(errorOf(results, "home")).toContain("s-maxage");
     expect(JSON.stringify(results)).not.toContain("someone");
   });
 
@@ -79,15 +82,15 @@ describe("확인 목록", () => {
     const results = await runChecks(ctx(throwing, FAKE_STATS_TOKEN));
     expect(results).toHaveLength(checks.length);
     expect(failed(results)).toEqual(["health"]);
-    expect(results.find((r) => r.name === "health")?.error).toContain("fetch failed");
-    expect(results.find((r) => r.name === "health")?.error).toContain("ENOTFOUND [주소]");
+    expect(errorOf(results, "health")).toContain("fetch failed");
+    expect(errorOf(results, "health")).toContain("ENOTFOUND [주소]");
     expect(JSON.stringify(results)).not.toContain("someone");
   });
 
   it("상태가 틀리면 경로와 기대값만 적는다", async () => {
     const results = await runChecks(ctx(fakeFetch({ "/%ff": () => ({ status: 500, body: "boom" }) }), FAKE_STATS_TOKEN));
     expect(failed(results)).toEqual(["bad-url"]);
-    expect(results.find((r) => r.name === "bad-url")?.error).toBe("GET /%ff: 상태 500 (기대 400)");
+    expect(errorOf(results, "bad-url")).toBe("GET /%ff: 상태 500 (기대 400)");
   });
 
   it("없는 주소가 화면 HTML(200)로 오면 실패한다", async () => {

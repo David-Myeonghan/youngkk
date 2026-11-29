@@ -155,15 +155,32 @@ describe("배포 전 문의처 검사", () => {
     expect(lines).toEqual([]);
   });
 
-  it("deploy.yml 이 npm ci 다음, 검사 · 빌드 · 올리기(staging · 실서버) 앞에서 이 검사를 부르고, 실서버 올리기 앞에서 D1 을 확인한다", () => {
+  // deploy.yml 은 잡이 둘(staging · production)이다. 글자 위치를 파일 전체에서 비교하면 잡이 바뀌어도 통과하므로 잡 덩어리를 잘라 본다.
+  const deployJobs = () => {
     const yml = read(".github", "workflows", "deploy.yml");
-    const at = (needle: string) => yml.indexOf(needle);
+    const staging = yml.indexOf("\n  staging:\n");
+    const production = yml.indexOf("\n  production:\n");
+    expect(staging).toBeGreaterThan(0);
+    expect(production).toBeGreaterThan(staging);
+    return { staging: yml.slice(staging, production), production: yml.slice(production) };
+  };
+
+  it("staging 잡이 npm ci 다음, 검사 · 빌드 · staging 올리기 앞에서 이 검사를 부른다", () => {
+    const { staging } = deployJobs();
+    const at = (needle: string) => staging.indexOf(needle);
     const contact = at("tools/privacy/cli.ts --require-contact");
     expect(at("npm ci")).toBeGreaterThan(0);
     expect(contact).toBeGreaterThan(at("npm ci"));
     expect(at("npm run check")).toBeGreaterThan(contact);
     expect(at("wrangler deploy --env staging")).toBeGreaterThan(contact);
-    expect(at("DB 가 만들어졌는지 확인")).toBeGreaterThan(contact);
-    expect(at("wrangler-quiet.sh deploy")).toBeGreaterThan(at("DB 가 만들어졌는지 확인"));
+  });
+
+  it("실서버 잡은 staging 잡(확인 목록까지)이 통과해야 돌고, 올리기 앞에서 D1 을 확인한다 (관문을 지우면 빨개진다)", () => {
+    const { staging, production } = deployJobs();
+    expect(production).toMatch(/^ {4}needs: staging$/m);
+    expect(staging.indexOf("wrangler deploy --env staging")).toBeGreaterThan(0);
+    expect(staging.indexOf("smoke/run.ts")).toBeGreaterThan(staging.indexOf("wrangler deploy --env staging"));
+    expect(production.indexOf("DB 가 만들어졌는지 확인")).toBeGreaterThan(0);
+    expect(production.indexOf("wrangler-quiet.sh deploy")).toBeGreaterThan(production.indexOf("DB 가 만들어졌는지 확인"));
   });
 });

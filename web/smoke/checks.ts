@@ -6,9 +6,9 @@ import { dayOf } from "../../api/src/time";
 
 export type SmokeContext = { base: string; fetch: typeof fetch; statsToken?: string };
 export type Check = { name: string; run(ctx: SmokeContext): Promise<void> };
-export type CheckResult = { name: string; ok: boolean; error?: string };
+export type CheckResult = { name: string; ok: true } | { name: string; ok: false; error: string };
 
-/** Review Focus 1 의 기대값. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
+/** `/` 가 받아야 하는 캐시 머리말: 브라우저 · 중간 캐시가 배포 뒤 옛 화면을 붙잡지 않게 매번 다시 묻는다. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
 const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 /** 한 요청이 이보다 오래 걸리면 실패로 본다. 멈춘 요청 하나가 CI 를 붙잡지 않게 한다. */
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -39,8 +39,8 @@ async function expectCode(res: Response, label: string, code: string): Promise<v
   if (body?.code !== code) fail(`${label}: code ${JSON.stringify(body?.code)} (기대 ${code})`);
 }
 
-/** 웹이 보내는 것과 같은 모양(web/src/telemetry/send.ts 의 buildBody)의 이벤트 묶음 하나. */
-function eventBody(at: number): string {
+/** 웹이 보내는 것과 같은 모양(telemetry/send.ts 의 buildBody)의 이벤트 묶음 하나. `app_open` 하나를 `at` 시각으로 담는다. */
+export function eventBody(at: number): string {
   return JSON.stringify({
     anonId: `smoke-${crypto.randomUUID()}`,
     locale: "ko-KR",

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
+/** 시험이 여는 로컬 미리 보기 주소. 스크립트(fetch)로 부르는 시험도 이 값을 쓴다. */
+export const BASE_URL = `http://localhost:${PORT}`;
 /** 로컬 미리 보기의 통계 토큰. 배포용 값이 아니다(package.json 의 preview 와 같은 값). */
 export const E2E_STATS_TOKEN = "e2e-token";
 
@@ -11,7 +13,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: BASE_URL,
     trace: "on-first-retry",
   },
   projects: [
@@ -39,7 +41,7 @@ export default defineConfig({
       `npx opennextjs-cloudflare preview --port ${PORT} --var STATS_TOKEN:${E2E_STATS_TOKEN}`,
     ].join(" && "),
     cwd: import.meta.dirname,
-    url: `http://localhost:${PORT}`,
+    url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
   },

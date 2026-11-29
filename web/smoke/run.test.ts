@@ -77,6 +77,15 @@ describe("smoke/run.ts", () => {
     expect(out.stdout + out.stderr).not.toContain(new URL(base).host);
   });
 
+  it("토큰 파일을 줬는데 비어 있으면 통계 확인을 건너뛰지 않고 2 로 끝난다", async () => {
+    const base = await serve();
+    const { baseFile, tokenFile } = files(base, " \n");
+    const out = await run(["--base-file", baseFile, "--stats-token-file", tokenFile]);
+    expect(out.code).toBe(2);
+    expect(out.stderr).toContain("--stats-token-file");
+    expect(out.stdout).not.toContain("SMOKE");
+  });
+
   it("주소 파일이 없으면 주소 없이 이유만 말하고 2 로 끝난다", async () => {
     const out = await run([]);
     expect(out.code).toBe(2);

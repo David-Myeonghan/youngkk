@@ -61,7 +61,7 @@ npx playwright test -c web
 
 ## 배포
 
-`main`에 합쳐지면 `deploy` 워크플로가 돈다. 한 번 빌드한 것을 먼저 staging Worker(`yeongkk-staging`, `workers.dev` 주소)에 올리고 확인 목록(`web/smoke/run.ts`)을 돌린다. 전부 통과해야 같은 빌드를 실서버 Worker(`yeongkk`)에 올린다. 손으로 돌리면(`gh workflow run deploy.yml --ref <브랜치>`) 어느 브랜치든 staging까지만 간다. staging 주소는 로그에서 가린다. 자세한 것은 `docs/release.md` 2단계.
+`main`에 합쳐지면 `deploy` 워크플로가 돈다. 한 번 빌드한 것을 먼저 staging Worker(`yeongkk-staging`, `workers.dev` 주소)에 올리고 확인 목록(`web/smoke/run.ts`)을 돌린다. 전부 통과해야 같은 빌드를 실서버 Worker(`yeongkk`)에 올린다. 손으로 돌리면(`gh workflow run deploy.yml --ref <브랜치>`) `main`이 아닌 브랜치에서는 staging까지만 간다. `main`에서 손으로 돌리면 staging을 통과한 뒤 실서버까지 간다. staging 주소는 로그에서 가린다. 자세한 것은 `docs/release.md` 2단계.
 
 개인정보 처리방침을 고친 뒤에는 `npm run privacy`로 문서와 웹 페이지를 다시 만든다(어긋나면 테스트가 실패한다).
 
