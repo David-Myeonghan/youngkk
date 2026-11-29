@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "cf:build": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && wrangler d1 migrations apply yeongkk --local && opennextjs-cloudflare preview --port 4173 --var STATS_TOKEN:e2e-token --var ADMIN_TOKEN:e2e-admin",
+    "preview": "opennextjs-cloudflare build && wrangler d1 migrations apply yeongkk --local && opennextjs-cloudflare preview --port 4173 --var STATS_TOKEN:e2e-token --var ADMIN_TOKEN:e2e-admin --var SITE_ORIGIN:http://localhost:4173",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "e2e": "playwright test",
     "screens": "tsx e2e/screenshots.ts",

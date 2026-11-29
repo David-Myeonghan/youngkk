@@ -1,7 +1,7 @@
-import type { ShareData } from "@yk/bridge/share";
 import { RESULT_COPY, resultTier } from "@yk/quiz-core/score";
+import type { TextShareData } from "./shareNote";
 
-export type ResultShareData = ShareData & { text: string };
+export type ResultShareData = TextShareData;
 
 export function shareDataFor(correct: number, total: number, origin: string): ResultShareData {
   return {
