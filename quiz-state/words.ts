@@ -1,6 +1,9 @@
 import type { Word } from "../quiz-core/types";
 import { isRecord, isString } from "./guards";
 
+/** 단어 파일을 받는 시간 제한. 웹의 첫 화면과 앱의 뒤에서 받기가 같이 쓴다. */
+export const WORDS_TIMEOUT_MS = 8_000;
+
 function toWord(raw: unknown): Word | null {
   if (!isRecord(raw)) return null;
   const { id, word, meaning, examples, origin, funnyWrong, addedAt } = raw;
@@ -20,4 +23,12 @@ function toWord(raw: unknown): Word | null {
 export function parseWords(body: unknown): Word[] | null {
   if (!isRecord(body) || !Array.isArray(body.words)) return null;
   return body.words.map(toWord).filter((w): w is Word => w !== null);
+}
+
+/**
+ * 단어 파일이 잘리지 않았는지: 적힌 count 가 words 배열 길이와 같다. 낱개 단어의 모양은 보지 않는다(그건 parseWords).
+ * 받다 끊긴 파일이나 일부만 담긴 파일을 「단어가 줄었다」로 잘못 읽지 않으려고 쓴다.
+ */
+export function isWholeWordFile(body: unknown): boolean {
+  return isRecord(body) && Array.isArray(body.words) && body.count === body.words.length;
 }

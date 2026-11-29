@@ -30,6 +30,12 @@ describe("fallbackStore", () => {
     expect(open).toHaveBeenCalledTimes(1);
   });
 
+  it.each([null, undefined])("저장소가 없으면(%j) 메모리로만 돈다", (none) => {
+    const store = fallbackStore(() => none);
+    store.set("k", "v");
+    expect(store.get("k")).toBe("v");
+  });
+
   it("열다 던지면 메모리로만 돈다 (앱은 죽지 않는다)", () => {
     const store = fallbackStore(boom);
     expect(store.get("k")).toBeNull();

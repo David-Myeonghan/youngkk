@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Word } from "../../../quiz-core/types";
 import { brokenStore, memoryStore } from "../testing/memoryStore";
-import { WORDS_TIMEOUT_MS, refreshWords } from "./refresh";
+import { WORDS_TIMEOUT_MS } from "../../../quiz-state/words";
+import { refreshWords } from "./refresh";
 import { SAVED_WORDS_KEY, currentWords } from "./source";
 
 const WORDS_URL = "https://quiz.example.com/words.ko-KR.json";
@@ -22,9 +23,9 @@ describe("refreshWords", () => {
     expect(currentWords(store, words(5))).toEqual(words(6));
   });
 
-  it("받은 것이 꾸러미보다 적으면 rejected 이고 저장하지 않는다", async () => {
+  it("받은 것이 꾸러미의 절반에 못 미치면 rejected 이고 저장하지 않는다", async () => {
     const store = memoryStore();
-    await expect(refreshWords({ fetchFn: json(4), url: WORDS_URL, store, bundledCount: 5 })).resolves.toBe("rejected");
+    await expect(refreshWords({ fetchFn: json(59), url: WORDS_URL, store, bundledCount: 120 })).resolves.toBe("rejected");
     expect(store.data.has(SAVED_WORDS_KEY)).toBe(false);
   });
 
@@ -39,6 +40,19 @@ describe("refreshWords", () => {
     const store = memoryStore();
     await expect(refreshWords({ fetchFn: respond(body), url: WORDS_URL, store, bundledCount: 0 })).resolves.toBe("rejected");
     expect(store.data.size).toBe(0);
+  });
+
+  it("잘린 파일(count 와 words 길이가 다름)은 rejected", async () => {
+    const store = memoryStore();
+    const truncated = respond(JSON.stringify({ locale: "ko-KR", count: 120, words: words(119) }));
+    await expect(refreshWords({ fetchFn: truncated, url: WORDS_URL, store, bundledCount: 0 })).resolves.toBe("rejected");
+    expect(store.data.size).toBe(0);
+  });
+
+  it("저장한 것은 다시 읽어도 잘리지 않은 파일이다 (count 를 같이 적는다)", async () => {
+    const store = memoryStore();
+    await refreshWords({ fetchFn: json(6), url: WORDS_URL, store, bundledCount: 5 });
+    expect(JSON.parse(store.data.get(SAVED_WORDS_KEY) ?? "")).toMatchObject({ count: 6 });
   });
 
   it("200 이 아니면 failed", async () => {

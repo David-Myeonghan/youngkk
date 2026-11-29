@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Word } from "../../quiz-core/types";
 import { parseWords } from "../../quiz-state/words";
 import { readBundledWordCount } from "../src/words/countFile";
-import { DEFAULT_MIN, FIXTURE_FILE, WordsError, buildWords, parseArgs, sourceUrl } from "./words";
+import { MIN_ROUND_WORDS } from "../src/words/source";
+import { FIXTURE_FILE, WordsError, buildWords, parseArgs, sourceUrl } from "./words";
 
 const word = (id: string): Word => ({ id, word: id, meaning: id, examples: [], addedAt: "2026-11-01" });
 const body = (n: number) => JSON.stringify({ locale: "ko-KR", count: n, words: Array.from({ length: n }, (_, i) => word(`w${i}`)) });
@@ -25,8 +26,8 @@ const run = (argv: string[], fetchFn: typeof fetch, env: Record<string, string |
   buildWords({ argv, env, fetchFn, outPath: out, readFixture: () => readFileSync(FIXTURE_FILE, "utf8") });
 
 describe("parseArgs", () => {
-  it(`기본은 서버에서, 최소 ${DEFAULT_MIN}개`, () => {
-    expect(parseArgs([])).toEqual({ fixture: false, min: 4 });
+  it(`기본은 서버에서, 최소 MIN_ROUND_WORDS(${MIN_ROUND_WORDS})개 — 앱이 한 판을 만들 수 있는 수`, () => {
+    expect(parseArgs([])).toEqual({ fixture: false, min: MIN_ROUND_WORDS });
   });
 
   it("--fixture · --min", () => {
@@ -43,6 +44,8 @@ describe("sourceUrl", () => {
     ["https://quiz.example.com", "https://quiz.example.com/words.ko-KR.json"],
     ["https://quiz.example.com/", "https://quiz.example.com/words.ko-KR.json"],
     ["http://localhost:4173", "http://localhost:4173/words.ko-KR.json"],
+    ["https://quiz.example.com/some/path?x=1#y", "https://quiz.example.com/words.ko-KR.json"],
+    ["https://Quiz.Example.com:443/", "https://quiz.example.com/words.ko-KR.json"],
   ])("%s → %s", (web, url) => {
     expect(sourceUrl(web)).toBe(url);
   });
@@ -67,7 +70,7 @@ describe("buildWords", () => {
   });
 
   it("모양이 틀린 단어는 빼고 센다", async () => {
-    const text = JSON.stringify({ words: [...JSON.parse(body(4)).words, { id: 3 }] });
+    const text = JSON.stringify({ locale: "ko-KR", count: 5, words: [...JSON.parse(body(4)).words, { id: 3 }] });
     expect((await run([], respond(text))).count).toBe(4);
     expect(readBundledWordCount(out)).toBe(4);
   });
@@ -100,6 +103,12 @@ describe("buildWords", () => {
 
   it.each(["<html>", "{}", JSON.stringify({ words: "x" })])("모양이 틀리면 던진다: %s", async (text) => {
     await expect(run([], respond(text))).rejects.toThrow(WordsError);
+    expect(() => readFileSync(out)).toThrow();
+  });
+
+  it("잘린 파일(count 와 words 길이가 다름)이면 던지고 파일을 쓰지 않는다", async () => {
+    const text = JSON.stringify({ locale: "ko-KR", count: 9, words: JSON.parse(body(5)).words });
+    await expect(run([], respond(text))).rejects.toThrow(/잘렸/);
     expect(() => readFileSync(out)).toThrow();
   });
 

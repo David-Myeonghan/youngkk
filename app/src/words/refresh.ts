@@ -1,9 +1,7 @@
 import type { KeyValue } from "../../../quiz-state/progress";
+import { WORDS_TIMEOUT_MS } from "../../../quiz-state/words";
 import { deadline } from "../../../telemetry/timeout";
 import { SAVED_WORDS_KEY, acceptable } from "./source";
-
-/** 웹의 WORDS_TIMEOUT_MS 와 같은 값. */
-export const WORDS_TIMEOUT_MS = 8_000;
 
 export type RefreshResult = "saved" | "rejected" | "failed";
 
@@ -50,7 +48,8 @@ export async function refreshWords(deps: RefreshDeps): Promise<RefreshResult> {
   const words = acceptable(body, deps.bundledCount);
   if (words === null) return "rejected";
   try {
-    deps.store.set(SAVED_WORDS_KEY, JSON.stringify({ words }));
+    // count 를 같이 적는다: 다음에 켤 때 currentWords 가 같은 acceptable(잘림 검사 포함)로 읽는다.
+    deps.store.set(SAVED_WORDS_KEY, JSON.stringify({ count: words.length, words }));
   } catch {
     return "failed";
   }

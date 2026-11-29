@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseWords } from "./words";
+import { isWholeWordFile, parseWords } from "./words";
 
 const good = {
   id: "w1",
@@ -42,5 +42,16 @@ describe("parseWords", () => {
 
   it("모르는 필드는 옮기지 않는다", () => {
     expect(parseWords({ words: [{ ...good, extra: "x" }] })).toEqual([good]);
+  });
+});
+
+describe("isWholeWordFile", () => {
+  it("count 가 words 길이와 같으면 참 (낱개 단어 모양은 보지 않는다)", () => {
+    expect(isWholeWordFile({ locale: "ko-KR", count: 2, words: [good, { id: 1 }] })).toBe(true);
+    expect(isWholeWordFile({ count: 0, words: [] })).toBe(true);
+  });
+
+  it.each([{ count: 3, words: [good] }, { words: [good] }, { count: "1", words: [good] }, { count: 1, words: "x" }, null, [good]])("잘렸거나 count 가 없으면 거짓: %j", (body) => {
+    expect(isWholeWordFile(body)).toBe(false);
   });
 });

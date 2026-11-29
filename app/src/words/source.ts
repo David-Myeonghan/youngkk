@@ -1,15 +1,21 @@
 import type { Word } from "../../../quiz-core/types";
 import type { KeyValue } from "../../../quiz-state/progress";
-import { parseWords } from "../../../quiz-state/words";
+import { isWholeWordFile, parseWords } from "../../../quiz-state/words";
 
 export const SAVED_WORDS_KEY = "yk.words.v1";
 export const MIN_ROUND_WORDS = 4; // 보기 넷을 만들 수 있는 최소
 
-/** 받은 본문이 쓸 만한지: 모양이 맞고, 게시된 단어가 꾸러미 수 이상이고 MIN_ROUND_WORDS 이상. */
+/**
+ * 받은 본문이 쓸 만한지: 모양이 맞고, 잘리지 않았고(count === words 길이),
+ * 읽힌 단어가 꾸러미의 절반(올림) 이상이고 MIN_ROUND_WORDS 이상.
+ * 꾸러미 수 이상을 요구하지 않는다: 서버에서 단어를 내리면(120 → 119) 새 앱을 내기 전에도 기기에 닿아야 한다.
+ * 절반 아래로 줄어든 것은 게시 사고로 보고 받지 않는다.
+ */
 export function acceptable(body: unknown, bundledCount: number): Word[] | null {
+  if (!isWholeWordFile(body)) return null;
   const words = parseWords(body);
   if (words === null) return null;
-  return words.length >= Math.max(bundledCount, MIN_ROUND_WORDS) ? words : null;
+  return words.length >= Math.max(MIN_ROUND_WORDS, Math.ceil(bundledCount / 2)) ? words : null;
 }
 
 function forget(store: KeyValue): void {
@@ -36,7 +42,7 @@ export function currentWords(store: KeyValue, bundled: Word[]): Word[] {
     forget(store);
     return bundled;
   }
-  // 꾸러미보다 적은 것도 지운다: 새 판 앱의 꾸러미가 더 크면 옛 보관본은 다시 쓸 일이 없다.
+  // 꾸러미의 절반에 못 미치는 것도 지운다: 새 판 앱의 꾸러미가 훨씬 크면 옛 보관본은 다시 쓸 일이 없다.
   const words = acceptable(body, bundled.length);
   if (words === null) forget(store);
   return words ?? bundled;

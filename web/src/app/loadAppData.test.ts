@@ -1,7 +1,8 @@
 import { DEFAULT_CONFIG, type RemoteConfig } from "@yk/quiz-core/config";
+import { WORDS_TIMEOUT_MS } from "@yk/quiz-state/words";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LoadWordsResult } from "../data/loadWords";
-import { CONFIG_TIMEOUT_MS, loadAppData, WORDS_TIMEOUT_MS } from "./loadAppData";
+import { CONFIG_TIMEOUT_MS, loadAppData } from "./loadAppData";
 
 const WORDS = JSON.stringify({
   words: [{ id: "a", word: "갓생", meaning: "부지런한 삶", examples: ["x", "y"], addedAt: "2026-11-20" }],

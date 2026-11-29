@@ -7,5 +7,9 @@ import { parseWords } from "../../../quiz-state/words";
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- 위 이유로 일부러 require 를 쓴다
 const raw: unknown = require("../../assets/words.ko-KR.json");
 
-/** 앱에 든 단어. 모양이 틀린 파일이면 빈 목록이고, 스토어 빌드는 releaseCheck 가 단어 수로 막는다. */
+/**
+ * 앱에 든 단어. 파일 모양이 틀리면 빈 목록이고, 모양이 틀린 낱개 단어는 빠진다.
+ * 스토어 빌드에서 releaseCheck 가 보장하는 것은 파일이 있고 count 가 words 배열 길이와 같으며 100 이상이라는 것뿐이다.
+ * 낱개 단어 모양은 그 파일을 쓰는 `npm run words` 가 parseWords 로 거른다.
+ */
 export const bundledWords: Word[] = parseWords(raw) ?? [];
