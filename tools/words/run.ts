@@ -2,6 +2,7 @@
 // 토큰과 서버 주소는 어떤 출력에도 넣지 않는다. 오류에는 경로(/api/…)만 적는다.
 import { match } from "ts-pattern";
 import { dayOf } from "../../api/src/time";
+import { isRecord, isString } from "../../quiz-state/guards";
 import { LOCALE } from "../../quiz-state/locale";
 import { bannedFor } from "../../registry/banned";
 import { checkWord, isWordId, isWordLocale, isWordStatus, normKey, parseWord, type Word, type WordStatus } from "../../registry/word-rules";
@@ -26,7 +27,8 @@ export const USAGE = [
   "사용법: npm run word -- <명령> [옵션]",
   "",
   "  add <파일…>               JSON 파일의 단어(하나 또는 배열)를 초안(draft)으로 넣는다. 있던 아이디는 내용만 바꾼다.",
-  "                            status 가 없으면 draft, addedBy 가 없으면 human, addedAt 이 없으면 오늘(서울 날짜).",
+  "                            빠진 status · addedBy · addedAt 은 서버에 있는 아이디면 서버의 값을,",
+  "                            새 아이디면 draft · human · 오늘(서울 날짜)을 쓴다.",
   "                            보내기 전에 전부 검사하고, 하나라도 걸리면 아무것도 보내지 않는다.",
   "  list [--status <상태>]    단어 목록. 상태는 draft · active · retired · all(기본 all).",
   "  publish <아이디…>         게시한다(active).",
@@ -37,6 +39,7 @@ export const USAGE = [
   "  --base <주소>             서버 주소. 없으면 환경 변수 YK_BASE. https:// 만 받는다(로컬은 http://localhost · http://127.0.0.1).",
   "  --token-file <파일>       관리 토큰 파일. 없으면 환경 변수 YK_ADMIN_TOKEN, 그것도 없으면 ~/.config/yeongkk/admin-token.",
   "  -h, --help                이 사용법.",
+  "  값을 받는 옵션은 --옵션=값 으로도 쓴다.",
   "",
   "예",
   "  npm run word -- add new-words.json",
@@ -65,12 +68,15 @@ function parseArgs(argv: readonly string[]): Parsed {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "-h" || arg === "--help") return { ok: true, help: true };
-    if (Object.hasOwn(VALUE_FLAGS, arg)) {
-      const value = argv[i + 1];
-      if (value === undefined || value.startsWith("--")) return { ok: false, error: `${arg} 뒤에 값이 필요해요.` };
-      flags[VALUE_FLAGS[arg]] = value;
-      i += 1;
-    } else if (arg.startsWith("-")) return { ok: false, error: `모르는 옵션이에요: ${arg}` };
+    // --옵션=값 과 --옵션 값 둘 다 받는다. 값에는 서버 주소가 들어 있을 수 있어 오류 글에는 = 앞의 이름만 적는다.
+    const eq = arg.startsWith("--") ? arg.indexOf("=") : -1;
+    const name = eq < 0 ? arg : arg.slice(0, eq);
+    if (Object.hasOwn(VALUE_FLAGS, name)) {
+      const value = eq < 0 ? argv[i + 1] : arg.slice(eq + 1);
+      if (value === undefined || value === "" || value.startsWith("--")) return { ok: false, error: `${name} 뒤에 값이 필요해요.` };
+      flags[VALUE_FLAGS[name]] = value;
+      if (eq < 0) i += 1;
+    } else if (arg.startsWith("-")) return { ok: false, error: `모르는 옵션이에요: ${name}` };
     else words.push(arg);
   }
   const [name, ...rest] = words;
@@ -85,7 +91,8 @@ function parseArgs(argv: readonly string[]): Parsed {
     .with("add", () => (rest.length > 0 ? { kind: "add", files: rest } : "add 뒤에 JSON 파일이 필요해요."))
     .with("list", () => {
       const status = flags.status ?? "all";
-      if (rest.length > 0) return `list 는 인자를 받지 않아요: ${rest.join(" ")}`;
+      // 잘못 넣은 인자가 서버 주소일 수 있어 되풀이해 적지 않는다.
+      if (rest.length > 0) return `list 는 인자를 받지 않아요(${rest.length}개를 받았어요). 서버 주소는 --base 로 줘요.`;
       return status === "all" || isWordStatus(status) ? { kind: "list", locale, status } : "--status 는 draft · active · retired · all 가운데 하나예요.";
     })
     .with("publish", "retire", (which) => {
@@ -174,18 +181,15 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
 
 /** where 는 파일 이름, 배열 파일이면 `파일#순번`(1부터). */
 type Problem = { where: string; id: string; rule: string; message: string };
+type Item = { where: string; data: unknown };
 type Entry = { where: string; word: Word };
+/** 서버에 이미 있는 단어. 로케일 → 아이디 → 단어. */
+type Existing = Map<string, Map<string, Word>>;
 
-const idOf = (data: unknown): string =>
-  typeof data === "object" && data !== null && "id" in data && typeof data.id === "string" ? data.id : "(아이디 없음)";
+const idOf = (data: unknown): string => (isRecord(data) && isString(data.id) ? data.id : "(아이디 없음)");
 
-/** 사람이 파일에 쓰지 않아도 되는 칸만 채운다. kind · locale 은 짐작하지 않는다. */
-const withDefaults = (data: unknown, today: string): unknown =>
-  typeof data === "object" && data !== null && !Array.isArray(data) ? { status: "draft", addedBy: "human", addedAt: today, ...data } : data;
-
-async function readEntries(files: string[], deps: CliDeps): Promise<{ entries: Entry[]; problems: Problem[] }> {
-  const today = dayOf(deps.now());
-  const entries: Entry[] = [];
+async function readItems(files: string[], deps: CliDeps): Promise<{ items: Item[]; problems: Problem[] }> {
+  const items: Item[] = [];
   const problems: Problem[] = [];
   for (const file of files) {
     let data: unknown;
@@ -195,18 +199,47 @@ async function readEntries(files: string[], deps: CliDeps): Promise<{ entries: E
       problems.push({ where: file, id: "-", rule: "파일", message: `읽지 못했거나 JSON 이 아니에요: ${message(error)}` });
       continue;
     }
-    const items: [string, unknown][] = Array.isArray(data) ? data.map((d, i) => [`${file}#${i + 1}`, d]) : [[file, data]];
-    if (items.length === 0) problems.push({ where: file, id: "-", rule: "파일", message: "단어가 없어요" });
-    for (const [where, item] of items) {
-      const result = parseWord(withDefaults(item, today));
-      if (!result.ok) {
-        problems.push(...result.problems.map((p) => ({ where, id: idOf(item), rule: p.rule, message: p.message })));
-        continue;
-      }
-      const word = result.word;
-      problems.push(...checkWord(word, bannedFor(word.locale)).map((p) => ({ where, id: word.id, rule: p.rule, message: p.message })));
-      entries.push({ where, word });
+    if (Array.isArray(data) && data.length === 0) problems.push({ where: file, id: "-", rule: "파일", message: "단어가 없어요" });
+    if (Array.isArray(data)) items.push(...data.map((d, i) => ({ where: `${file}#${i + 1}`, data: d })));
+    else items.push({ where: file, data });
+  }
+  return { items, problems };
+}
+
+/** 파일에 적힌 로케일마다 서버의 목록(내린 단어 포함)을 한 번 받는다. 로케일 모양이 틀린 단어는 형식 검사가 막는다. */
+async function fetchExisting(items: Item[], client: AdminClient): Promise<Existing> {
+  const locales = new Set(items.flatMap(({ data }) => (isRecord(data) && isWordLocale(data.locale) ? [data.locale] : [])));
+  const existing: Existing = new Map();
+  for (const locale of locales) existing.set(locale, new Map((await client.list(locale, "all")).map((w) => [w.id, w])));
+  return existing;
+}
+
+/**
+ * 사람이 파일에 쓰지 않아도 되는 칸을 채운다. 서버에 있는 아이디는 서버의 값을 그대로 쓴다.
+ * 그래야 고쳐 넣은 단어가 새 단어(넣은 날)로 보이지 않고, 제보 · 자동 수집으로 들어온 단어가 human 이 되지 않는다.
+ * 새 아이디만 draft · human · 오늘(서울 날짜)이다. kind · locale 은 짐작하지 않는다.
+ */
+function withDefaults(data: unknown, existing: Existing, today: string): unknown {
+  if (!isRecord(data)) return data;
+  const old = isString(data.locale) && isString(data.id) ? existing.get(data.locale)?.get(data.id) : undefined;
+  const fill = old === undefined
+    ? { status: "draft", addedBy: "human", addedAt: today }
+    : { status: old.status, addedBy: old.addedBy, addedAt: old.addedAt };
+  return { ...fill, ...data };
+}
+
+function checkItems(items: Item[], existing: Existing, today: string): { entries: Entry[]; problems: Problem[] } {
+  const entries: Entry[] = [];
+  const problems: Problem[] = [];
+  for (const { where, data } of items) {
+    const result = parseWord(withDefaults(data, existing, today));
+    if (!result.ok) {
+      problems.push(...result.problems.map((p) => ({ where, id: idOf(data), rule: p.rule, message: p.message })));
+      continue;
     }
+    const word = result.word;
+    problems.push(...checkWord(word, bannedFor(word.locale)).map((p) => ({ where, id: word.id, rule: p.rule, message: p.message })));
+    entries.push({ where, word });
   }
   return { entries, problems };
 }
@@ -233,30 +266,35 @@ function batchDuplicates(entries: Entry[]): Problem[] {
 }
 
 /** 서버에 같은 말이 다른 아이디로 있는 것(내린 단어 포함). 같은 아이디면 그 단어의 내용을 바꾸는 것이라 괜찮다. */
-async function serverDuplicates(entries: Entry[], client: AdminClient): Promise<Problem[]> {
-  const out: Problem[] = [];
-  for (const locale of new Set(entries.map((e) => e.word.locale))) {
-    const existing = new Map((await client.list(locale, "all")).map((w) => [normKey(w.word), w.id]));
-    for (const { where, word } of entries.filter((e) => e.word.locale === locale)) {
-      const other = existing.get(normKey(word.word));
-      if (other !== undefined && other !== word.id) out.push({ where, id: word.id, rule: "중복", message: `「${word.word}」 이 서버에 이미 있어요: ${other}` });
-    }
-  }
-  return out;
+function serverDuplicates(entries: Entry[], existing: Existing): Problem[] {
+  const keys = new Map([...existing].map(([locale, words]) => [locale, new Map([...words.values()].map((w) => [normKey(w.word), w.id]))]));
+  return entries.flatMap(({ where, word }) => {
+    const other = keys.get(word.locale)?.get(normKey(word.word));
+    return other !== undefined && other !== word.id ? [{ where, id: word.id, rule: "중복", message: `「${word.word}」 이 서버에 이미 있어요: ${other}` }] : [];
+  });
 }
 
+const report = (problems: Problem[], deps: CliDeps) => {
+  for (const p of problems) deps.err(`✗ ${p.where}  ${p.id}  [${p.rule}]  ${p.message}`);
+};
+
 async function add(files: string[], client: AdminClient, deps: CliDeps): Promise<number> {
-  const { entries, problems } = await readEntries(files, deps);
-  problems.push(...batchDuplicates(entries));
-  let serverError: unknown = null;
+  const { items, problems } = await readItems(files, deps);
+  let existing: Existing;
   try {
-    if (entries.length > 0) problems.push(...(await serverDuplicates(entries, client)));
+    existing = await fetchExisting(items, client);
   } catch (error) {
-    serverError = error;
+    // 서버의 값 없이는 빈칸을 채울 수도, 중복을 볼 수도 없다.
+    report(problems, deps);
+    deps.err(`✗ 서버의 단어 목록을 받지 못해 단어를 검사하지 못했어요: ${message(error)}`);
+    deps.err("아무것도 보내지 않았어요.");
+    return REJECTED;
   }
-  if (problems.length > 0 || serverError !== null) {
-    for (const p of problems) deps.err(`✗ ${p.where}  ${p.id}  [${p.rule}]  ${p.message}`);
-    if (serverError !== null) deps.err(`✗ 서버의 단어 목록을 받지 못했어요: ${message(serverError)}`);
+  const checked = checkItems(items, existing, dayOf(deps.now()));
+  const { entries } = checked;
+  problems.push(...checked.problems, ...batchDuplicates(entries), ...serverDuplicates(entries, existing));
+  if (problems.length > 0) {
+    report(problems, deps);
     deps.err(`문제 ${problems.length}건. 아무것도 보내지 않았어요.`);
     return REJECTED;
   }

@@ -15,7 +15,7 @@ const input = (o: Partial<Word> = {}): Partial<Word> => {
 };
 const jmt = { id: "jmt", word: "존맛", meaning: "정말 맛있다", examples: ["여기 존맛이야", "존맛 탱구리"] };
 
-async function word(argv: string[], files: Record<string, string> = {}, token = env.ADMIN_TOKEN) {
+async function word(argv: string[], files: Record<string, string> = {}, token = env.ADMIN_TOKEN, now = "2026-11-29T16:00:00Z") {
   const lines: string[] = [];
   const code = await runCli(argv, {
     fetch: (input, init) => exports.default.fetch(new Request(input, init)),
@@ -25,7 +25,7 @@ async function word(argv: string[], files: Record<string, string> = {}, token = 
       if (!Object.hasOwn(files, path)) throw new Error(`없는 파일: ${path}`);
       return files[path];
     },
-    now: () => Date.parse("2026-11-29T16:00:00Z"),
+    now: () => Date.parse(now),
     out: (line) => lines.push(line),
     err: (line) => lines.push(line),
   });
@@ -61,13 +61,23 @@ describe("단어 명령 → 관리 API → D1", () => {
     expect((await listWords("retired")).map((w) => w.id)).toEqual(["jmt"]);
   });
 
-  it("있던 단어를 다시 add 하면 내용만 바뀌고 게시 상태는 그대로다", async () => {
+  it("있던 단어를 다른 날 다시 add 하면 내용만 바뀌고, 게시 상태 · 넣은 날 · 넣은 쪽은 그대로다", async () => {
     await word(["add", "w.json"], { "w.json": JSON.stringify(input()) });
     await word(["publish", "gatsaeng"]);
-    const again = await word(["add", "w.json"], { "w.json": JSON.stringify(input({ meaning: "계획적으로 부지런하게 사는 삶" })) });
+    const later = "2026-12-20T03:00:00Z";
+    const again = await word(["add", "w.json"], { "w.json": JSON.stringify(input({ meaning: "계획적으로 부지런하게 사는 삶" })) }, env.ADMIN_TOKEN, later);
     expect(again.code, again.output).toBe(0);
     expect(again.output).toContain("내용만 바꿈 gatsaeng 갓생");
     expect(await listWords("all")).toEqual([sampleWord({ meaning: "계획적으로 부지런하게 사는 삶", addedAt: "2026-11-30", status: "active" })]);
+  });
+
+  it("제보로 들어온 단어를 고쳐 넣어도 addedBy 는 report 로 남는다", async () => {
+    await word(["add", "r.json"], { "r.json": JSON.stringify({ ...input(), addedBy: "report" }) });
+    const again = await word(["add", "w.json"], { "w.json": JSON.stringify(input({ meaning: "계획적으로 부지런하게 사는 삶" })) }, env.ADMIN_TOKEN, "2026-12-20T03:00:00Z");
+    expect(again.code, again.output).toBe(0);
+    expect(await listWords("all")).toEqual([
+      sampleWord({ meaning: "계획적으로 부지런하게 사는 삶", addedAt: "2026-11-30", addedBy: "report", status: "draft" }),
+    ]);
   });
 
   it("서버에 같은 말이 다른 아이디로 있으면 한 단어도 보내지 않는다", async () => {

@@ -1,6 +1,7 @@
 // 단어 관리 API(api/src/admin.ts)를 부르는 얇은 클라이언트. fetch 를 받아 쓰므로 node 와 workerd 시험에서 같이 돈다.
 // 오류 글에는 경로만 적는다. 서버 주소와 토큰은 화면 · 로그에 남지 않게 어디에도 넣지 않는다.
-import type { RuleProblem, Word, WordStatus } from "../../registry/word-rules";
+import { isRecord, isString } from "../../quiz-state/guards";
+import { parseWord, type RuleProblem, type Word, type WordStatus } from "../../registry/word-rules";
 
 export interface AdminClient {
   list(locale: string, status: WordStatus | "all"): Promise<Word[]>;
@@ -11,13 +12,8 @@ export interface AdminClient {
 const WORDS_PATH = "/api/admin/words";
 const STATUS_PATH = "/api/admin/words/status";
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const isString = (value: unknown): value is string => typeof value === "string";
-
 const isProblem =(value: unknown): value is RuleProblem =>
-  isRecord(value) && typeof value.rule === "string" && typeof value.message === "string";
+  isRecord(value) && isString(value.rule) && isString(value.message);
 
 /** 서버가 2xx 가 아닌 답을 준 것. code · problems · duplicateOf 는 서버가 본문에 적은 것만 담는다. */
 export class AdminApiError extends Error {
@@ -27,9 +23,9 @@ export class AdminApiError extends Error {
   readonly duplicateOf: string | undefined;
 
   constructor(request: string, status: number, body: unknown) {
-    const code = isRecord(body) && typeof body.code === "string" ? body.code : undefined;
+    const code = isRecord(body) && isString(body.code) ? body.code : undefined;
     const problems = isRecord(body) && Array.isArray(body.problems) ? body.problems.filter(isProblem) : [];
-    const duplicateOf = code === "DUPLICATE" && isRecord(body) && typeof body.id === "string" ? body.id : undefined;
+    const duplicateOf = code === "DUPLICATE" && isRecord(body) && isString(body.id) ? body.id : undefined;
     super([`${request} → ${status}${code === undefined ? "" : ` ${code}`}`, ...explain(status, problems, duplicateOf)].join("\n  "));
     this.name = "AdminApiError";
     this.status = status;
@@ -59,7 +55,7 @@ export function createAdminClient(opts: { base: string; token: string; fetch: ty
       res = await opts.fetch(new URL(path, opts.base), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     } catch (error) {
       // 원래 오류 글에는 서버 주소가 들어 있을 수 있어, 글에는 연결 오류의 종류(code)만 옮긴다. 원래 오류는 cause 로만 단다.
-      const kind = error instanceof Error && isRecord(error.cause) && typeof error.cause.code === "string" ? ` (${error.cause.code})` : "";
+      const kind = error instanceof Error && isRecord(error.cause) && isString(error.cause.code) ? ` (${error.cause.code})` : "";
       throw new Error(`${request}: 서버에 연결하지 못했어요${kind}`, { cause: error });
     }
     const text = await res.text();
@@ -77,8 +73,12 @@ export function createAdminClient(opts: { base: string; token: string; fetch: ty
     async list(locale, status) {
       const res = await call("GET", `${WORDS_PATH}?${new URLSearchParams({ locale, status })}`);
       if (!isRecord(res.body) || !Array.isArray(res.body.words)) throw unexpected(`GET ${WORDS_PATH}`, "words 목록 없음");
-      // 서버가 표의 줄을 Word 로 바꿔 준다(api/src/admin.ts 의 toWord).
-      return res.body.words as Word[];
+      // 서버는 표의 줄을 온전한 Word 로 바꿔 준다(api/src/admin.ts 의 toWord). 넣을 때와 같은 판정으로 하나씩 확인한다.
+      return res.body.words.map((data, i) => {
+        const parsed = parseWord(data);
+        if (!parsed.ok) throw unexpected(`GET ${WORDS_PATH}`, `${i + 1}번째 단어: ${parsed.problems.map((p) => p.message).join(", ")}`);
+        return parsed.word;
+      });
     },
     async put(word) {
       const res = await call("PUT", WORDS_PATH, { word });

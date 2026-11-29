@@ -47,7 +47,7 @@ npm run word -- retire jmt                # 내림(retired)
 ```
 
 서버 주소는 `--base` 또는 환경 변수 `YK_BASE`(`https://…`, 로컬은 `http://localhost` · `http://127.0.0.1`)로 준다. 토큰은 `--token-file`로 준 파일, 없으면 환경 변수 `YK_ADMIN_TOKEN`, 그것도 없으면 `~/.config/yeongkk/admin-token`에서 읽는다. 둘 다 출력하지 않는다.
-파일의 단어는 `schema/word.schema.json` 모양이다. `status`가 없으면 `draft`, `addedBy`가 없으면 `human`, `addedAt`이 없으면 오늘(서울 날짜)을 채운다. `kind`와 `locale`은 채우지 않는다.
+파일의 단어는 `schema/word.schema.json` 모양이다. 빠진 `status` · `addedBy` · `addedAt`은 서버에 이미 있는 아이디면 서버의 값을 그대로 쓴다(고쳐 넣은 단어가 새 단어로 보이지 않고, 제보 · 자동 수집 단어가 `human`이 되지 않는다). 새 아이디면 `draft` · `human` · 오늘(서울 날짜)을 채운다. `kind`와 `locale`은 채우지 않는다. 서버의 목록을 받지 못하면 아무것도 보내지 않는다.
 보내기 전에 서버와 같은 규칙(`registry/word-rules.ts`), 묶음 안의 중복, 서버에 이미 있는 같은 말을 본다. 하나라도 걸리면 아무것도 보내지 않고 문제를 전부 적은 뒤 1로 끝난다. 사용법 · 설정 오류는 2다. 자세한 것은 `npm run word -- --help`.
 
 ## 로컬에서 돌리기

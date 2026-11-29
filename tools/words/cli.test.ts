@@ -10,7 +10,7 @@ const TOKEN_FILE = `${HOME}/.config/yeongkk/admin-token`;
 // 2026-11-29 16:00 UTC 는 서울로 11-30 01:00 이다. 오늘 날짜는 서울 날짜여야 한다.
 const NOW = Date.parse("2026-11-29T16:00:00Z");
 
-type Call = { method: string; path: string; body: unknown };
+type Call = { method: string; origin: string; path: string; body: unknown };
 
 /** 관리 API 를 흉내 내는 가짜 서버. 단어는 아이디로 담고, 보낸 요청을 적어 둔다. */
 function fakeServer(initial: Word[] = []) {
@@ -21,7 +21,7 @@ function fakeServer(initial: Word[] = []) {
     const url = new URL(request.url);
     const text = await request.text();
     const body: unknown = text === "" ? undefined : JSON.parse(text);
-    calls.push({ method: request.method, path: url.pathname, body });
+    calls.push({ method: request.method, origin: url.origin, path: url.pathname, body });
     if (request.headers.get("Authorization") !== `Bearer ${TOKEN}`) return Response.json({ code: "UNAUTHORIZED" }, { status: 401 });
     if (request.method === "GET" && url.pathname === "/api/admin/words") {
       const status = url.searchParams.get("status");
@@ -106,6 +106,37 @@ describe("add", () => {
     expect(r.server.puts().map((c) => (c.body as { word: Word }).word.id)).toEqual(["gatsaeng", "jmt", "kingbatda"]);
     expect(r.out).toContain("초안으로 넣음 jmt 존맛");
     expect(r.out).toContain("3개");
+  });
+
+  it("서버에 있는 아이디를 다른 날 다시 넣어도 addedAt · addedBy · status 는 서버의 값을 쓴다", async () => {
+    const server = fakeServer([sampleWord({ addedAt: "2026-11-01", addedBy: "report", status: "active" })]);
+    const r = await run(["add", "w.json"], { files: { "w.json": JSON.stringify(input({ meaning: "계획적으로 부지런하게 사는 삶" })) }, server });
+    expect(r.code, r.all).toBe(0);
+    expect(server.puts()[0].body).toEqual({
+      word: sampleWord({ meaning: "계획적으로 부지런하게 사는 삶", addedAt: "2026-11-01", addedBy: "report", status: "active" }),
+    });
+  });
+
+  it("같은 묶음에서도 서버에 없는 아이디만 기본값(draft · human · 오늘)을 받는다", async () => {
+    const server = fakeServer([sampleWord({ addedAt: "2026-11-01", addedBy: "auto", status: "retired" })]);
+    const r = await run(["add", "a.json"], { files: { "a.json": JSON.stringify([input(), input(jmt)]) }, server });
+    expect(r.code, r.all).toBe(0);
+    const sent = server.puts().map((c) => (c.body as { word: Word }).word);
+    expect(sent[0]).toMatchObject({ id: "gatsaeng", addedAt: "2026-11-01", addedBy: "auto", status: "retired" });
+    expect(sent[1]).toMatchObject({ id: "jmt", addedAt: "2026-11-30", addedBy: "human", status: "draft" });
+  });
+
+  it("서버의 목록을 받지 못하면 아무것도 보내지 않고 1", async () => {
+    const server = fakeServer();
+    const failing: typeof globalThis.fetch = async (input, init) => {
+      const request = new Request(input, init);
+      if (request.method === "GET") return Response.json({ code: "INTERNAL_ERROR" }, { status: 500 });
+      return server.fetch(request);
+    };
+    const r = await run(["add", "w.json"], { files: { "w.json": JSON.stringify(input()) }, server: { ...server, fetch: failing } });
+    expect(r.code).toBe(1);
+    expect(r.all).toContain("500");
+    expect(server.puts()).toHaveLength(0);
   });
 
   it("있던 아이디는 내용만 바꾼다고 알린다", async () => {
@@ -243,6 +274,28 @@ describe("설정", () => {
   it("--base 가 YK_BASE 보다 앞선다", async () => {
     const r = await run(["list", "--base", "http://localhost:3000"], { env: { YK_BASE: "https://wrong.example", YK_ADMIN_TOKEN: TOKEN } });
     expect(r.code).toBe(0);
+    expect(r.server.calls.map((c) => c.origin)).toEqual(["http://localhost:3000"]);
+  });
+
+  it("값을 받는 옵션은 --옵션=값 으로도 쓴다", async () => {
+    const server = fakeServer([sampleWord({ status: "draft" })]);
+    const r = await run(["list", "--base=http://127.0.0.1:4173", "--status=draft", "--locale=ko-KR"], { env: { YK_ADMIN_TOKEN: TOKEN }, server });
+    expect(r.code, r.all).toBe(0);
+    expect(server.calls.map((c) => c.origin)).toEqual(["http://127.0.0.1:4173"]);
+    expect(r.out).toContain("gatsaeng");
+    const file = await run(["list", `--token-file=/tmp/t`], { env: { YK_BASE: BASE }, files: { "/tmp/t": TOKEN } });
+    expect(file.code).toBe(0);
+    expect((await run(["list", "--base="], { env: { YK_ADMIN_TOKEN: TOKEN } })).code).toBe(2);
+  });
+
+  it("모르는 옵션은 = 앞의 이름만 적는다(값에 든 서버 주소를 내지 않는다)", async () => {
+    const r = await run(["list", "--bsae=https://secret-host.example"]);
+    expect(r.code).toBe(2);
+    expect(r.all).toContain("--bsae");
+    expect(r.all).not.toContain("secret-host");
+    const stray = await run(["list", "https://secret-host.example"]);
+    expect(stray.code).toBe(2);
+    expect(stray.all).not.toContain("secret-host");
   });
 
   it("서버 주소는 https, 또는 로컬의 http(localhost · 127.0.0.1)만. 경로 · 계정 정보가 든 주소도 받지 않는다", async () => {

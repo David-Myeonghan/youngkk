@@ -107,6 +107,10 @@ describe("실패는 읽히는 오류가 된다", () => {
   it("2xx 인데 모양이 다르면 받아들이지 않는다", async () => {
     const { admin } = client(() => Response.json({ items: [] }));
     await expect(admin.list("ko-KR", "all")).rejects.toThrow();
+    for (const words of [[{}], [sampleWord(), { ...sampleWord(), id: 7 }], ["갓생"]]) {
+      const broken = client(() => Response.json({ words }));
+      await expect(broken.admin.list("ko-KR", "all"), JSON.stringify(words)).rejects.toThrow("응답 모양이 달라요");
+    }
     const odd = client(() => Response.json({ word: sampleWord() }, { status: 202 }));
     await expect(odd.admin.put(sampleWord())).rejects.toThrow();
     const bad = client(() => Response.json({ changed: "1", missing: [] }));
