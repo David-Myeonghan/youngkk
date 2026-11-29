@@ -39,7 +39,7 @@
 
 - `api/wrangler.jsonc`의 `assets`가 `web/dist`를 서빙한다. `/api/*`만 코드가 먼저 받고(`run_worker_first`), 나머지는 파일로 답한다.
 - 서버 경로는 전부 `/api/` 아래이고 웹과 같은 출처다. 웹이 다른 출처를 부르지 않으니 서버에 CORS 응답이 없다.
-- 설정 파일의 `api` 값은 `/`로 시작하는 상대 경로만 받는다. 검사기(`schema/config.schema.json`)가 막는다. 웹 쪽 읽기(`web/src/data/guards.ts`)는 아직 `https://` 주소도 받는다. 설정이 검사를 거쳐 들어오므로 지금은 문제가 되지 않지만, 두 곳이 같지 않다.
+- 설정 파일의 `api` 값은 `/`로 시작하는 상대 경로만 받는다. 검사기(`schema/config.schema.json`)가 막는다. 웹 쪽 읽기(`web/src/data/apiBase.ts`)는 아직 `https://` 주소도 받는다. 설정이 검사를 거쳐 들어오므로 지금은 문제가 되지 않지만, 두 곳이 같지 않다.
 - DB는 서버의 `api/src/db.ts` 한 곳에서만 부른다.
 - 빌드는 GitHub Actions가 하고 `wrangler deploy`로 올린다. Cloudflare 쪽 빌드 횟수 한도를 쓰지 않는다.
 
@@ -64,7 +64,7 @@
 
 - `api/src/index.test.ts`: 다른 출처의 POST는 403이다. `/api/`가 아닌 요청은 404다(2026-11-29부터. 정적 파일은 Worker 앞에서 Cloudflare가 주고, 화면은 Next가 준다. [0007](0007-next-on-cloudflare-workers.md)).
 - `registry/config.test.ts`: 설정의 `api`가 `/`로 시작하는 경로만 받는지(`https://…`, `//x`, `/\x`는 거절).
-- `web/src/data/guards.test.ts`: 웹 쪽 읽기. 여기서는 `https://example.com/api`를 받아들인다.
+- `web/src/data/apiBase.test.ts`: 웹 쪽 읽기. 여기서는 `https://example.com/api`를 받아들인다.
 - 실제 배포와 D1: 아직 없음. 로컬 Worker + 로컬 D1에서 한 판이 끝까지 돈 것을 2026-11-24에 손으로 확인했다(계획 문서의 실측 기록).
 
 ## 다시 볼 조건
