@@ -3,6 +3,7 @@ import { View } from "react-native";
 import type { Progress } from "../../../quiz-state/progress";
 import { isFinished } from "../../../quiz-state/session";
 import { WEB_ORIGIN } from "../config";
+import type { SharePieces } from "../host";
 import { shareResult } from "../native/share";
 import { loadHistory } from "../history/history";
 import { goHome } from "../navigation/actions";
@@ -40,10 +41,11 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   // 이번 판의 답은 고를 때마다 기록에 적혀 있다. 방금 푼 판으로 틀린 단어가 바뀐 것까지 센다.
   const review = reviewEntry(loadHistory(store), words);
 
-  const onShare = () => {
+  const { share } = model;
+  const onShare = (content: SharePieces) => {
     if (sharing) return;
     setSharing(true);
-    void shareResult(model.share).then(() => setSharing(false));
+    void shareResult(content).then(() => setSharing(false));
   };
 
   // 「한 판 더」 · 「틀린 단어 다시 풀기」: 결과 화면 자리에 새 판의 첫 문제가 온다(뒤로 밀어도 결과로 돌아오지 않는다).
@@ -56,8 +58,14 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
     <Screen
       footer={
         <>
-          <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={onShare} disabled={sharing} />
-          <Button testID="result-again" kind="secondary" label={RESULT_ACTIONS.again} onPress={() => replaceRound(beginRound(store, words, Date.now()))} />
+          {share !== null && <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={() => onShare(share)} disabled={sharing} />}
+          {/* 공유할 수 없는 작은 판에서는 「한 판 더」가 첫 버튼이 된다 */}
+          <Button
+            testID="result-again"
+            kind={share === null ? "primary" : "secondary"}
+            label={RESULT_ACTIONS.again}
+            onPress={() => replaceRound(beginRound(store, words, Date.now()))}
+          />
           <Button testID="result-home" kind="secondary" label={RESULT_ACTIONS.home} onPress={() => goHome(navigation)} />
         </>
       }

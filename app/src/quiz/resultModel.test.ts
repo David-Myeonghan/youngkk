@@ -61,4 +61,28 @@ describe("resultModel", () => {
     expect(model.copy).toBe(RESULT_COPY["ko-KR"][tier]);
     expect(model.rows).toHaveLength(total);
   });
+
+  // 공유 글의 「n점」과 웹 주소의 ?r= 는 열 문제 판의 점수다. 작은 판의 맞힌 수를 거기 넣으면 1문제를 맞히고 「1점 — 이미 영크크」가 된다.
+  it.each([
+    [1, 1],
+    [0, 1],
+    [3, 3],
+    [2, 3],
+  ])("열 문제가 아닌 판(%i/%i)은 공유할 내용이 없다", (correct, total) => {
+    expect(resultModel(finished(correct, total), WORDS, ORIGIN).share).toBeNull();
+  });
+
+  it("틀린 단어 열 개로 만든 복습 판도 열 문제라 공유할 수 있다", () => {
+    const review: Progress = {
+      roundId: "review",
+      wordIds: WORDS.slice(2, 12).map((w) => w.id),
+      answers: WORDS.slice(2, 12).map((w, i) => ({ wordId: w.id, choice: 1, correct: i < 4 })),
+      startedAt: 0,
+    };
+    expect(resultModel(review, WORDS, ORIGIN).share).toEqual({
+      title: "뭔말이야",
+      text: `4점 — ${RESULT_COPY["ko-KR"][1]}`,
+      url: "https://quiz.example.com/?r=4",
+    });
+  });
 });
