@@ -16,5 +16,5 @@ export default defineConfig({
       "@yk/telemetry": sibling("telemetry"),
     },
   },
-  test: { include: ["src/**/*.test.ts", "src/**/*.test.tsx", "server/**/*.test.ts"] },
+  test: { include: ["src/**/*.test.ts", "src/**/*.test.tsx", "server/**/*.test.ts", "smoke/**/*.test.ts"] },
 });

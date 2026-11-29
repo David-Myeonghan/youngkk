@@ -4,5 +4,5 @@
     "types": ["node"],
     "paths": {}
   },
-  "include": ["./**/*.ts", "../playwright.config.ts"]
+  "include": ["./**/*.ts", "../smoke/**/*.ts", "../playwright.config.ts"]
 }

@@ -37,11 +37,16 @@
 
 ## 2. 웹을 배포한다
 
-순서는 `.github/workflows/deploy.yml`이 정한다: D1 확인 → `npm ci` → 문의처 확인 → `npm run check` → 빌드 → D1 마이그레이션 → 올리기. 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
+순서는 `.github/workflows/deploy.yml`이 정한다. 잡이 둘이다.
+
+- `staging`(어느 브랜치든): `npm ci` → 문의처 확인 → `npm run check` → 빌드(한 번) → 빌드 결과를 워크플로 아티팩트로 넘김 → staging D1(`yeongkk-staging`) 찾기, 없으면 만들기(`--location apac`) → 마이그레이션 → staging Worker(`yeongkk-staging`)에 올리기(통계 토큰은 실행마다 새로 만든다) → 이번 실행의 토큰으로 `/api/stats`가 200을 줄 때까지(새로 올린 판만 그 토큰을 안다) 모두 합쳐 최대 180초 → 확인 목록(`web/smoke/run.ts`).
+- `production`(`main`에서만, `staging`이 통과해야): `npm ci` → D1 확인 → `staging`이 넘긴 빌드 받기 → 마이그레이션 → 올리기. 다시 빌드하지 않는다.
+
+staging의 `workers.dev` 주소에는 계정의 하위 도메인이 들어 있다. 워크플로는 올리기 출력에서 주소를 뽑자마자 `::add-mask::`로 가리고, 확인 스크립트에는 파일로만 넘긴다. 확인 스크립트는 주소를 찍지 않는다. staging의 DB 아이디는 저장소에 넣지 않는다(`web/wrangler.jsonc`의 `env.staging`은 자리 표시이고 실행 때만 바꾼다). 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
 
 1. 개인정보 문의처는 `privacy@mydav.dev`로 정해져 `tools/privacy/contact.ts`의 `PRIVACY_CONTACT`에 들어 있다. `docs/privacy.md`와 `web/public/privacy/index.html`도 이 값으로 다시 만들었다(`npm run privacy`). 값을 바꿀 때는 `contact.ts`를 고치고 `npm run privacy`, `npm test`를 돌린 뒤 PR로 합친다. 둘이 어긋나면 `tools/privacy/privacy.test.ts`가 실패한다. 개인 이메일이나 전화번호를 넣지 않는다.
    「사람」 이 주소는 도메인에 Email Routing을 켜야 메일을 받는다. Cloudflare 대시보드의 `mydav.dev` > Email > Email Routing에서 `privacy@mydav.dev` 주소와 받을 곳(destination)을 추가한다. 코드로 할 수 없어서 직접 한다. 켜기 전에는 이 주소로 온 메일이 닿지 않는다.
-2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), Worker의 `workers.dev` 주소는 꺼 두었다(`web/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
+2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), 실서버 Worker의 `workers.dev` 주소는 꺼 두었다(`web/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). staging Worker(`yeongkk-staging`)만 `workers.dev` 주소를 켠다. 그 주소는 확인 단계가 쓰고, 로그에서는 가린다. 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
 3. 「사람」 저장소 비밀값을 확인한다: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`(배포와 D1 만들기가 쓴다).
    ```
    gh secret list
