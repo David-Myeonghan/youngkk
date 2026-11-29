@@ -41,7 +41,7 @@ xcrun simctl launch <시뮬레이터 UDID> app.example.yeongkk
 
 `expo prebuild`가 `pod install`까지 한다. `app/ios`와 빌드 폴더는 저장소에 넣지 않는다. 번들 단계가 `EXPO_PUBLIC_WEB_URL`을 읽으므로 `xcodebuild`에도 같은 값을 준다.
 
-한 판 흐름(시작 → 열 문제 → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)은 Maestro로 돌린다.
+한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)은 Maestro로 돌린다.
 
 ```
 maestro --device <시뮬레이터 UDID> test app/e2e/round.yaml

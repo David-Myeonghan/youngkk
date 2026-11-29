@@ -12,7 +12,7 @@ export const FUNNY_WRONG = true;
 
 /**
  * 홈에서 본 저장된 판. resume 은 덜 푼 판, result 는 다 풀었지만 결과 화면을 아직 못 본 판
- * (마지막 카드에서 닫았거나 앱이 꺼졌다) — 결과와 푼 판 수를 잃지 않게 홈이 결과로 보낸다.
+ * (마지막 카드에서 닫았거나 앱이 꺼졌다) — 홈이 결과로 보내 결과와 푼 판 수를 적게 한다. 저장된 판이 6시간을 넘겨 버려지면 이 판도 같이 사라진다.
  */
 export type RoundState = { kind: "none" } | { kind: "resume"; progress: Progress } | { kind: "result"; progress: Progress };
 
