@@ -1,7 +1,7 @@
 import type { Word } from "../quiz-core/types";
 import { describe, expect, it } from "vitest";
 import type { Progress } from "./progress";
-import { answer, isFinished, parseIndex, questionAt, roundDay, routeFor, startRound } from "./session";
+import { answer, isFinished, parseIndex, questionAt, roundDay, routeFor, startRound, startRoundFrom } from "./session";
 
 const TODAY = "2026-11-23";
 const NOW = Date.UTC(2026, 10, 23, 3);
@@ -50,6 +50,49 @@ describe("startRound", () => {
   it("단어가 10개보다 적으면 그만큼 짧은 판", () => {
     const p = startRound(words(6), { today: TODAY, roundId: "r3", now: NOW });
     expect(p.wordIds).toHaveLength(6);
+  });
+});
+
+describe("startRoundFrom — 고른 단어로 판을 만든다", () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`);
+
+  it("답 없음, roundId·startedAt 그대로", () => {
+    const p = startRoundFrom(ids(5), { roundId: "r1", now: NOW });
+    expect(p.roundId).toBe("r1");
+    expect(p.answers).toEqual([]);
+    expect(p.startedAt).toBe(NOW);
+    expect([...p.wordIds].sort()).toEqual(ids(5).sort());
+  });
+
+  it("now 가 없으면 지금 시각", () => {
+    const before = Date.now();
+    const p = startRoundFrom(ids(3), { roundId: "r1" });
+    expect(p.startedAt).toBeGreaterThanOrEqual(before);
+    expect(p.startedAt).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("같은 roundId 면 같은 순서, 다른 roundId 면 다른 순서", () => {
+    const a = startRoundFrom(ids(10), { roundId: "same", now: NOW });
+    const b = startRoundFrom(ids(10), { roundId: "same", now: NOW + 5 });
+    const c = startRoundFrom(ids(10), { roundId: "other", now: NOW });
+    expect(a.wordIds).toEqual(b.wordIds);
+    expect(c.wordIds).not.toEqual(a.wordIds);
+  });
+
+  it("12개를 주면 10개", () => {
+    const p = startRoundFrom(ids(12), { roundId: "r2", now: NOW });
+    expect(p.wordIds).toHaveLength(10);
+    expect(new Set(p.wordIds).size).toBe(10);
+    expect(p.wordIds.every((id) => ids(12).includes(id))).toBe(true);
+  });
+
+  it("중복 아이디는 한 번만", () => {
+    const p = startRoundFrom(["w1", "w2", "w1", "w3", "w2"], { roundId: "r3", now: NOW });
+    expect([...p.wordIds].sort()).toEqual(["w1", "w2", "w3"]);
+  });
+
+  it("빈 배열은 던진다", () => {
+    expect(() => startRoundFrom([], { roundId: "r4", now: NOW })).toThrow(/단어/);
   });
 });
 
