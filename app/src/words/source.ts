@@ -1,9 +1,13 @@
 import type { Word } from "../../../quiz-core/types";
 import type { KeyValue } from "../../../quiz-state/progress";
+import { LOCALE } from "../../../quiz-state/locale";
 import { isWholeWordFile, parseWords } from "../../../quiz-state/words";
 
 export const SAVED_WORDS_KEY = "yk.words.v1";
 export const MIN_ROUND_WORDS = 4; // 보기 넷을 만들 수 있는 최소
+
+/** 웹 출처에 올라 있는 단어 파일 주소. 꾸러미를 만드는 스크립트와 앱의 뒤 받기가 같은 곳을 본다. */
+export const wordsUrlFor = (origin: string): string => `${origin}/words.${LOCALE}.json`;
 
 /**
  * 받은 본문이 쓸 만한지: 모양이 맞고, 잘리지 않았고(count === words 길이),
