@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRIVACY_CONTACT_PLACEHOLDER } from "../../tools/privacy/contact";
 import { parseWebUrl } from "./config";
 import {
+  MIN_STORE_WORDS,
   PLACEHOLDER_IDENTIFIER,
   ReleaseSettingsError,
   assertReleaseReady,
@@ -16,6 +17,7 @@ const valid: ReleaseInput = {
   webUrl: "https://quiz.example.com",
   projectId: "11111111-2222-3333-4444-555555555555",
   privacyContact: "privacy@example.com",
+  bundledWordCount: 100,
 };
 
 const problems = (patch: Partial<ReleaseInput>) => releaseProblems({ ...valid, ...patch });
@@ -97,6 +99,40 @@ describe("production: 한 규칙씩", () => {
   });
 });
 
+describe("production: 꾸러미 단어", () => {
+  it(`스토어 빌드는 꾸러미 단어가 ${MIN_STORE_WORDS}개 이상이어야 한다`, () => {
+    expect(MIN_STORE_WORDS).toBe(100);
+    expect(problems({ bundledWordCount: 100 })).toEqual([]);
+    expect(problems({ bundledWordCount: 250 })).toEqual([]);
+  });
+
+  it("99개면 막고 몇 개인지 알려 준다 (경계를 > 로 바꾸면 빨개진다)", () => {
+    const found = problems({ bundledWordCount: 99 });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("99개");
+  });
+
+  it("파일이 없거나 못 읽으면(null) 막고 만드는 명령을 알려 준다", () => {
+    const found = problems({ bundledWordCount: null });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("app/assets/words.ko-KR.json");
+    expect(found[0]).toContain("npm run words -w app");
+  });
+
+  it("0개도 막는다", () => {
+    expect(problems({ bundledWordCount: 0 })).toHaveLength(1);
+  });
+
+  it.each(["preview", "development", undefined])("프로필 %j 은 단어 수로 막지 않는다 (시험용 가짜 단어로 빌드한다)", (profile) => {
+    expect(releaseProblems({ ...valid, profile, bundledWordCount: null })).toEqual([]);
+    expect(releaseProblems({ ...valid, profile, bundledWordCount: 12 })).toEqual([]);
+  });
+
+  it("알 수 없는 프로필도 스토어 기준으로 단어 수를 본다", () => {
+    expect(releaseProblems({ ...valid, profile: "staging", bundledWordCount: 12 })).toHaveLength(1);
+  });
+});
+
 describe("production: 문제를 한꺼번에 보고한다", () => {
   const all: ReleaseInput = {
     profile: "production",
@@ -104,10 +140,11 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
     webUrl: "https://x.workers.dev",
     projectId: undefined,
     privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
+    bundledWordCount: null,
   };
 
-  it("네 가지를 모두 센다 (첫 문제에서 멈추면 빨개진다)", () => {
-    expect(releaseProblems(all)).toHaveLength(4);
+  it("다섯 가지를 모두 센다 (첫 문제에서 멈추면 빨개진다)", () => {
+    expect(releaseProblems(all)).toHaveLength(5);
   });
 
   it("오류 하나에 번호 붙은 문제가 전부 들어 있다", () => {
@@ -119,11 +156,12 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
     }
     expect(thrown).toBeInstanceOf(ReleaseSettingsError);
     const message = (thrown as Error).message;
-    for (const n of ["1.", "2.", "3.", "4."]) expect(message).toContain(n);
+    for (const n of ["1.", "2.", "3.", "4.", "5."]) expect(message).toContain(n);
     expect(message).toContain("APP_IDENTIFIER");
     expect(message).toContain("EXPO_PUBLIC_WEB_URL");
     expect(message).toContain("EAS_PROJECT_ID");
     expect(message).toContain("tools/privacy/contact.ts");
+    expect(message).toContain("npm run words");
   });
 
   it("문제가 없으면 던지지 않는다", () => {
@@ -138,6 +176,7 @@ describe("프로필별 차이", () => {
     webUrl: undefined,
     projectId: undefined,
     privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
+    bundledWordCount: null,
   };
 
   it.each([undefined, "", "development"])("프로필 %j 은 검사하지 않는다", (profile) => {
@@ -160,6 +199,7 @@ describe("프로필별 차이", () => {
         webUrl: "https://yeongkk.me.workers.dev",
         projectId: undefined,
         privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
+        bundledWordCount: null,
       }),
     ).toEqual([]);
   });

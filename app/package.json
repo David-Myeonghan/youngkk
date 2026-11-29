@@ -6,7 +6,8 @@
   "scripts": {
     "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "assets": "tsx scripts/generate-assets.ts"
+    "assets": "tsx scripts/generate-assets.ts",
+    "words": "tsx scripts/words.ts"
   },
   "dependencies": {
     "expo": "^58.0.26",
@@ -15,6 +16,7 @@
     "expo-haptics": "~58.0.8",
     "expo-notifications": "~58.1.9",
     "expo-splash-screen": "~58.0.14",
+    "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-tracking-transparency": "~58.1.0",
     "react": "^19.3.1",

@@ -5,6 +5,7 @@ import { blockedPermissions } from "./src/androidPermissions.ts";
 import { present, resolveAdsConfig } from "./src/adsConfig.ts";
 import { PLACEHOLDER_IDENTIFIER, assertReleaseReady } from "./src/releaseCheck.ts";
 import { THEME } from "./src/theme.ts";
+import { readBundledWordCount } from "./src/words/countFile.ts";
 
 const filled = (raw: string | undefined): string | undefined => present(raw)?.trim();
 
@@ -18,6 +19,7 @@ assertReleaseReady({
   webUrl: process.env.EXPO_PUBLIC_WEB_URL,
   projectId: EAS_PROJECT_ID,
   privacyContact: PRIVACY_CONTACT,
+  bundledWordCount: readBundledWordCount(),
 });
 
 const ADS_TRACKING_TEXT = "맞는 광고를 보여 주려고 이 기기의 광고 식별자를 사용해요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.";

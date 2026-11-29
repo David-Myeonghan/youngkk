@@ -1,8 +1,8 @@
 import { DEFAULT_CONFIG, type RemoteConfig } from "@yk/quiz-core/config";
+import { WORDS_TIMEOUT_MS } from "@yk/quiz-state/words";
 import { loadConfig } from "../data/loadConfig";
 import { loadWords, type LoadWordsResult } from "../data/loadWords";
 
-export const WORDS_TIMEOUT_MS = 8000;
 export const CONFIG_TIMEOUT_MS = 3000;
 
 export interface TimerPair {

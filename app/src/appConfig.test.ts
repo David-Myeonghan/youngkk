@@ -7,8 +7,10 @@ const VALID = {
   EAS_PROJECT_ID: "11111111-2222-3333-4444-555555555555",
 };
 
-async function load(env: Record<string, string>, contact?: string, exclude?: string[]) {
+// 꾸러미 단어 파일은 만들어 쓰는 파일이라 이 시험은 실제 파일에 기대지 않는다. 기본은 스토어 기준을 넘는 수.
+async function load(env: Record<string, string>, contact?: string, exclude?: string[], words: number | null = 100) {
   vi.resetModules();
+  vi.doMock("./words/countFile", async (importOriginal) => ({ ...(await importOriginal<object>()), readBundledWordCount: () => words }));
   vi.doUnmock("../package.json");
   if (exclude !== undefined) {
     vi.doMock("../package.json", async (importOriginal) => {
@@ -71,6 +73,19 @@ describe("app.config.ts", () => {
 
   it("production 은 다른 값이 다 맞아도 문의처가 자리표시면 멈춘다", async () => {
     await expect(load(VALID, "PRIVACY_CONTACT_PLACEHOLDER")).rejects.toThrow(/PRIVACY_CONTACT_PLACEHOLDER/);
+  });
+
+  it("production 은 다른 값이 다 맞아도 꾸러미 단어 파일이 없으면 멈춘다", async () => {
+    await expect(load(VALID, "privacy@example.com", undefined, null)).rejects.toThrow(/npm run words/);
+  });
+
+  it("production 은 꾸러미 단어가 100개 미만이면 멈춘다", async () => {
+    await expect(load(VALID, "privacy@example.com", undefined, 99)).rejects.toThrow(/99개/);
+  });
+
+  it("preview 는 꾸러미 단어 파일이 없어도 열린다", async () => {
+    const config = await load({ ...VALID, EAS_BUILD_PROFILE: "preview" }, undefined, undefined, null);
+    expect(config.name).toBe("뭔말이야");
   });
 
   it("production 값이 맞으면 식별자 · 프로젝트 아이디 · 아이콘 · 암호화 신고가 들어간다", async () => {
