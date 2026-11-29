@@ -168,7 +168,11 @@ describe("배포가 도는 조건 (deploy.yml 의 on.push.paths)", () => {
   const pushPaths = (): string[] => {
     const yml = read(".github", "workflows", "deploy.yml");
     const block = yml.slice(yml.indexOf("\n    paths:\n"), yml.indexOf("\n  workflow_dispatch:"));
-    return [...block.matchAll(/^ {6}- "([^"]+)"$/gm)].map((m) => m[1]);
+    const quoted = [...block.matchAll(/^ {6}- "([^"]+)"$/gm)].map((m) => m[1]);
+    // 따옴표 모양이 다른 줄은 위 정규식이 못 읽는다. 못 읽은 줄이 있으면 아래 시험들이 그 폴더를 놓치므로 여기서 멈춘다.
+    const listed = [...block.matchAll(/^ {6}- /gm)].length;
+    if (quoted.length !== listed) throw new Error(`deploy.yml 의 paths ${listed}줄 가운데 ${quoted.length}줄만 읽었어요. 큰따옴표로 적어 주세요.`);
+    return quoted;
   };
   const covers = (pattern: string, file: string) => (pattern.endsWith("/**") ? file.startsWith(pattern.slice(0, -2)) : file === pattern);
 

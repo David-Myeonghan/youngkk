@@ -58,6 +58,8 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: APP_IDENTIFIER, supportsTablet: false, config: { usesNonExemptEncryption: false } },
   android: {
     package: APP_IDENTIFIER,
+    // 값을 안 주면 프리빌드가 자동 백업을 켠다. 푼 기록이 계정 백업에 실려 다시 깔 때 돌아오지 않게 끈다(방침의 「기기에만 둔다」).
+    allowBackup: false,
     blockedPermissions: blockedPermissions(ads.enabled),
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: THEME.light.accent },
   },
