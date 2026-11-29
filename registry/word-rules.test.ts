@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { validateWordSchema } from "./schema";
 import { sampleWord } from "./testkit";
-import { checkWord, normKey, parseWord, type RuleProblem, type Word } from "./word-rules";
+import { checkWord, isWordLocale, normKey, parseWord, type RuleProblem, type Word } from "./word-rules";
 
 // 서버(Worker)는 ajv 를 못 돌려 손으로 같은 판정을 한다. 이 표가 스키마와 손 검사를 맞대어, 한쪽만 바뀌면 빨개진다.
 const without = (key: keyof Word) => {
@@ -137,4 +137,9 @@ describe("checkWord 의 나머지 규칙", () => {
     expect(normKey(" 갓\u200b생 ")).toBe("갓생");
     expect(normKey("ＭＢＴＩ")).toBe("mbti");
   });
+});
+
+test("isWordLocale 은 단어의 locale 칸과 같은 판정을 한다", () => {
+  expect(isWordLocale("ko-KR")).toBe(true);
+  for (const bad of ["ko-kr", "ko", "ko_KR", 7, undefined]) expect(isWordLocale(bad), String(bad)).toBe(false);
 });

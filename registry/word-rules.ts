@@ -100,6 +100,7 @@ const OPTIONAL: ReadonlySet<string> = new Set<keyof Word>(["origin"]);
 /** 단어 아이디 모양(영문 소문자 · 숫자 · -, 40자 이하)인지. 상태만 바꾸는 요청도 같은 판정을 쓴다. */
 export const isWordId = (value: unknown): value is string => FIELDS.id(value) === null;
 export const isWordStatus = (value: unknown): value is WordStatus => FIELDS.status(value) === null;
+export const isWordLocale = (value: unknown): value is string => FIELDS.locale(value) === null;
 
 /** schema/word.schema.json 과 같은 판정을 손으로 한다(Worker 는 ajv 의 코드 생성을 못 돌린다). */
 export function parseWord(data: unknown): { ok: true; word: Word } | { ok: false; problems: RuleProblem[] } {
