@@ -1,8 +1,6 @@
 const AUTHORITY = /^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?|\[[0-9a-f:.]+\])(?::(\d{1,5}))?$/;
 const DEFAULT_PORTS: Record<string, string> = { "http:": "80", "https:": "443" };
 
-export type NavigationDecision = "load" | "open-external" | "ignore";
-
 export function originOf(url: string): string | null {
   const parts = /^(https?):\/\/([^/?#]*)/i.exec(url);
   if (parts === null) return null;
@@ -22,15 +20,4 @@ export function originOf(url: string): string | null {
 export function isSameOrigin(url: string, webOrigin: string): boolean {
   const expected = originOf(webOrigin);
   return expected !== null && originOf(url) === expected;
-}
-
-export function decideNavigation(url: string, webOrigin: string): NavigationDecision {
-  if (isSameOrigin(url, webOrigin)) return "load";
-  return originOf(url) === null ? "ignore" : "open-external";
-}
-
-const withoutHash = (url: string): string => url.split("#")[0];
-
-export function isMainDocumentFailure(eventUrl: string, mainUrl: string): boolean {
-  return withoutHash(eventUrl) === withoutHash(mainUrl);
 }

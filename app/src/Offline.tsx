@@ -1,31 +1,29 @@
-import { Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
-import { paletteFor } from "./theme";
+import { View } from "react-native";
+import { Button } from "./ui/Button";
+import { Text } from "./ui/Text";
+import { FONT, SPACE, usePalette } from "./ui/tokens";
 
-export function Offline({ onRetry }: { onRetry: () => void }) {
-  const palette = paletteFor(useColorScheme());
+const RETRY = "다시";
+
+/**
+ * 웹 페이지를 열지 못했을 때 그 자리에 그리는 안내: 제목, 한 줄 설명, 「다시」.
+ * 무엇이 실패했는지에 따라 글은 부르는 화면이 정한다. 빈 웹뷰를 남기지 않으려는 것이다.
+ */
+export function Offline({ title, body, onRetry }: { title: string; body: string; onRetry: () => void }) {
+  const palette = usePalette();
   return (
-    <View style={[styles.screen, { backgroundColor: palette.background }]} accessibilityRole="alert">
-      <Text style={[styles.title, { color: palette.text }]} accessibilityLabel="연결 후 다시">
-        연결 후 다시
+    <View
+      testID="offline-notice"
+      accessibilityRole="alert"
+      style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: SPACE.lg, gap: SPACE.sm, backgroundColor: palette.background }}
+    >
+      <Text accessibilityRole="header" style={{ fontSize: FONT.xl, fontWeight: "800", textAlign: "center" }}>
+        {title}
       </Text>
-      <Text style={[styles.body, { color: palette.text }]}>인터넷에 연결되면 퀴즈를 열 수 있어요.</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="다시"
-        accessibilityHint="퀴즈 화면을 다시 불러와요"
-        onPress={onRetry}
-        style={[styles.button, { backgroundColor: palette.accent }]}
-      >
-        <Text style={[styles.buttonText, { color: palette.onAccent }]}>다시</Text>
-      </Pressable>
+      <Text style={{ color: palette.muted, textAlign: "center" }}>{body}</Text>
+      <View style={{ marginTop: SPACE.md, minWidth: 160 }}>
+        <Button testID="offline-retry" label={RETRY} accessibilityHint="이 화면을 다시 불러와요" onPress={onRetry} />
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 },
-  title: { fontSize: 22, fontWeight: "700" },
-  body: { fontSize: 16, textAlign: "center" },
-  button: { marginTop: 12, minHeight: 48, minWidth: 120, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  buttonText: { fontSize: 17, fontWeight: "600" },
-});

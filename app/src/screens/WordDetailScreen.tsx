@@ -17,7 +17,7 @@ export function WordDetailScreen({ navigation, route }: StackScreenProps<"WordDe
   if (word === undefined) return null;
   return (
     <Screen topBar={{ kind: "back", title: null, onBack: () => navigation.goBack() }}>
-      <WordContent word={word} examples={word.examples} />
+      <WordContent word={word} examples={word.examples} onMore={() => navigation.navigate("WordStory", { wordId: word.id, word: word.word })} />
     </Screen>
   );
 }
