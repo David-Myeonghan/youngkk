@@ -5,6 +5,8 @@
 
 상태: 채택 · 정한 날 2026-11-22(같은 날 저녁에 「Pages + 따로 둔 Worker」에서 지금 모양으로 바꿈) · 사후 기록(2026-11-24, AI가 씀. David 확인 전) · 확신: 중간
 
+이어지는 ADR: [0007](0007-next-on-cloudflare-workers.md)(2026-11-29). 「Worker 하나」는 그대로이고, 웹 틀이 Next가 되면서 Worker의 진입점과 설정 파일이 바뀌었다. 아래 「결정」의 `api/wrangler.jsonc` · `assets` · `run_worker_first` 줄은 그날까지의 모양이다. 지금 배포 설정은 `web/wrangler.jsonc`다.
+
 ## 배경
 
 필요한 것은 정적 웹 파일 호스팅, 이벤트와 제보를 받는 서버, 그 데이터를 넣을 DB다.
@@ -60,7 +62,7 @@
 
 ## 확인 방법
 
-- `api/src/index.test.ts`: `/api/`가 아닌 요청은 파일(ASSETS)로 넘기고, 다른 출처의 POST는 403이다.
+- `api/src/index.test.ts`: 다른 출처의 POST는 403이다. `/api/`가 아닌 요청은 404다(2026-11-29부터. 정적 파일은 Worker 앞에서 Cloudflare가 주고, 화면은 Next가 준다. [0007](0007-next-on-cloudflare-workers.md)).
 - `registry/config.test.ts`: 설정의 `api`가 `/`로 시작하는 경로만 받는지(`https://…`, `//x`, `/\x`는 거절).
 - `web/src/data/guards.test.ts`: 웹 쪽 읽기. 여기서는 `https://example.com/api`를 받아들인다.
 - 실제 배포와 D1: 아직 없음. 로컬 Worker + 로컬 D1에서 한 판이 끝까지 돈 것을 2026-11-24에 손으로 확인했다(계획 문서의 실측 기록).

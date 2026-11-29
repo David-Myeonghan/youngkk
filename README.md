@@ -18,9 +18,9 @@
 - `registry/` 단어 등록 검사 · 묶기 · `add-word`(TypeScript).
 - `quiz-core/` 한 판 구성 · 문제 · 채점 · 실험 배정. 화면 없는 순수 로직.
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
-- `web/` 퀴즈 웹(React + Vite).
+- `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
 - `app/` 웹을 웹뷰로 여는 Expo 앱 껍데기(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 안드로이드 에뮬레이터에서만 돌려 봤다. 자세한 것은 `app/README.md`.
-- `api/` Cloudflare Worker + D1. 이벤트 · 제보 · 통계.
+- `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
 - `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`).
 - `scripts/` CI용 스크립트.
 - `docs/` 과정 기록과 출시 준비(`release.md`, `device-checklist.md`, `store/`, `privacy.md`). 시작은 `docs/README.md`.
@@ -32,14 +32,15 @@
 npm ci
 npm run check
 npm run build
-npm run build -w web
-cp dist/*.json web/dist/
-cd api
+cp dist/*.json web/public/
+cd web
 npx wrangler d1 migrations apply yeongkk --local
-npx wrangler dev --port 8787
+npm run preview
 ```
 
-브라우저에서 `http://localhost:8787`을 열면 홈 화면이 뜬다. 게시 단어가 0개인 지금은 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 단어 파일을 `words/ko-KR/`에 넣고 `npm run build`부터 다시 하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/words.ko-KR.json`과 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadWords.ts`).
+`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 게시 단어가 0개인 지금은 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 단어 파일을 `words/ko-KR/`에 넣고 `npm run build`부터 다시 하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/words.ko-KR.json`과 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadWords.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`).
+
+화면을 고치는 동안에는 `npm run dev -w web`(`next dev`, `http://localhost:3000`)이 빠르다. 같은 `web/wrangler.jsonc`의 로컬 D1을 쓴다. 배포와 같은 런타임에서 확인하는 것은 `npm run preview`다.
 
 ## 테스트
 
@@ -52,7 +53,10 @@ npm run typecheck
 npm run typecheck -w web
 npm run typecheck -w api
 npm run typecheck -w app
+npx playwright test -c web
 ```
+
+화면 테스트(`npx playwright test -c web`)는 `web/`를 빌드해 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다.
 
 개인정보 처리방침을 고친 뒤에는 `npm run privacy`로 문서와 웹 페이지를 다시 만든다(어긋나면 테스트가 실패한다).
 
