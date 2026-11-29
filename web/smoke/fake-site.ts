@@ -102,11 +102,15 @@ function defaults(req: FakeRequest, state: FakeState): FakeResponse {
   return { status: 404, headers: { "content-type": "text/html" }, body: "<h1>없어요</h1>" };
 }
 
+/** noindex 가 true 면 staging 처럼 모든 응답(바꿔 끼운 것도)에 X-Robots-Tag 를 단다. */
+export type FakeSiteOptions = { noindex: boolean };
+
 /** 가짜 사이트 하나. 받은 `app_open` 수와 넣은 단어를 이 사이트 안에서만 센다(시험끼리 섞이지 않게). */
-export function createFakeSite(overrides: FakeOverrides = {}): (req: FakeRequest) => FakeResponse {
+export function createFakeSite(overrides: FakeOverrides = {}, options: FakeSiteOptions = { noindex: false }): (req: FakeRequest) => FakeResponse {
   const state: FakeState = { opened: 0, words: new Map(), pageViews: new Map() };
   return (req) => {
     const override = overrides[req.path];
-    return override ? override(req) : defaults(req, state);
+    const res = override ? override(req) : defaults(req, state);
+    return options.noindex ? { ...res, headers: { ...res.headers, "x-robots-tag": "noindex, nofollow" } } : res;
   };
 }

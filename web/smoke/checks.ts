@@ -1,6 +1,7 @@
 // 배포한 Worker 가 제대로 답하는지 보는 확인 목록.
 // 같은 목록을 CI 는 staging Worker 에(smoke/run.ts), Playwright 는 로컬 workerd 미리 보기에(e2e/smoke.spec.ts) 돌린다.
-// staging 주소에는 계정의 workers.dev 하위 도메인이 들어 있어 공개 로그에 나가면 안 된다. 그래서 오류 문구에는 경로만 적고,
+// 실서버에는 올린 뒤 쓰지 않는 확인만(readOnly) 돌린다. 무엇이 쓰는지는 확인마다 writes 로 적는다.
+// 주소는 파일로 받으므로 무엇이든 올 수 있다(계정 이름이 든 workers.dev 주소도). 그래서 오류 문구에는 경로만 적고,
 // fetch 가 던진 문구에 주소가 섞여 와도 결과에 담기 전에 지운다.
 import { WEAK_ETAG } from "../../api/src/etag";
 import { dayOf } from "../../api/src/time";
@@ -11,16 +12,32 @@ import { escapeHtml } from "../../tools/privacy/render";
 export type Clock = { now(): number; sleep(ms: number): Promise<void> };
 export const realClock: Clock = { now: () => Date.now(), sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
 
-/** adminToken 이 있으면 관리 흐름(adminChecks)까지 돈다. */
-export type SmokeContext = { base: string; fetch: typeof fetch; statsToken?: string; adminToken?: string; clock: Clock };
-/** run 이 글을 돌려주면 판정에 쓰지 않는 기록으로 결과에 남긴다(`SMOKE info …`). */
-export type Check = { name: string; run(ctx: SmokeContext): Promise<void | string> };
+/**
+ * adminToken 이 있으면 관리 흐름(adminChecks)까지 돈다. readOnly 면 쓰는 확인(writes)은 하나도 돌리지 않는다(실서버).
+ * noindex 면 응답마다 X-Robots-Tag: noindex 가 있어야 하고(staging), 아니면 없어야 한다(실서버).
+ */
+export type SmokeContext = {
+  base: string;
+  fetch: typeof fetch;
+  statsToken?: string;
+  adminToken?: string;
+  readOnly: boolean;
+  noindex: boolean;
+  clock: Clock;
+};
+/**
+ * run 이 글을 돌려주면 판정에 쓰지 않는 기록으로 결과에 남긴다(`SMOKE info …`).
+ * writes: 사이트에 무언가를 남기는가(또는 그렇게 남긴 것을 읽는가). 사람이 쓰는 실서버에서는 이것이 true 인 확인을 돌리지 않는다.
+ */
+export type Check = { name: string; writes: boolean; run(ctx: SmokeContext): Promise<void | string> };
 export type CheckResult = { name: string; ok: true; info?: string } | { name: string; ok: false; error: string };
 
 /** `/` 가 받아야 하는 캐시 머리말: 브라우저 · 중간 캐시가 배포 뒤 옛 화면을 붙잡지 않게 매번 다시 묻는다. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
 const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 /** 단어 응답도 브라우저 · 중간 캐시가 매번 다시 묻는다(담아 두는 것은 Worker 의 가장자리 캐시뿐이다). ETag 로 304 를 받아 본문을 아낀다. */
 const WORDS_CACHE_CONTROL = HTML_CACHE_CONTROL;
+/** staging 이 다는 X-Robots-Tag. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
+const NOINDEX_TAG = "noindex, nofollow";
 /** 한 요청이 이보다 오래 걸리면 실패로 본다. 멈춘 요청 하나가 CI 를 붙잡지 않게 한다. */
 const REQUEST_TIMEOUT_MS = 15_000;
 /**
@@ -50,6 +67,13 @@ async function get(ctx: SmokeContext, path: string, want: number, headers?: Head
   const res = await call(ctx, path, { headers });
   expectStatus(res, `GET ${path}`, want);
   return res;
+}
+
+/** staging(noindex)이면 X-Robots-Tag 가 NOINDEX_TAG 여야 하고, 실서버면 noindex 가 없어야 한다. */
+function expectRobots(ctx: SmokeContext, res: Response, label: string): void {
+  const tag = res.headers.get("x-robots-tag");
+  const ok = ctx.noindex ? tag === NOINDEX_TAG : tag === null || !/noindex/i.test(tag);
+  if (!ok) fail(`${label}: x-robots-tag ${JSON.stringify(tag)} (기대 ${ctx.noindex ? `"${NOINDEX_TAG}"` : "noindex 없음"})`);
 }
 
 async function expectCode(res: Response, label: string, code: string): Promise<void> {
@@ -125,6 +149,7 @@ function ogContent(html: string, property: string): string | null {
 export const checks: Check[] = [
   {
     name: "health",
+    writes: false,
     async run(ctx) {
       const res = await get(ctx, "/api/health", 200);
       const text = await res.text();
@@ -133,6 +158,7 @@ export const checks: Check[] = [
   },
   {
     name: "home",
+    writes: false,
     async run(ctx) {
       const res = await get(ctx, "/", 200);
       const cacheControl = res.headers.get("cache-control");
@@ -142,6 +168,7 @@ export const checks: Check[] = [
   },
   {
     name: "config",
+    writes: false,
     async run(ctx) {
       const res = await get(ctx, "/config.ko-KR.json", 200);
       const text = await res.text();
@@ -156,6 +183,7 @@ export const checks: Check[] = [
   },
   {
     name: "words",
+    writes: false,
     async run(ctx) {
       // DB 에서 그리는 라우트다. 같은 이름의 정적 파일이 남아 있으면 그쪽이 먼저 나가 DB 단어가 안 보인다.
       // 정적 파일은 Cloudflare 가 강한 ETag 를 달고, 라우트는 약한 ETag(WEAK_ETAG)를 단다. 그 모양으로 둘을 가린다.
@@ -172,6 +200,7 @@ export const checks: Check[] = [
   },
   {
     name: "privacy",
+    writes: false,
     async run(ctx) {
       const res = await get(ctx, "/privacy/", 200);
       if (!/<title>[^<]*개인정보[^<]*<\/title>/.test(await res.text())) fail("GET /privacy/: 제목에 「개인정보」가 없음");
@@ -179,30 +208,35 @@ export const checks: Check[] = [
   },
   {
     name: "not-found",
+    writes: false,
     async run(ctx) {
       await get(ctx, "/smoke-nothing-here", 404);
     },
   },
   {
     name: "missing-static",
+    writes: false,
     async run(ctx) {
       await get(ctx, "/_next/static/smoke-missing.js", 404);
     },
   },
   {
     name: "bad-url",
+    writes: false,
     async run(ctx) {
       await expectCode(await get(ctx, "/%ff", 400), "GET /%ff", "BAD_URL");
     },
   },
   {
     name: "api-not-found",
+    writes: false,
     async run(ctx) {
       await expectCode(await get(ctx, "/api/nope", 404), "GET /api/nope", "NOT_FOUND");
     },
   },
   {
     name: "events",
+    writes: true,
     async run(ctx) {
       // 브라우저는 같은 출처의 POST 에도 Origin 을 단다. 화면에서 보낸 것과 같은 길(출처 검사 통과)을 지나게 붙인다.
       const res = await call(ctx, "/api/events", {
@@ -215,6 +249,8 @@ export const checks: Check[] = [
   },
   {
     name: "stats",
+    // 쓰지는 않지만 바로 앞의 events 가 보낸 것을 센다. events 를 건너뛰면 맞을 수 없어 함께 쓰는 확인으로 친다.
+    writes: true,
     async run(ctx) {
       // 날짜는 서버와 같은 한국 시간으로 센다. 바로 앞의 events 가 자정 직전에 갔어도 잡히게 1분 전 날부터 본다.
       const now = Date.now();
@@ -229,15 +265,29 @@ export const checks: Check[] = [
   },
   {
     name: "word-missing",
+    writes: false,
     async run(ctx) {
       await get(ctx, "/w/smoke-missing-word", 404);
     },
   },
   {
     name: "support",
+    writes: false,
     async run(ctx) {
       const res = await get(ctx, "/support/", 200);
       if (!/<title>[^<]*지원[^<]*<\/title>/.test(await res.text())) fail("GET /support/: 제목에 「지원」이 없음");
+    },
+  },
+  {
+    name: "robots",
+    writes: false,
+    async run(ctx) {
+      // `/` 는 Worker 가(NOINDEX 설정), 설정 JSON 은 Cloudflare 가 정적 파일로(_headers) 준다. 머리말을 정하는 곳이 달라 둘 다 본다.
+      for (const path of ["/", "/config.ko-KR.json"]) {
+        const res = await get(ctx, path, 200);
+        await res.body?.cancel();
+        expectRobots(ctx, res, `GET ${path}`);
+      }
     },
   },
 ];
@@ -249,6 +299,7 @@ export const checks: Check[] = [
 export const adminChecks: Check[] = [
   {
     name: "word-put",
+    writes: true,
     async run(ctx) {
       const res = await putWord(ctx, SMOKE_FIXTURE);
       // 지난 실행이 넣어 둔 것이 있으면 내용만 바뀌어 200 이다.
@@ -257,12 +308,14 @@ export const adminChecks: Check[] = [
   },
   {
     name: "word-publish",
+    writes: true,
     async run(ctx) {
       await setFixtureStatus(ctx, "active");
     },
   },
   {
     name: "word-listed",
+    writes: true,
     async run(ctx) {
       const start = ctx.clock.now();
       for (;;) {
@@ -275,23 +328,28 @@ export const adminChecks: Check[] = [
   },
   {
     name: "word-page",
+    writes: true,
     async run(ctx) {
       const first = await get(ctx, FIXTURE_PAGE, 200);
       const html = await first.text();
       if (!html.includes(escapeHtml(SMOKE_FIXTURE.meaning))) fail(`GET ${FIXTURE_PAGE}: 뜻이 페이지에 없음`);
       if (!html.includes(`<title>${escapeHtml(FIXTURE_TITLE)}</title>`)) fail(`GET ${FIXTURE_PAGE}: <title> 이 「${FIXTURE_TITLE}」 가 아님`);
       if (ogContent(html, "og:title") !== escapeHtml(FIXTURE_TITLE)) fail(`GET ${FIXTURE_PAGE}: og:title 이 「${FIXTURE_TITLE}」 가 아님`);
-      // staging 은 도메인 설정(SITE_ORIGIN)이 없어 요청이 온 주소로 절대 주소를 만든다.
+      // 절대 주소는 설정 SITE_ORIGIN 으로 만든다. 그 환경의 SITE_ORIGIN 이 부른 주소(그 환경의 도메인)와 같아야 맞는 주소가 나간다.
       const wantUrl = `${new URL(ctx.base).origin}${FIXTURE_PAGE}`;
       if (ogContent(html, "og:url") !== wantUrl) fail(`GET ${FIXTURE_PAGE}: og:url 이 이 주소의 단어 페이지가 아님`);
-      // 판정에 쓰지 않는다. workers.dev 에서 Cache API 가 도는지 재는 값이다.
+      expectRobots(ctx, first, `GET ${FIXTURE_PAGE}(처음)`);
+      // 두 번째는 가장자리 캐시에서 올 수 있다. 캐시에서 꺼낸 응답에도 검색 막기 머리말이 붙어야 한다.
       const second = await get(ctx, FIXTURE_PAGE, 200);
       await second.body?.cancel();
+      expectRobots(ctx, second, `GET ${FIXTURE_PAGE}(두 번째)`);
+      // x-yk-cache 는 판정에 쓰지 않는다. 커스텀 도메인에서 Cache API 가 도는지 재는 값이다.
       return `edge-cache ${first.headers.get("x-yk-cache") ?? "none"}/${second.headers.get("x-yk-cache") ?? "none"}`;
     },
   },
   {
     name: "word-duplicate",
+    writes: true,
     async run(ctx) {
       const res = await putWord(ctx, { ...SMOKE_FIXTURE, id: DUPLICATE_ID });
       expectStatus(res, "PUT /api/admin/words(같은 말, 다른 아이디)", 409);
@@ -300,6 +358,7 @@ export const adminChecks: Check[] = [
   },
   {
     name: "word-retire",
+    writes: true,
     async run(ctx) {
       await setFixtureStatus(ctx, "retired");
     },
@@ -329,10 +388,13 @@ function scrub(text: string, base: string): string {
     .reduce((out, secret) => out.split(secret).join("[주소]"), text);
 }
 
-/** 목록을 차례로 돌린다. 하나가 실패하거나 던져도 나머지는 계속 돈다. 목록을 주지 않으면 늘 보는 것에, 관리 토큰이 있으면 관리 흐름을 더한다. */
+/**
+ * 목록을 차례로 돌린다. 하나가 실패하거나 던져도 나머지는 계속 돈다. 목록을 주지 않으면 늘 보는 것에, 관리 토큰이 있으면 관리 흐름을 더한다.
+ * readOnly 면 준 목록에서도 쓰는 확인을 뺀다. 실서버에 쓰지 않는다는 약속을 부르는 쪽이 아니라 여기서 지킨다.
+ */
 export async function runChecks(ctx: SmokeContext, list: Check[] = ctx.adminToken === undefined ? checks : [...checks, ...adminChecks]): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
-  for (const check of list) {
+  for (const check of ctx.readOnly ? list.filter((c) => !c.writes) : list) {
     try {
       const info = await check.run(ctx);
       results.push(info === undefined ? { name: check.name, ok: true } : { name: check.name, ok: true, info: scrub(info, ctx.base) });

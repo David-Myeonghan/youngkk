@@ -35,13 +35,15 @@ export default defineConfig({
   // 확인 목록(e2e/smoke.spec.ts)이 배포와 같은 모양을 보도록 설정 JSON 을 public/ 에 넣고, 로컬 D1 에 표를 만들고,
   // 통계 · 관리 토큰을 준다. 배포 워크플로가 하는 순서와 같다. 단어는 정적 파일이 아니라 D1 에서 라우트가 준다.
   // SITE_ORIGIN 은 실서버 도메인 대신 이 미리 보기 주소로 바꿔, 단어 페이지의 절대 주소가 여기를 가리키게 한다.
+  // 확인 목록이 staging 과 같은 것을 보도록 NOINDEX 를 켜고, 정적 파일에도 staging 처럼 noindex 규칙을 더한다(smoke/noindex-assets.ts).
   webServer: {
     command: [
       "npm --prefix .. run build",
       "cp ../dist/config.*.json public/",
       "npm run cf:build",
+      "npx tsx smoke/noindex-assets.ts .open-next/assets/_headers",
       "npx wrangler d1 migrations apply yeongkk --local",
-      `npx opennextjs-cloudflare preview --port ${PORT} --var STATS_TOKEN:${E2E_STATS_TOKEN} --var ADMIN_TOKEN:${E2E_ADMIN_TOKEN} --var SITE_ORIGIN:${BASE_URL}`,
+      `npx opennextjs-cloudflare preview --port ${PORT} --var STATS_TOKEN:${E2E_STATS_TOKEN} --var ADMIN_TOKEN:${E2E_ADMIN_TOKEN} --var SITE_ORIGIN:${BASE_URL} --var NOINDEX:1`,
     ].join(" && "),
     cwd: import.meta.dirname,
     url: BASE_URL,
