@@ -78,7 +78,7 @@ describe("homeModel", () => {
       rounds: 1,
       words: { w1: { last: "wrong", at, favorite: false }, w2: { last: "wrong", at, favorite: false }, gone: { last: "wrong", at, favorite: false } },
     };
-    expect(homeModel({ words: WORDS, round: none, history, notice: null }).review).toEqual({ count: 2 });
+    expect(homeModel({ words: WORDS, round: none, history, notice: null }).review).toEqual({ wordIds: ["w1", "w2"], label: "틀린 단어 다시 풀기 (2)" });
     expect(homeModel({ words: WORDS, round: none, history: EMPTY, notice: null }).review).toBeNull();
   });
 

@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import type { Progress } from "../../../quiz-state/progress";
 import { isFinished } from "../../../quiz-state/session";
 import { WEB_ORIGIN } from "../config";
+import type { SharePieces } from "../host";
 import { shareResult } from "../native/share";
+import { loadHistory } from "../history/history";
+import { goHome } from "../navigation/actions";
 import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
 import { RESULT_ACTIONS, resultModel } from "../quiz/resultModel";
-import { beginRound, finish } from "../quiz/roundFlow";
+import { reviewEntry } from "../quiz/review";
+import { beginReview, beginRound, finish } from "../quiz/roundFlow";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
-import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
+import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
+import { WordRow } from "../ui/WordRow";
 
 export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const session = useQuizSession();
@@ -23,7 +29,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
 
   useEffect(() => {
     if (progress === null) {
-      navigation.popToTop();
+      goHome(navigation);
       return;
     }
     // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. 처음인지(firstTime)는 아직 쓰는 곳이 없다.
@@ -32,15 +38,19 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
 
   if (progress === null) return null;
   const model = resultModel(progress, words, WEB_ORIGIN);
+  // 이번 판의 답은 고를 때마다 기록에 적혀 있다. 방금 푼 판으로 틀린 단어가 바뀐 것까지 센다.
+  const review = reviewEntry(loadHistory(store), words);
 
-  const onShare = () => {
+  const { share } = model;
+  const onShare = (content: SharePieces) => {
     if (sharing) return;
     setSharing(true);
-    void shareResult(model.share).then(() => setSharing(false));
+    void shareResult(content).then(() => setSharing(false));
   };
 
-  const again = () => {
-    session.setProgress(beginRound(store, words, Date.now()));
+  // 「한 판 더」 · 「틀린 단어 다시 풀기」: 결과 화면 자리에 새 판의 첫 문제가 온다(뒤로 밀어도 결과로 돌아오지 않는다).
+  const replaceRound = (next: Progress) => {
+    session.setProgress(next);
     navigation.replace("Question", { index: 0 });
   };
 
@@ -48,9 +58,15 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
     <Screen
       footer={
         <>
-          <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={onShare} disabled={sharing} />
-          <Button testID="result-again" kind="secondary" label={RESULT_ACTIONS.again} onPress={again} />
-          <Button testID="result-home" kind="secondary" label={RESULT_ACTIONS.home} onPress={() => navigation.popToTop()} />
+          {share !== null && <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={() => onShare(share)} disabled={sharing} />}
+          {/* 공유할 수 없는 작은 판에서는 「한 판 더」가 첫 버튼이 된다 */}
+          <Button
+            testID="result-again"
+            kind={share === null ? "primary" : "secondary"}
+            label={RESULT_ACTIONS.again}
+            onPress={() => replaceRound(beginRound(store, words, Date.now()))}
+          />
+          <Button testID="result-home" kind="secondary" label={RESULT_ACTIONS.home} onPress={() => goHome(navigation)} />
         </>
       }
     >
@@ -69,32 +85,22 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
         </Bubble>
       </View>
 
+      {review !== null && (
+        <View style={{ marginTop: SPACE.lg }}>
+          <Button testID="result-review" kind="secondary" label={review.label} onPress={() => replaceRound(beginReview(store, review.wordIds, Date.now()))} />
+        </View>
+      )}
+
       <View style={{ marginTop: SPACE.xl, gap: SPACE.sm }}>
         {model.rows.map((row) => (
-          <View
+          <WordRow
             key={row.wordId}
-            accessible
-            accessibilityLabel={row.label}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: SPACE.md,
-              paddingVertical: SPACE.sm,
-              paddingHorizontal: SPACE.md,
-              borderRadius: RADIUS.md,
-              backgroundColor: palette.surface,
-              borderWidth: 1,
-              borderColor: palette.line,
-            }}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "800" }}>{row.word}</Text>
-              <Text style={{ color: palette.muted, fontSize: FONT.sm }}>{row.meaning}</Text>
-            </View>
-            <Text style={{ color: row.correct ? palette.correct : palette.wrong, fontSize: FONT.sm, fontWeight: "800" }}>
-              {row.correct ? "✓" : "✕"} {row.mark}
-            </Text>
-          </View>
+            testID={`result-row-${row.wordId}`}
+            word={row.word}
+            meaning={row.meaning}
+            correct={row.correct}
+            onPress={() => navigation.navigate("WordDetail", { wordId: row.wordId })}
+          />
         ))}
       </View>
     </Screen>

@@ -1,3 +1,4 @@
+import { ROUND_SIZE } from "../../../quiz-core/round";
 import { RESULT_COPY, resultTier, score } from "../../../quiz-core/score";
 import type { Word } from "../../../quiz-core/types";
 import type { Progress } from "../../../quiz-state/progress";
@@ -10,15 +11,23 @@ export interface ResultRow {
   word: string;
   meaning: string;
   correct: boolean;
-  mark: "맞힘" | "틀림";
-  label: string;
+}
+
+/** 단어 줄의 맞힘 · 틀림 표시와 화면 읽기 글. 결과의 이번 판 줄과 단어장의 줄이 같은 것을 쓴다. */
+export function markOf(word: string, correct: boolean): { mark: "맞힘" | "틀림"; label: string } {
+  const mark = correct ? "맞힘" : "틀림";
+  return { mark, label: `${word}, ${mark}` };
 }
 
 export interface ResultModel {
   score: string;
   scoreLabel: string;
   copy: string;
-  share: SharePieces & { text: string; url: string };
+  /**
+   * 기기 공유 창에 넘길 것. 공유 글의 「n점」과 웹 주소의 `?r=` 는 열 문제 판의 점수라서, 열 문제가 아닌 판
+   * (작은 복습 판)은 null 이고 결과 화면에 「공유하기」가 없다.
+   */
+  share: (SharePieces & { text: string; url: string }) | null;
   rows: ResultRow[];
 }
 
@@ -32,14 +41,13 @@ export function resultModel(progress: Progress, words: Word[], origin: string): 
   const rows = progress.answers.flatMap((a): ResultRow[] => {
     const word = byId.get(a.wordId);
     if (word === undefined) return [];
-    const mark = a.correct ? "맞힘" : "틀림";
-    return [{ wordId: word.id, word: word.word, meaning: word.meaning, correct: a.correct, mark, label: `${word.word}, ${mark}` }];
+    return [{ wordId: word.id, word: word.word, meaning: word.meaning, correct: a.correct }];
   });
   return {
     score: `${correct} / ${total}`,
     scoreLabel: `${total}문제 중 ${correct}개 맞혔어요.`,
     copy,
-    share: { title: "뭔말이야", text: `${correct}점 — ${copy}`, url: `${origin}/?r=${correct}` },
+    share: total === ROUND_SIZE ? { title: "뭔말이야", text: `${correct}점 — ${copy}`, url: `${origin}/?r=${correct}` } : null,
     rows,
   };
 }

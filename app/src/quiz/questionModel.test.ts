@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Question } from "../../../quiz-core/question";
-import { CARD_COPY, REVEAL_MS, cardModel, questionModel, segments } from "./questionModel";
+import { CARD_COPY, REVEAL_MS, cardModel, position, questionModel, segments } from "./questionModel";
 
 const question = (over: Partial<Question> = {}): Question => ({
   wordId: "w1",
@@ -78,5 +78,20 @@ describe("cardModel", () => {
 
   it("단어 카드의 위치 글", () => {
     expect(cardModel(question(), { choice: 2, correct: true }, 3, 10).position).toEqual({ text: "4 / 10", label: "10문제 중 4번째" });
+  });
+});
+
+describe("작은 판 (틀린 단어 다시 풀기)", () => {
+  it("한 문제 판: 「1 / 1」, 막대 하나, 카드의 다음은 결과", () => {
+    expect(position(0, 1)).toEqual({ text: "1 / 1", label: "1문제 중 1번째" });
+    expect(segments(0, 1)).toEqual(["current"]);
+    expect(cardModel(question(), { choice: 2, correct: true }, 0, 1).next).toEqual({ to: "Result", label: CARD_COPY.result });
+  });
+
+  it("세 문제 판: 둘째 카드의 다음은 셋째 문제, 셋째 카드의 다음은 결과", () => {
+    expect(segments(1, 3)).toEqual(["done", "current", "todo"]);
+    expect(position(2, 3).text).toBe("3 / 3");
+    expect(cardModel(question(), { choice: 0, correct: false }, 1, 3).next).toEqual({ to: "Question", index: 2, label: CARD_COPY.next });
+    expect(cardModel(question(), { choice: 0, correct: false }, 2, 3).next).toEqual({ to: "Result", label: CARD_COPY.result });
   });
 });

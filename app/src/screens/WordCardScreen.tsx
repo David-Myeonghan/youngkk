@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 import { View } from "react-native";
 import { match } from "ts-pattern";
+import { goHome } from "../navigation/actions";
 import type { StackScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
-import { CARD_COPY, cardModel } from "../quiz/questionModel";
+import { cardModel } from "../quiz/questionModel";
 import { questionFor } from "../quiz/roundFlow";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
-import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
+import { WordContent } from "../ui/WordContent";
+import { FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
 
 export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard">) {
   const { index } = route.params;
@@ -23,7 +25,7 @@ export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard
   useEffect(() => {
     if (!broken) return;
     if (progress !== null) session.abandon();
-    navigation.popToTop();
+    goHome(navigation);
   }, [broken, progress, session, navigation]);
 
   if (broken) return null;
@@ -38,7 +40,7 @@ export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard
 
   return (
     <Screen
-      topBar={{ title: model.position.text, titleLabel: model.position.label, onClose: () => navigation.popToTop() }}
+      topBar={{ kind: "round", title: model.position.text, titleLabel: model.position.label, onClose: () => goHome(navigation) }}
       footer={<Button testID="card-next" label={model.next.label} onPress={next} />}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginBottom: SPACE.xs }}>
@@ -58,49 +60,7 @@ export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard
       <Text>{model.answerLine}</Text>
       {model.pickedLine !== null && <Text style={{ color: palette.muted, fontSize: FONT.sm }}>{model.pickedLine}</Text>}
 
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={DISPLAY_FONT_SCALE}
-        style={{ marginTop: SPACE.xl, marginBottom: SPACE.sm, fontSize: FONT.display, fontWeight: "900", letterSpacing: -1.5 }}
-      >
-        {word.word}
-      </Text>
-      <Text style={{ fontSize: FONT.xl, fontWeight: "700", letterSpacing: -0.3 }}>{word.meaning}</Text>
-
-      {word.examples.length > 0 && (
-        <View style={{ marginTop: SPACE.xl }}>
-          <Text accessibilityRole="header" style={{ marginBottom: SPACE.sm, color: palette.muted, fontSize: FONT.sm, fontWeight: "700" }}>
-            {CARD_COPY.examples}
-          </Text>
-          <View style={{ gap: SPACE.sm }}>
-            {word.examples.slice(0, 2).map((text, i) => (
-              <View
-                key={i}
-                style={{
-                  alignSelf: "flex-start",
-                  maxWidth: "100%",
-                  paddingVertical: SPACE.sm,
-                  paddingHorizontal: SPACE.md,
-                  borderRadius: RADIUS.md,
-                  borderBottomLeftRadius: RADIUS.tail,
-                  backgroundColor: palette.sunken,
-                }}
-              >
-                <Text>{text}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
-
-      {word.origin !== undefined && (
-        <View style={{ marginTop: SPACE.xl }}>
-          <Text accessibilityRole="header" style={{ marginBottom: SPACE.sm, color: palette.muted, fontSize: FONT.sm, fontWeight: "700" }}>
-            {CARD_COPY.origin}
-          </Text>
-          <Text>{word.origin}</Text>
-        </View>
-      )}
+      <WordContent word={word} examples={word.examples.slice(0, 2)} />
     </Screen>
   );
 }
