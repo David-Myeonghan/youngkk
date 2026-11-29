@@ -65,13 +65,22 @@ describe("방침이 코드와 맞는다", () => {
     for (const name of EVENT_NAMES) expect(text).toContain(name);
   });
 
-  it("기기에 저장하는 키를 전부 적었다 (web/src · quiz-state · telemetry 어디든 yk. 키를 더하고 방침을 안 고치면 빨개진다)", () => {
-    const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "web/src", "quiz-state", "telemetry"], { cwd: root, encoding: "utf8" })
+  it("기기에 저장하는 키를 전부 적었다 (web/src · app/src · quiz-state · telemetry 어디든 yk. 키를 더하고 방침을 안 고치면 빨개진다)", () => {
+    const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "web/src", "app/src", "quiz-state", "telemetry"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
     const inCode = new Set(files.flatMap((f) => storageKeysIn(read(f))));
     const inPolicy = new Set(text.match(/yk\.[a-z0-9-]+(?:\.[a-z0-9-]+)*/g) ?? []);
-    expect([...inCode].sort()).toEqual(["yk.anon.v1", "yk.completed.v1", "yk.events.v1", "yk.progress.v1", "yk.round-flags.v1"]);
+    expect([...inCode].sort()).toEqual([
+      "yk.anon.v1",
+      "yk.completed.v1",
+      "yk.consent.usage.v1",
+      "yk.events.v1",
+      "yk.history.v1",
+      "yk.progress.v1",
+      "yk.round-flags.v1",
+      "yk.words.v1",
+    ]);
     expect([...inPolicy].sort()).toEqual([...inCode].sort());
   });
 
