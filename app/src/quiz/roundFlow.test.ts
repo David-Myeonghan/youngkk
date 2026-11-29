@@ -1,0 +1,208 @@
+import { describe, expect, it } from "vitest";
+import type { Word } from "../../../quiz-core/types";
+import { COMPLETED_KEY } from "../../../quiz-state/completed";
+import { PROGRESS_KEY, loadProgress, saveProgress, type Progress } from "../../../quiz-state/progress";
+import { answer } from "../../../quiz-state/session";
+import { loadHistory } from "../history/history";
+import { memoryStore } from "../testing/memoryStore";
+import { FUNNY_WRONG, beginReview, beginRound, checkResume, finish, pick, questionFor, resumable } from "./roundFlow";
+
+const NOW = new Date(2026, 10, 23, 12).getTime();
+const HOUR = 3_600_000;
+
+const word = (i: number): Word => ({
+  id: `w${i}`,
+  word: `단어${i}`,
+  meaning: `뜻${i}`,
+  examples: [`예문${i}`],
+  funnyWrong: [`엉뚱${i}`],
+  addedAt: "2026-01-01",
+});
+const words = (n: number) => Array.from({ length: n }, (_, i) => word(i));
+const WORDS = words(20);
+
+let seq = 0;
+const progressOf = (wordIds: string[], answers: Progress["answers"] = []): Progress => ({
+  roundId: `fixed-${++seq}`,
+  wordIds,
+  answers,
+  startedAt: NOW,
+});
+
+/** 앞에서부터 count 문제를 정답으로 푼 판. */
+function solved(store: ReturnType<typeof memoryStore>, progress: Progress, count: number): Progress {
+  let next = progress;
+  for (let i = 0; i < count; i++) {
+    const question = questionFor(next, WORDS, i);
+    if (question === null) throw new Error("문제를 못 만들었다");
+    next = pick(store, next, WORDS, i, question.answerIndex, NOW).progress;
+  }
+  return next;
+}
+
+describe("beginRound", () => {
+  it("10문제 판을 만들어 저장한다", () => {
+    const store = memoryStore();
+    const progress = beginRound(store, WORDS, NOW);
+    expect(progress.wordIds).toHaveLength(10);
+    expect(progress.answers).toEqual([]);
+    expect(progress.startedAt).toBe(NOW);
+    expect(loadProgress(store, NOW)).toEqual(progress);
+  });
+
+  it("부를 때마다 다른 판 아이디", () => {
+    const store = memoryStore();
+    expect(beginRound(store, WORDS, NOW).roundId).not.toBe(beginRound(store, WORDS, NOW).roundId);
+  });
+
+  it("새 판이 풀던 판을 덮는다", () => {
+    const store = memoryStore();
+    const first = beginRound(store, WORDS, NOW);
+    const second = beginRound(store, WORDS, NOW);
+    expect(loadProgress(store, NOW)?.roundId).toBe(second.roundId);
+    expect(second.roundId).not.toBe(first.roundId);
+  });
+});
+
+describe("beginReview", () => {
+  it("고른 단어로만 판을 만들어 저장한다", () => {
+    const store = memoryStore();
+    const progress = beginReview(store, ["w3", "w5", "w7"], NOW);
+    expect([...progress.wordIds].sort()).toEqual(["w3", "w5", "w7"]);
+    expect(loadProgress(store, NOW)).toEqual(progress);
+  });
+});
+
+describe("checkResume · resumable", () => {
+  it("저장된 판이 없으면 none", () => {
+    const store = memoryStore();
+    expect(checkResume(store, WORDS, NOW)).toEqual({ kind: "none" });
+    expect(resumable(store, WORDS, NOW)).toBeNull();
+  });
+
+  it("풀던 판이면 그 판", () => {
+    const store = memoryStore();
+    const progress = solved(store, beginRound(store, WORDS, NOW), 3);
+    expect(checkResume(store, WORDS, NOW)).toEqual({ kind: "resume", progress });
+    expect(resumable(store, WORDS, NOW)).toEqual(progress);
+  });
+
+  it("끝난 판은 이어 풀 수 없다 (지우지는 않는다)", () => {
+    const store = memoryStore();
+    solved(store, beginRound(store, WORDS, NOW), 10);
+    expect(checkResume(store, WORDS, NOW)).toEqual({ kind: "none" });
+    expect(store.data.has(PROGRESS_KEY)).toBe(true);
+  });
+
+  it("6시간이 지난 판은 이어 풀 수 없다", () => {
+    const store = memoryStore();
+    beginRound(store, WORDS, NOW);
+    expect(resumable(store, WORDS, NOW + 6 * HOUR - 1)).not.toBeNull();
+    expect(checkResume(store, WORDS, NOW + 6 * HOUR + 1)).toEqual({ kind: "none" });
+  });
+
+  it("단어 목록이 바뀌어 판의 단어가 사라졌으면 words-changed 이고 저장된 판을 지운다", () => {
+    const store = memoryStore();
+    saveProgress(store, progressOf(["w1", "w2", "gone"]));
+    expect(checkResume(store, WORDS, NOW)).toEqual({ kind: "words-changed" });
+    expect(store.data.has(PROGRESS_KEY)).toBe(false);
+  });
+
+  it("단어가 사라진 판은 resumable 도 null 이고 지운다", () => {
+    const store = memoryStore();
+    saveProgress(store, progressOf(["gone", "w2"]));
+    expect(resumable(store, WORDS, NOW)).toBeNull();
+    expect(store.data.has(PROGRESS_KEY)).toBe(false);
+  });
+
+  it("이미 푼 문제의 단어만 사라져도 판을 버린다 (결과 화면의 단어 목록을 못 만든다)", () => {
+    const store = memoryStore();
+    saveProgress(store, progressOf(["gone", "w2"], [{ wordId: "gone", choice: 0, correct: true }]));
+    expect(checkResume(store, WORDS, NOW)).toEqual({ kind: "words-changed" });
+  });
+});
+
+describe("questionFor", () => {
+  it("웃긴 오답은 앱에서 늘 켠다", () => {
+    expect(FUNNY_WRONG).toBe(true);
+    const progress = progressOf(WORDS.slice(0, 10).map((w) => w.id));
+    const kinds = progress.wordIds.map((_, i) => questionFor(progress, WORDS, i));
+    const meaning = kinds.find((q) => q?.kind === "meaning");
+    expect(meaning?.hasFunnyWrong).toBe(true);
+  });
+
+  it("같은 판 같은 번호면 같은 문제 (이어 풀어도 보기가 같다)", () => {
+    const progress = progressOf(["w1", "w2"]);
+    expect(questionFor(progress, WORDS, 1)).toEqual(questionFor({ ...progress }, WORDS, 1));
+  });
+
+  it("단어가 없으면 null", () => {
+    expect(questionFor(progressOf(["gone"]), WORDS, 0)).toBeNull();
+  });
+});
+
+describe("pick", () => {
+  it("맞힌 답을 판과 기록에 남긴다", () => {
+    const store = memoryStore();
+    const progress = beginRound(store, WORDS, NOW);
+    const question = questionFor(progress, WORDS, 0);
+    if (question === null) throw new Error("문제를 못 만들었다");
+    const result = pick(store, progress, WORDS, 0, question.answerIndex, NOW);
+    expect(result.correct).toBe(true);
+    expect(result.question).toEqual(question);
+    expect(result.progress.answers).toEqual([{ wordId: question.wordId, choice: question.answerIndex, correct: true }]);
+    expect(loadProgress(store, NOW)).toEqual(result.progress);
+    expect(loadHistory(store).words[question.wordId]).toEqual({ last: "correct", at: NOW, favorite: false });
+  });
+
+  it("틀린 답은 wrong 으로 남긴다", () => {
+    const store = memoryStore();
+    const progress = beginRound(store, WORDS, NOW);
+    const question = questionFor(progress, WORDS, 0);
+    if (question === null) throw new Error("문제를 못 만들었다");
+    const wrong = (question.answerIndex + 1) % question.choices.length;
+    const result = pick(store, progress, WORDS, 0, wrong, NOW);
+    expect(result.correct).toBe(false);
+    expect(result.progress.answers[0]).toMatchObject({ choice: wrong, correct: false });
+    expect(loadHistory(store).words[question.wordId]?.last).toBe("wrong");
+  });
+
+  it("이미 답한 번호를 다시 누르면 판도 기록도 그대로다", () => {
+    const store = memoryStore();
+    const first = solved(store, beginRound(store, WORDS, NOW), 1);
+    const before = loadHistory(store);
+    const again = pick(store, first, WORDS, 0, 3, NOW + 1000);
+    expect(again.progress).toBe(first);
+    expect(loadHistory(store)).toEqual(before);
+    expect(loadProgress(store, NOW)).toEqual(first);
+  });
+
+  it("문제를 만들 수 없는 번호면 던진다 (부르는 쪽이 questionFor 로 먼저 본다)", () => {
+    expect(() => pick(memoryStore(), progressOf(["gone"]), WORDS, 0, 0, NOW)).toThrow();
+  });
+});
+
+describe("finish", () => {
+  it("점수와 등급을 주고, 처음이면 푼 판 수를 하나 올린다", () => {
+    const store = memoryStore();
+    const done = solved(store, beginRound(store, WORDS, NOW), 10);
+    expect(finish(store, done)).toEqual({ correct: 10, total: 10, tier: 4, firstTime: true });
+    expect(loadHistory(store).rounds).toBe(1);
+    expect(store.data.get(COMPLETED_KEY)).toBe(done.roundId);
+  });
+
+  it("같은 판을 다시 끝내도 푼 판 수는 그대로다", () => {
+    const store = memoryStore();
+    const done = solved(store, beginRound(store, WORDS, NOW), 10);
+    finish(store, done);
+    expect(finish(store, done)).toMatchObject({ firstTime: false });
+    expect(loadHistory(store).rounds).toBe(1);
+  });
+
+  it("틀린 답은 점수에서 빠진다", () => {
+    const store = memoryStore();
+    let progress = beginRound(store, WORDS, NOW);
+    for (let i = 0; i < 10; i++) progress = answer(progress, i, 0, i < 4);
+    expect(finish(store, progress)).toMatchObject({ correct: 4, total: 10, tier: 1 });
+  });
+});
