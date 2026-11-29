@@ -7,7 +7,7 @@ import { WORDS_TIMEOUT_MS, isWholeWordFile, parseWords } from "../../quiz-state/
 import { deadline } from "../../telemetry/timeout";
 import { originOf } from "../src/navigation";
 import { BUNDLED_WORDS_PATH } from "../src/words/countFile";
-import { MIN_ROUND_WORDS } from "../src/words/source";
+import { MIN_ROUND_WORDS, wordsUrlFor } from "../src/words/source";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -51,7 +51,7 @@ export function sourceUrl(webUrl: string | undefined): string {
       `EXPO_PUBLIC_WEB_URL 에 단어를 받을 웹 주소(https://…)를 주세요. 받은 값: ${JSON.stringify(webUrl)}. 시험용 가짜 단어로 만들려면 --fixture 를 쓰세요.`,
     );
   }
-  return `${origin}/words.${LOCALE}.json`;
+  return wordsUrlFor(origin);
 }
 
 async function download(fetchFn: typeof fetch, url: string, timeoutMs: number): Promise<string> {

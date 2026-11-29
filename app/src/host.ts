@@ -33,18 +33,30 @@ const optionalText = (src: Record<string, unknown>, key: string): string | undef
   return value === "" ? undefined : value;
 };
 
+/** 공유할 글 조각. 글과 주소 가운데 하나는 있어야 한다. */
+export type SharePieces = { title?: string } & ({ text: string; url?: string } | { text?: undefined; url: string });
+
+/**
+ * 공유 창에 넘길 내용. Android 의 Share 는 url 을 따로 받지 않아 글 끝에 붙인다.
+ * 웹이 브릿지로 부르는 공유와 앱 화면의 공유가 이 한 곳을 쓴다.
+ */
+export function shareContentFor(pieces: SharePieces, platform: string): ShareContent {
+  const head = pieces.title === undefined ? {} : { title: pieces.title };
+  if (pieces.text === undefined) return platform === "android" ? { ...head, message: pieces.url } : { ...head, url: pieces.url };
+  const { text, url } = pieces;
+  if (platform === "android") return { ...head, message: url === undefined ? text : `${text} ${url}` };
+  return { ...head, message: text, ...(url === undefined ? {} : { url }) };
+}
+
 function shareContent(payload: unknown, platform: string): ShareContent {
   if (!isObj(payload)) throw new BridgeError("BAD_REQUEST", "share payload must be an object");
   const title = optionalText(payload, "title");
   const text = optionalText(payload, "text");
   const url = optionalText(payload, "url");
   const head = title === undefined ? {} : { title };
-  if (text === undefined) {
-    if (url === undefined) throw new BridgeError("BAD_REQUEST", "share needs text or url");
-    return platform === "android" ? { ...head, message: url } : { ...head, url };
-  }
-  if (platform === "android") return { ...head, message: url === undefined ? text : `${text} ${url}` };
-  return { ...head, message: text, ...(url === undefined ? {} : { url }) };
+  if (text !== undefined) return shareContentFor({ ...head, text, ...(url === undefined ? {} : { url }) }, platform);
+  if (url === undefined) throw new BridgeError("BAD_REQUEST", "share needs text or url");
+  return shareContentFor({ ...head, url }, platform);
 }
 
 function adsHandler(ads: AdsDeps) {

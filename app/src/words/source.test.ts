@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
 import { brokenStore, memoryStore } from "../testing/memoryStore";
-import { MIN_ROUND_WORDS, SAVED_WORDS_KEY, acceptable, currentWords } from "./source";
+import { MIN_ROUND_WORDS, SAVED_WORDS_KEY, acceptable, currentWords, wordsUrlFor } from "./source";
 
 const word = (id: string): Word => ({ id, word: `단어${id}`, meaning: `뜻${id}`, examples: [`예문${id}`], addedAt: "2026-11-01" });
 const words = (n: number, prefix = "w"): Word[] => Array.from({ length: n }, (_, i) => word(`${prefix}${i}`));
@@ -96,5 +96,11 @@ describe("currentWords", () => {
   it("지우다 던져도 꾸러미를 준다", () => {
     const store = { ...memoryStore({ [SAVED_WORDS_KEY]: "x" }), remove: brokenStore.remove };
     expect(currentWords(store, bundled)).toBe(bundled);
+  });
+});
+
+describe("wordsUrlFor", () => {
+  it("웹 출처의 단어 파일 주소 (꾸러미 스크립트와 앱의 뒤 받기가 같은 곳에서 받는다)", () => {
+    expect(wordsUrlFor("https://quiz.example.com")).toBe("https://quiz.example.com/words.ko-KR.json");
   });
 });
