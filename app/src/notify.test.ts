@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { createNativeHost } from "../../bridge/native-host";
 import { request } from "../../bridge/protocol";
-import { createAppHost } from "./host";
-import { REMINDER_BODY, REMINDER_TITLE, REMINDER_TRIGGER } from "./notify";
+import { notifyHandler, REMINDER_BODY, REMINDER_TITLE, REMINDER_TRIGGER } from "./notify";
 import type { NotifyDeps } from "./notify";
 
 type Reply = { ok: boolean; result?: unknown; error?: { code: string; message?: string } };
@@ -36,15 +36,10 @@ function fakePlatform(opts: { granted?: boolean; grantsOnRequest?: boolean; sche
   return { notify, log, state };
 }
 
+// 앱의 브릿지는 이 처리기를 싣지 않는다(웹뷰 페이지가 알림을 부르지 않는다). 처리기가 내는 답과 오류 코드를
+// 브릿지 응답 모양 그대로 보려고 시험 안에서만 규약 처리기(createNativeHost)에 단다.
 function hostWith(notify: NotifyDeps) {
-  return createAppHost({
-    appVersion: "0.1.0",
-    platform: "ios",
-    dismissedAction: "dismissedAction",
-    share: async () => ({ action: "sharedAction" }),
-    haptic: async () => undefined,
-    notify,
-  });
+  return createNativeHost({ appVersion: "0.1.0", platform: "ios", handlers: { notify: notifyHandler(notify) } });
 }
 
 async function call(notify: NotifyDeps, payload?: unknown): Promise<Reply> {
@@ -52,12 +47,6 @@ async function call(notify: NotifyDeps, payload?: unknown): Promise<Reply> {
   if (raw === null) throw new Error("no reply");
   return JSON.parse(raw) as Reply;
 }
-
-describe("notify: 기능표", () => {
-  it("항상 notify 1 을 알린다", () => {
-    expect(hostWith(fakePlatform().notify).info().capabilities).toMatchObject({ notify: 1 });
-  });
-});
 
 describe("notify: status", () => {
   it.each([

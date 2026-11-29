@@ -1,9 +1,15 @@
 import Constants from "expo-constants";
 import { Platform, TurboModuleRegistry } from "react-native";
 import { adsFromExtra, adsModuleAvailable, bannerUnitId } from "./adsConfig";
-import { createConsentGate } from "./adsConsent";
+import { createConsentGate, type ConsentOutcome } from "./adsConsent";
 import { createBannerStore } from "./bannerState";
-import type { AdsDeps } from "./host";
+
+/** 광고를 켠 빌드에서 배너를 보이고 숨기는 기기 호출. 동의는 처음 보일 때 한 번 돈다. */
+interface AdsDeps {
+  consent(): Promise<ConsentOutcome>;
+  show(nonPersonalized: boolean): boolean;
+  hide(): void;
+}
 
 export const adsConfig = adsFromExtra(Constants.expoConfig?.extra);
 export const bannerStore = createBannerStore();

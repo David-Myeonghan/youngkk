@@ -2,9 +2,10 @@
 
 「뭔말이야」 퀴즈의 Expo(React Native) 앱이다.
 한 판(홈 → 문제 → 단어 카드 → 결과), 단어장, 틀린 단어 다시 풀기, 설정을 React Native 화면으로 그린다. 단어는 앱 꾸러미에 들어 있어서 연결이 없어도 한 판이 끝까지 된다.
+웹뷰는 「단어 이야기」 화면 하나뿐이다. 단어 카드 · 단어 상세의 「더 보기」가 웹이 서버에서 그린 그 단어의 페이지(`/w/<아이디>`)를 앱이 그린 머리줄 아래에 연다.
 퀴즈 로직(판 고르기 · 문제 만들기 · 채점)과 진행 저장은 웹과 같은 공용 폴더(`../quiz-core`, `../quiz-state`)를 쓴다.
 
-지금 화면에 붙어 있지 않은 것: 웹뷰 화면, 광고 배너, 월요일 알림. 이 셋의 코드(`navigation.ts` · `recovery.ts` · `reply.ts` · `nativeHost.ts` · `Offline.tsx`, `ads*` · `AdBanner.tsx` · `bannerState.ts`, `notify.ts` · `nativeNotify.ts`)는 남아 있고 다음 작업에서 화면에 잇는다. 아래 「광고」 · 「월요일 알림」 · 「링크 처리의 한계」 절은 그 코드의 동작이다. 메시지 규약은 `../bridge/README.md`에 있다.
+지금 화면에 붙어 있지 않은 것: 광고 배너, 월요일 알림. 이 둘의 코드(`ads*` · `nativeAds.ts` · `AdBanner.tsx` · `bannerState.ts`, `notify.ts` · `nativeNotify.ts`)는 남아 있고 다음 작업에서 앱 화면이 직접 부르도록 잇는다. 아래 「광고」 · 「월요일 알림」 절은 웹 퀴즈가 웹뷰 안에서 돌고 브릿지로 `ads` · `notify`를 부르던 때의 동작이다. 지금 앱의 브릿지는 이 둘을 받지 않는다(부르면 `UNSUPPORTED`). 메시지 규약은 `../bridge/README.md`에 있다.
 
 ## 켤 때
 
@@ -13,19 +14,20 @@
 
 ## 화면과 이동
 
-React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 · 「단어장」, bottom tabs)을 두고, 나머지 화면(문제 · 단어 카드 · 결과 · 단어 상세 · 설정)은 그 위에 쌓여 탭 막대를 덮는다(React Navigation 문서의 「탭 위에 쌓기」 구조). 머리줄은 쓰지 않고 화면마다 `src/ui/Screen.tsx`가 안전 영역과 위쪽 막대(판 화면은 「닫기」, 단어 상세 · 설정은 「뒤로」)를 그린다. 탭 안의 화면은 탭 막대가 홈 표시줄 자리를 차지하므로 아래 안전 영역을 더하지 않는다.
+React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 · 「단어장」, bottom tabs)을 두고, 나머지 화면(문제 · 단어 카드 · 결과 · 단어 상세 · 단어 이야기 · 설정)은 그 위에 쌓여 탭 막대를 덮는다(React Navigation 문서의 「탭 위에 쌓기」 구조). 머리줄은 쓰지 않고 화면마다 `src/ui/Screen.tsx`가 안전 영역과 위쪽 막대(판 화면은 「닫기」, 단어 상세 · 단어 이야기 · 설정은 「뒤로」)를 그린다. 탭 안의 화면은 탭 막대가 홈 표시줄 자리를 차지하므로 아래 안전 영역을 더하지 않는다.
 
 - 홈(퀴즈 탭): 오른쪽 위 설정 톱니, 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 알림 한 줄(있을 때), 주 버튼(「시작」, 「이어 풀기 (n/N)」, 또는 다 풀었지만 결과를 못 본 판이면 「결과 보기」), 그 둘일 때 「새로 시작」, 마지막에 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 기록이 있으면 푼 판 수와 아는 말 수 한 줄. 틀린 단어 다시 풀기 판도 끝까지 풀면 푼 판 수에 하나로 센다(끝낸 판이다).
 - 문제: 왼쪽 위 「닫기」, 가운데 「n / N」, 진행 막대, 묻는 글, 말풍선, 보기 넷. 고르면 진동(맞음 · 틀림)과 정답 표시를 보이고 650ms 뒤 단어 카드로 바뀐다.
-- 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래, 「다음」 또는 마지막에 「결과 보기」.
+- 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래 · 「더 보기」, 「다음」 또는 마지막에 「결과 보기」.
 - 결과: 점수, 등급 문구, 「공유하기」(기기 공유 창에 「{점수}점 — {문구}」와 `{웹 출처}/?r={점수}`. 둘 다 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세).
 - 단어장(단어장 탭): 풀어 본 단어만 가나다순으로, 단어 · 뜻 · 마지막 결과(결과 화면과 같은 줄) · 별(즐겨찾기). 거르기 「전체」 · 「틀린 것」 · 「즐겨찾기」. 아직 아무것도 풀지 않았으면 「한 판을 풀면 여기에 모여요」와 「시작」, 거르기에 맞는 단어가 없으면 「여기에 해당하는 단어가 아직 없어요」. 「틀린 것」에 줄이 있으면 「다시 풀기」(홈 · 결과의 버튼과 같은 `reviewEntry` 의 단어). 줄을 누르면 단어 상세. 목록은 `FlatList` 라 보이는 줄만 그린다. 기록은 답한 단어에만 생겨서 즐겨찾기도 풀어 본 단어에만 단다.
-- 단어 상세: 단어 · 뜻 · 예문 전부 · 유래(단어 카드와 같은 조각 `src/ui/WordContent.tsx`, 카드는 예문을 둘까지).
+- 단어 상세: 단어 · 뜻 · 예문 전부 · 유래 · 「더 보기」(단어 카드와 같은 조각 `src/ui/WordContent.tsx`, 카드는 예문을 둘까지).
+- 단어 이야기(단어 카드 · 단어 상세의 「더 보기」): 위쪽 막대에 「뒤로」와 그 단어, 그 아래 웹뷰가 `{웹 출처}/w/<아이디>`(뜻 · 예문 전부 · 유래 · 출처 링크 · 「공유하기」)를 연다. 아래 「단어 이야기 웹뷰」 절.
 - 설정(홈의 톱니): 「개인정보 처리방침」(기기 브라우저로 `{웹 출처}/privacy/`), 「문의」(문의처 주소를 고를 수 있는 글로 보이고, 누르면 메일 앱. 메일 앱이 없으면 아무 일도 없고 주소는 그대로 보인다), 앱 버전(`package.json`의 `version`. `app.config.ts`의 `version`도 이 값이다).
 
 틀린 단어 다시 풀기는 지금 단어 목록에 있는, 마지막에 틀린 단어로 판을 만든다(`beginReview`. 열 개가 넘으면 그중 열 개). 판이 열 문제보다 작아도 위쪽 「n / N」, 진행 막대, 결과의 점수와 등급 문구(맞힌 비율)는 판 크기를 따른다. 풀던 판이 있어도 묻지 않고 새 판으로 바꾼다(「새로 시작」과 같다).
 
-문제와 단어 카드는 서로를 바꿔(replace) 가며 탭 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 단어장 탭에서 시작한 판도 닫거나 「처음으로」를 누르면 퀴즈 탭의 홈이다(`src/navigation/actions.ts`의 `goHome`). 마지막 카드에서 닫거나 그때 앱이 꺼져도 홈의 「결과 보기」가 그 판의 결과로 보내고, 결과 화면에 들어갈 때 푼 판 수를 한 번 센다. 결과에서 밀면 판을 시작한 탭이다. 단어 상세 · 설정은 밀거나 「뒤로」를 누르면 연 화면으로 돌아간다.
+문제와 단어 카드는 서로를 바꿔(replace) 가며 탭 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 단어장 탭에서 시작한 판도 닫거나 「처음으로」를 누르면 퀴즈 탭의 홈이다(`src/navigation/actions.ts`의 `goHome`). 마지막 카드에서 닫거나 그때 앱이 꺼져도 홈의 「결과 보기」가 그 판의 결과로 보내고, 결과 화면에 들어갈 때 푼 판 수를 한 번 센다. 결과에서 밀면 판을 시작한 탭이다. 단어 상세 · 단어 이야기 · 설정은 밀거나 「뒤로」를 누르면 연 화면으로 돌아간다. 판 도중에 단어 카드에서 연 단어 이야기도 닫으면 그 단어 카드 그대로다(카드는 밑에 남아 있다).
 웃긴 오답은 늘 켠다(앱에는 실험 배정이 없다). 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
 
 ## 시뮬레이터에서 돌려 보기 (Release 빌드)
@@ -48,9 +50,24 @@ xcrun simctl launch <시뮬레이터 UDID> app.example.yeongkk
 
 한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)과 단어장 흐름(처음 켠 단어장은 빈 안내 → 「시작」으로 한 판 → 결과의 단어를 열고 돌아오기 → 홈에 「틀린 단어 다시 풀기 (n)」 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 n문제 판 → 끝내면 홈 → 설정의 문의 주소)은 Maestro로 돌린다.
 
+단어 이야기 흐름(첫 단어 카드 → 「더 보기」 → 웹 페이지 → 「뒤로」 · 가장자리 밀기로 같은 카드 → 판을 끝까지 → 결과의 단어 상세에서도 「더 보기」)은 꾸러미의 단어를 그대로 주는 웹 서버가 있어야 한다. 가짜 단어(`--fixture`)는 서버 DB에 없어 페이지가 404다. 이 저장소의 웹을 로컬 미리 보기로 띄우고, 관리 API로 단어를 넣고 게시한 뒤, 그 서버의 단어로 꾸러미를 만든다. 시뮬레이터는 맥의 `localhost`에 닿는다. iOS 빌드의 `Info.plist`는 `NSAllowsLocalNetworking: true`(Expo 템플릿 기본값)라서 Release 빌드도 `http://localhost`를 연다.
+
+```
+npm run build && cp dist/config.*.json web/public/
+cd web && npm run cf:build && npx wrangler d1 migrations apply yeongkk --local
+npx opennextjs-cloudflare preview --port <포트> --var STATS_TOKEN:e2e-token --var ADMIN_TOKEN:e2e-admin --var SITE_ORIGIN:http://localhost:<포트> &
+cd ..
+YK_BASE=http://localhost:<포트> YK_ADMIN_TOKEN=e2e-admin npm run word -- add <단어 JSON…>
+YK_BASE=http://localhost:<포트> YK_ADMIN_TOKEN=e2e-admin npm run word -- publish <아이디…>
+EXPO_PUBLIC_WEB_URL=http://localhost:<포트> npm run words -w app -- --min 12
+```
+
+그다음 위 빌드 명령을 `EXPO_PUBLIC_WEB_URL=http://localhost:<포트>`로 돌린다. 한 판 · 단어장 흐름도 이 빌드에서 그대로 돈다.
+
 ```
 maestro --device <시뮬레이터 UDID> test app/e2e/round.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/wordbook.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/word-story.yaml
 ```
 
 ## 폰에서 돌려 보기 (Expo Go)
@@ -124,30 +141,31 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 ## 코드 지도
 
 - `App.tsx` 켤 때 단어와 저장된 판을 읽고, 단어 뒤 받기를 걸고, 화면 쌓기를 띄운다.
-- `src/navigation/RootNavigator.tsx` 아래 탭(퀴즈 · 단어장)과 그 위의 화면 쌓기(문제 · 단어 카드 · 결과 · 단어 상세 · 설정), 밀기 설정. `src/navigation/types.ts` 화면 이름과 인자. `src/navigation/actions.ts` 홈으로 가기(`goHome`)와 탭 화면에서 판을 여는 훅(`useRoundStarter`, 두 번 눌러도 판 하나). `src/navigation/QuizSession.tsx` 이번 실행의 단어 목록 · 풀던 판 · 홈 알림 한 줄을 화면들이 함께 본다.
-- `src/screens/` 화면 일곱(홈 · 문제 · 단어 카드 · 결과 · 단어장 · 단어 상세 · 설정). 그리기만 하고 판단은 아래 `src/quiz/` · `src/wordbook/` · `src/settings/`의 순수 함수에 맡긴다.
+- `src/navigation/RootNavigator.tsx` 아래 탭(퀴즈 · 단어장)과 그 위의 화면 쌓기(문제 · 단어 카드 · 결과 · 단어 상세 · 단어 이야기 · 설정), 밀기 설정. `src/navigation/types.ts` 화면 이름과 인자. `src/navigation/actions.ts` 홈으로 가기(`goHome`)와 탭 화면에서 판을 여는 훅(`useRoundStarter`, 두 번 눌러도 판 하나). `src/navigation/QuizSession.tsx` 이번 실행의 단어 목록 · 풀던 판 · 홈 알림 한 줄을 화면들이 함께 본다.
+- `src/screens/` 화면 여덟(홈 · 문제 · 단어 카드 · 결과 · 단어장 · 단어 상세 · 단어 이야기 · 설정). 그리기만 하고 판단은 아래 `src/quiz/` · `src/wordbook/` · `src/settings/` · `src/story/`의 순수 함수에 맡긴다.
 - `src/quiz/roundFlow.ts` 한 판의 동작: `beginRound` · `beginReview`(판을 만들어 저장), `checkResume`(저장된 판이 이어 풀 판 · 결과를 못 본 판 · 없음인지, 단어가 사라진 판은 지운다) · `roundState`(메모리의 판으로 같은 판정), `questionFor`(웃긴 오답을 켠 문제), `pick`(답을 판과 단어 기록에 남긴다), `finish`(완주를 적고 처음 끝낸 판만 판 수를 센다. 점수는 `resultModel`이 계산한다).
 - `src/quiz/homeModel.ts` · `questionModel.ts` · `resultModel.ts` 화면이 그릴 글과 상태(주 버튼 글, 보기마다의 상태와 읽어 줄 글, 단어 카드의 다음 화면, 점수 · 공유 글 · 단어 목록, 단어 줄의 맞힘 · 틀림 표시 `markOf`). `src/quiz/review.ts` 「틀린 단어 다시 풀기 (n)」과 그 단어들(`reviewEntry`. 홈 · 결과 · 단어장의 「다시 풀기」가 모두 이것을 쓴다).
 - `src/wordbook/model.ts` 단어장의 줄(`wordbookRows`: 풀어 본 단어만, 지금 목록에 있는 것만, 가나다순, 거르기 셋), 빈 이유(`emptyReason`), 글. `src/settings/model.ts` 설정의 글, 개인정보 처리방침 주소, 문의 메일 주소.
-- `src/ui/` 공용 조각: `tokens.ts`(간격 · 글자 크기 · 글자 크기 상한 · 색 훅), `Text`, `Bubble`, `Button`, `ChoiceButton`, `Segments`, `Screen`(안전 영역 · 위쪽 막대 · 오른쪽 위 자리 · 아래 버튼 자리. 몸통은 스크롤되는 내용 또는 스스로 스크롤되는 목록), `WordRow`(단어 한 줄, 결과 · 단어장), `WordContent`(단어 · 뜻 · 예문 · 유래, 단어 카드 · 단어 상세), `SegmentedControl`(단어장 거르기), `Marks`(톱니 · 탭 표시를 상자로 그린 것).
+- `src/ui/` 공용 조각: `tokens.ts`(간격 · 글자 크기 · 글자 크기 상한 · 색 훅), `Text`, `Bubble`, `Button`, `ChoiceButton`, `Segments`, `Screen`(안전 영역 · 위쪽 막대 · 오른쪽 위 자리 · 아래 버튼 자리. 몸통은 스크롤되는 내용, 스스로 스크롤되는 목록, 또는 여백 없이 꽉 채우는 웹뷰), `WordRow`(단어 한 줄, 결과 · 단어장), `WordContent`(단어 · 뜻 · 예문 · 유래 · 「더 보기」, 단어 카드 · 단어 상세), `SegmentedControl`(단어장 거르기), `Marks`(톱니 · 탭 표시를 상자로 그린 것).
 - `src/theme.ts` 색 13개(웹의 `theme.css.ts`와 같은 값, `theme.test.ts`가 비교한다).
 - `src/native/haptics.ts` 진동(`expo-haptics`). `src/native/share.ts` 기기 공유 창. `src/native/links.ts` 브라우저 · 메일 앱으로 열기(열 앱이 없으면 아무 일도 없고 앱은 멈추지 않는다). 플랫폼별 공유 내용은 `src/host.ts`의 `shareContentFor` 한 곳에서 만든다(Android는 주소를 글 끝에 붙인다).
-- `src/config.ts` 웹 주소(`WEB_URL`)와 출처(`WEB_ORIGIN`). 공유 주소와 단어 받을 곳의 출처다.
-- `src/navigation.ts` 어떤 주소를 웹뷰에서 열고, 브라우저로 보내고, 무시할지(웹뷰 화면에서 쓴다).
-- `src/host.ts` 웹이 부르는 `share`, `haptics`, `notify`, `ads` 처리기. 기기 호출은 밖에서 받는다.
-- `src/notify.ts` `notify` 처리기와 알림 문구 · 시각. `src/nativeNotify.ts` 그 기기 호출을 `expo-notifications`에 늦게 불러 잇는다.
+- `src/config.ts` 웹 주소(`WEB_URL`)와 출처(`WEB_ORIGIN`). 공유 주소, 단어 받을 곳, 단어 이야기 페이지의 출처다.
+- `src/navigation.ts` 주소의 출처(`originOf`)와 같은 출처인지(`isSameOrigin`). 사용자 정보가 든 주소 · 깨진 주소는 출처가 없다.
+- `src/story/gate.ts` 단어 이야기 주소(`storyUrl`)와 웹뷰가 가려는 주소의 처리(`decideStoryNavigation`: `load` · `close` · `open-external` · `ignore`). `src/story/model.ts` 그 화면의 상태(뜨는 중 · 보임 · 실패)와 실패 안내 글, 받기 제한 8초, 「더 보기」 글.
+- `src/host.ts` 단어 이야기 웹뷰가 부르는 `share`, `haptics` 처리기. 기기 호출은 밖에서 받는다.
+- `src/notify.ts` 알림 문구 · 시각과 옛 `notify` 처리기(지금 브릿지에는 없다). `src/nativeNotify.ts` 그 기기 호출을 `expo-notifications`에 늦게 불러 잇는다.
 - `src/nativeHost.ts` 그 기기 호출을 실제 `Share`, `src/native/haptics.ts`에 잇는다.
-- `src/reply.ts` 앱의 답을 웹에 주입할 스크립트로 만든다. `src/recovery.ts` 웹뷰 프로세스가 죽었을 때 할 일. `src/Offline.tsx` 연결 실패 화면.
+- `src/reply.ts` 앱의 답을 웹에 주입할 스크립트로 만든다. `src/recovery.ts` 웹뷰 프로세스가 죽었을 때 할 일. `src/Offline.tsx` 웹 페이지를 열지 못했을 때의 안내(제목 · 설명은 부르는 화면이 정하고 버튼은 「다시」).
 - `src/adsConfig.ts` 환경 변수를 광고 설정으로. `src/adsConsent.ts` 동의 순서(한 번만 돎). `src/bannerState.ts` 배너 보임 상태. `src/nativeAds.ts` 광고 모듈을 늦게 불러 호출을 잇는다. `src/AdBanner.tsx` 배너 화면.
 - `src/releaseCheck.ts` 스토어 빌드 설정 검사. `scripts/` 아이콘 만들기와 PNG 읽기.
 - `src/native/storage.ts` 기기 저장소 `deviceStore`. `expo-sqlite/kv-store`의 동기 API를 공용 `../quiz-state/fallbackStore.ts`(던지면 그 키만 메모리에 둔다. 웹의 localStorage도 같은 것을 쓴다)에 잇는다.
 - `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
 - `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`).
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
-- `e2e/round.yaml` · `e2e/wordbook.yaml` 시뮬레이터의 한 판 흐름과 단어장 흐름(Maestro).
+- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름(Maestro).
 
-순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
-화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml`)과 스크린샷으로 확인한다.
+순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
+화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml`)과 스크린샷으로 확인한다.
 
 ## 빌드 프로필과 출시 설정
 
@@ -178,14 +196,19 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 
 아이콘과 스플래시: `assets/icon.png`(1024x1024, 투명 없음), `assets/adaptive-icon.png`, `assets/splash.png`는 자리표시다. 포인트 색 바탕에 「뭔말」을 쓴 그림이고 `npm run assets -w app`(`scripts/generate-assets.ts`, Playwright로 그린다. 글꼴은 이 맥의 시스템 한글 글꼴이라 다른 컴퓨터에서는 모양이 다를 수 있다)으로 다시 만들 수 있다. 주인이 진짜 그림으로 덮어쓴다. 스플래시는 `expo-splash-screen` 플러그인으로 건다(라이트 `#f5f4fa`, 다크 `#15131d`).
 
-## 링크 처리의 한계
+## 단어 이야기 웹뷰
 
-`src/navigation.ts`의 `decideNavigation`은 주소의 출처가 웹 출처와 정확히 같은지(앞 글자가 아니라 출처 전체) 본다. 같으면 `load`, 다른 http(s) 출처는 기기 브라우저로 보낼 `open-external`, http(s)가 아니거나 깨진 주소는 `ignore`다. 그래서 웹 출처로 시작하는 다른 호스트(`https://웹출처.evil.com`)는 `open-external`이다.
-지금 이 판정을 부르는 웹뷰는 없다. 웹뷰 화면을 다시 잇는 작업이 `originWhitelist` 같은 웹뷰 설정과 함께 정한다.
+`src/screens/WordStoryScreen.tsx`가 앱의 유일한 웹뷰다. 앱이 그린 위쪽 막대(「뒤로」, 그 단어) 아래에 `{웹 출처}/w/<아이디>`를 연다.
+
+- 처음 뜨는 동안은 진행 표시를 웹뷰 위에 덮는다. 요청이 시작된 뒤(`onLoadStart`) 8초 안에 다 읽지 못하거나 연결이 실패하면(`onError`) 「연결 후 다시」 · 「인터넷에 연결되면 단어 이야기를 볼 수 있어요.」, 서버가 오류로 답하면(메인 문서의 404 · 5xx, `onHttpError`) 「이야기를 열지 못했어요」 · 「잠시 뒤에 다시 열어 주세요.」를 그 자리에 그린다. 둘 다 「다시」가 웹뷰를 새로 만든다. 상태는 `src/story/model.ts`의 `nextPhase`가 정한다(실패는 다시 누를 때까지 남는다. iOS는 404 페이지에도 `onHttpError` 뒤에 `onLoad`를 부른다). 8초를 웹뷰를 만든 때가 아니라 요청이 시작된 때부터 세는 것은, 웹 엔진의 프로세스가 처음 뜨는 시간이 연결과 상관없기 때문이다. 새로 설치한 시뮬레이터에서 이 시간이 9초 걸려, 서버가 멀쩡한데 「연결 후 다시」가 뜬 적이 있다.
+- 웹뷰가 가려는 주소는 `decideStoryNavigation`이 가른다. 같은 출처의 `/w/<아이디>`만 연다(`load`). 같은 출처의 다른 경로(홈 · `/privacy/` · `/support/` …)는 화면을 닫는다(`close`). 열면 웹 퀴즈가 앱 안에서 돌기 시작하기 때문이다. 출처가 다른 http(s)는 기기 브라우저로 보내고 웹뷰는 그대로다(`open-external`, 페이지의 출처 링크). 그 밖(`mailto:` · `javascript:` · 사용자 정보가 든 주소 …)은 버린다(`ignore`). 출처는 앞 글자가 아니라 출처 전체로 비교해서, 웹 출처로 시작하는 다른 호스트(`https://웹출처.evil.com`)는 `open-external`이다.
+- 한계: `originWhitelist`는 웹 출처 하나다. `react-native-webview`는 이 목록에 맞지 않는 주소(다른 출처, `mailto:`, `tel:` …)를 우리 판정 전에 스스로 `Linking.openURL`로 OS에 넘긴다(`WebViewShared.js`의 `createOnShouldStartLoadWithRequest`). 그래서 `ignore`는 그 목록을 통과한 주소(웹 출처로 시작하는 주소와 `about:blank`)에서만 실제로 쓰인다. 단어 페이지에는 그런 링크가 없다.
+- 브릿지: `injectedJavaScriptObject`로 앱 정보(`appHost.info()`)를 미리 넣고, `onMessage`로 받은 요청을 `appHost.handle`이 처리해 `injectJavaScript(receiveScript(답))`으로 돌려준다. 처리기는 `share` · `haptics`뿐이다. 페이지의 「공유하기」가 `share`로 iOS 공유 창을 연다. 이 페이지는 사용 기록을 보내지 않는다.
+- 웹 콘텐츠 프로세스가 죽으면 `src/recovery.ts`대로 iOS는 다시 불러오고, Android는 웹뷰를 새로 만든다.
 
 ## 안드로이드 뒤로 가기
 
-화면 쌓기(native stack)와 탭의 기본 동작이다. 문제 · 단어 카드에서 뒤로 가기를 누르면 판을 시작한 탭으로 돌아간다(판은 저장돼 있다. 「닫기」는 늘 퀴즈 탭의 홈이다). 단어장 탭에서 누르면 퀴즈 탭, 퀴즈 탭에서 누르면 앱을 떠난다. 안드로이드에서는 아직 돌려 보지 않았다.
+화면 쌓기(native stack)와 탭의 기본 동작이다. 단어 이야기에서 누르면 연 화면(단어 카드 · 단어 상세)으로 돌아간다. 문제 · 단어 카드에서 뒤로 가기를 누르면 판을 시작한 탭으로 돌아간다(판은 저장돼 있다. 「닫기」는 늘 퀴즈 탭의 홈이다). 단어장 탭에서 누르면 퀴즈 탭, 퀴즈 탭에서 누르면 앱을 떠난다. 안드로이드에서는 아직 돌려 보지 않았다.
 
 ## 안드로이드 권한
 
@@ -217,12 +240,12 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 아래는 모두 사람이 폰에서 봐야 한다.
 
 - 한 판 흐름이 진짜 폰에서 도는지, 첫 화면까지 걸리는 시간. 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서는 `e2e/round.yaml` · `e2e/wordbook.yaml`이 돈다.
-- 웹뷰 화면을 다시 잇는 작업 뒤: `injectedObjectJson()`이 두 OS에서 앱 정보를 주는지(안 주면 웹이 `hello`로 묻는다).
+- 단어 이야기: `injectedObjectJson()`이 두 OS에서 앱 정보를 주는지(안 주면 웹이 `hello`로 묻는다). iOS 시뮬레이터에서는 페이지의 「공유하기」가 앱의 공유 창을 여는 것까지 봤다.
 - 알림: 권한 창이 뜨는지, 월요일 9시쯤에 실제로 오는지(안드로이드는 정확한 시각이 아니라 한 시간까지 늦을 수 있다), 다시 눌러도 하나뿐인지, 끄면 안 오는지, 설정에서 껐을 때 `granted: false`가 오는지, 안드로이드 13 이상에서 권한 창이 채널을 만든 뒤 뜨는지, 알림을 누르면 앱이 열리는지, 없는 예약을 `cancel`해도 오류가 없는지.
 - 공유 창, 진동. 안드로이드는 공유 창을 닫아도 `completed: true`가 온다(RN이 닫음을 알려 주지 않는다).
 - 광고: 배너가 뜨는지(SDK 초기화 뒤), 동의창과 추적창 순서, 거부 뒤 비맞춤 요청, 숨길 때 자리가 사라지는지, 안전 영역. 안드로이드 에뮬레이터와 iOS 시뮬레이터에서 시험용 아이디로 배너가 뜨는 것까지만 봤다.
 - 노치와 홈 표시줄 아래로 내용이 들어가지 않는지(시뮬레이터 스크린샷으로는 봤다).
-- 웹뷰 화면을 다시 잇는 작업 뒤: 오프라인 화면, 웹뷰 프로세스가 죽은 뒤 다시 불러오기, 앱이 앞으로 돌아올 때의 `resume` 이벤트, 외부 링크가 브라우저로 열리는지.
+- 단어 이야기: 진짜 폰의 느린 망에서 8초 안내, 웹뷰 프로세스가 죽은 뒤 다시 불러오기(시뮬레이터에서 죽여 보지 않았다), 안드로이드에서 전부.
 
 ## 일부러 아직 안 한 것
 

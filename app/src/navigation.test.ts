@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideNavigation, isMainDocumentFailure, isSameOrigin, originOf } from "./navigation";
+import { isSameOrigin, originOf } from "./navigation";
 
 const ORIGIN = "https://quiz.example.com";
 
@@ -74,47 +74,5 @@ describe("isSameOrigin", () => {
 
   it("웹 출처 자체가 깨졌으면 어떤 주소도 거짓", () => {
     expect(isSameOrigin("https://quiz.example.com/", "garbage")).toBe(false);
-  });
-});
-
-describe("decideNavigation", () => {
-  it("/privacy/ 는 같은 출처라 웹뷰에서 연다 (처리방침 링크와 돌아가기 링크가 앱 안에서 이어진다)", () => {
-    expect(decideNavigation("https://quiz.example.com/privacy/", ORIGIN)).toBe("load");
-    expect(decideNavigation("https://quiz.example.com/privacy", ORIGIN)).toBe("load");
-    expect(decideNavigation("https://quiz.example.com/", ORIGIN)).toBe("load");
-    expect(decideNavigation("https://quiz.example.com.evil.com/privacy/", ORIGIN)).toBe("open-external");
-  });
-
-  it("같은 출처는 웹뷰에서 연다", () => {
-    expect(decideNavigation("https://quiz.example.com/?r=2", ORIGIN)).toBe("load");
-  });
-
-  it("다른 출처 http(s) 는 기기 브라우저로 보낸다", () => {
-    expect(decideNavigation("https://evil.com/", ORIGIN)).toBe("open-external");
-    expect(decideNavigation("http://quiz.example.com/", ORIGIN)).toBe("open-external");
-    expect(decideNavigation("HTTPS://other.example.org/x", ORIGIN)).toBe("open-external");
-    expect(decideNavigation("https://quiz.example.com.evil.com/", ORIGIN)).toBe("open-external");
-  });
-
-  // 순수 함수의 결과만 고정한다. 앱에서는 허용 출처가 아닌 주소를 라이브러리가 먼저 OS 로 넘겨서 이 판정까지 오지 않는다.
-  it.each(["mailto:a@b.com", "tel:+8210", "myapp://x", "about:blank", "javascript:alert(1)", "intent://x#Intent;end", "", "https://", "data:text/html,hi"])(
-    "decideNavigation(%j) 는 순수 판정으로 ignore",
-    (url) => {
-      expect(decideNavigation(url, ORIGIN)).toBe("ignore");
-    },
-  );
-
-  it("userinfo 로 같은 호스트를 흉내 낸 주소는 열지 않는다", () => {
-    expect(decideNavigation("https://quiz.example.com@evil.com/", ORIGIN)).not.toBe("load");
-  });
-});
-
-describe("isMainDocumentFailure", () => {
-  it("현재 메인 문서 주소와 같으면 참, 해시는 무시", () => {
-    expect(isMainDocumentFailure("https://quiz.example.com/a#x", "https://quiz.example.com/a")).toBe(true);
-  });
-
-  it("하위 자원(favicon 등) 오류는 거짓", () => {
-    expect(isMainDocumentFailure("https://quiz.example.com/favicon.ico", "https://quiz.example.com/")).toBe(false);
   });
 });

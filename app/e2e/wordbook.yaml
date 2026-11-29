@@ -55,6 +55,9 @@ appId: app.example.yeongkk
     id: "filter-all"
 - assertVisible:
     id: "word-row-.*"
+# 「다시 풀기」는 「틀린 것」 거르기에만 있다
+- assertNotVisible:
+    id: "wordbook-review"
 - assertNotVisible: "한 판을 풀면 여기에 모여요"
 - tapOn:
     id: "filter-favorite"

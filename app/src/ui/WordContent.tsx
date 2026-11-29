@@ -1,18 +1,21 @@
 import { View } from "react-native";
 import type { Word } from "../../../quiz-core/types";
 import { CARD_COPY } from "../quiz/questionModel";
+import { STORY_COPY } from "../story/model";
+import { Button } from "./Button";
 import { Text } from "./Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "./tokens";
 
 /**
- * 단어 · 뜻 · 예문 · 유래. 판의 단어 카드와 단어 상세가 같이 쓴다.
- * 예문은 부르는 쪽이 고른다: 단어 카드는 웹 카드처럼 둘까지, 단어 상세는 전부.
+ * 단어 · 뜻 · 예문 · 유래와 맨 끝의 「더 보기」(단어 이야기). 판의 단어 카드와 단어 상세가 같이 쓴다.
+ * 예문은 부르는 쪽이 고른다: 단어 카드는 웹 카드처럼 둘까지, 단어 상세는 전부. 「더 보기」를 누른 뒤 갈 곳도 부르는 쪽이 정한다.
  */
-export function WordContent({ word, examples }: { word: Word; examples: readonly string[] }) {
+export function WordContent({ word, examples, onMore }: { word: Word; examples: readonly string[]; onMore: () => void }) {
   const palette = usePalette();
   return (
     <>
       <Text
+        testID="word-title"
         accessibilityRole="header"
         maxFontSizeMultiplier={DISPLAY_FONT_SCALE}
         style={{ marginTop: SPACE.xl, marginBottom: SPACE.sm, fontSize: FONT.display, fontWeight: "900", letterSpacing: -1.5 }}
@@ -55,6 +58,10 @@ export function WordContent({ word, examples }: { word: Word; examples: readonly
           <Text>{word.origin}</Text>
         </View>
       )}
+
+      <View style={{ marginTop: SPACE.xl }}>
+        <Button testID="story-more" kind="secondary" label={STORY_COPY.more} accessibilityHint="출처까지 담긴 단어 이야기를 열어요" onPress={onMore} />
+      </View>
     </>
   );
 }

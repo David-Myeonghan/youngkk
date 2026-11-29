@@ -23,10 +23,12 @@ export type TopBar =
 /**
  * 화면의 몸통. 보통은 children 을 스크롤되는 내용으로 감싼다. 줄이 많은 목록은 list 로 스스로 스크롤되는 목록(FlatList)을
  * 돌려준다 — 목록을 ScrollView 안에 넣으면 줄을 다 한꺼번에 그린다. 어느 쪽이든 여백(안전 영역 · 좌우 · 위아래)은 이 틀이 정한다.
+ * fill 은 스스로 스크롤하는 웹뷰처럼 안전 영역 안을 여백 없이 꽉 채우는 몸통이다.
  */
 export type ScreenBody =
-  | { children: ReactNode; list?: never }
-  | { list: (contentContainerStyle: StyleProp<ViewStyle>) => ReactElement; children?: never };
+  | { children: ReactNode; list?: never; fill?: never }
+  | { list: (contentContainerStyle: StyleProp<ViewStyle>) => ReactElement; children?: never; fill?: never }
+  | { fill: ReactNode; children?: never; list?: never };
 
 export type ScreenProps = ScreenBody & {
   /** 화면 아래에 붙는 버튼 자리. 내용이 길어도 스크롤되지 않고 홈 표시줄(탭 안이면 탭 막대) 위에 남는다. */
@@ -123,7 +125,7 @@ export function Screen(props: ScreenProps) {
             .with({ kind: "back" }, ({ title }) => (
               <View style={{ flex: 1, alignItems: "center" }}>
                 {title !== null && (
-                  <Text accessibilityRole="header" numberOfLines={1} style={{ fontSize: FONT.md, fontWeight: "700" }}>
+                  <Text testID="screen-title" accessibilityRole="header" numberOfLines={1} style={{ fontSize: FONT.md, fontWeight: "700" }}>
                     {title}
                   </Text>
                 )}
@@ -135,7 +137,9 @@ export function Screen(props: ScreenProps) {
         </View>
       )}
       {topBar === undefined && corner !== undefined && <View style={[barRow, { justifyContent: "flex-end" }]}>{corner}</View>}
-      {props.list !== undefined ? (
+      {props.fill !== undefined ? (
+        <View style={{ flex: 1, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: footer === undefined ? bottom : 0 }}>{props.fill}</View>
+      ) : props.list !== undefined ? (
         props.list(contentContainerStyle)
       ) : (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={contentContainerStyle}>
