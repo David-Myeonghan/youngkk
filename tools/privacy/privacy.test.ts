@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EVENT_NAMES } from "../../quiz-core/events";
 import { PRIVACY_CONTACT, PRIVACY_CONTACT_PLACEHOLDER } from "./contact";
@@ -65,13 +65,22 @@ describe("방침이 코드와 맞는다", () => {
     for (const name of EVENT_NAMES) expect(text).toContain(name);
   });
 
-  it("기기에 저장하는 키를 전부 적었다 (web/src · quiz-state · telemetry 어디든 yk. 키를 더하고 방침을 안 고치면 빨개진다)", () => {
-    const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "web/src", "quiz-state", "telemetry"], { cwd: root, encoding: "utf8" })
+  it("기기에 저장하는 키를 전부 적었다 (web/src · app/src · quiz-state · telemetry 어디든 yk. 키를 더하고 방침을 안 고치면 빨개진다)", () => {
+    const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "web/src", "app/src", "quiz-state", "telemetry"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
     const inCode = new Set(files.flatMap((f) => storageKeysIn(read(f))));
     const inPolicy = new Set(text.match(/yk\.[a-z0-9-]+(?:\.[a-z0-9-]+)*/g) ?? []);
-    expect([...inCode].sort()).toEqual(["yk.anon.v1", "yk.completed.v1", "yk.events.v1", "yk.progress.v1", "yk.round-flags.v1"]);
+    expect([...inCode].sort()).toEqual([
+      "yk.anon.v1",
+      "yk.completed.v1",
+      "yk.consent.usage.v1",
+      "yk.events.v1",
+      "yk.history.v1",
+      "yk.progress.v1",
+      "yk.round-flags.v1",
+      "yk.words.v1",
+    ]);
     expect([...inPolicy].sort()).toEqual([...inCode].sort());
   });
 
@@ -128,6 +137,90 @@ describe("정적 페이지가 Worker 설정과 부딪히지 않는다", () => {
   it("모르는 주소를 앱으로 돌리지 않고, 방침 파일은 web/public 에서 정적 파일로 나간다", () => {
     expect(wrangler).not.toMatch(/not_found_handling/);
     expect(OUTPUTS.html).toBe(join(root, "web", "public", "privacy", "index.html"));
+  });
+});
+
+describe("배포가 도는 조건 (deploy.yml 의 on.push.paths)", () => {
+  // 배포되는 것을 만드는 코드의 출발점: Next 가 묶는 폴더, Worker 진입점과 설정 파일,
+  // 그리고 배포 잡이 직접 돌리는 스크립트(설정 검사 · 묶기, 문의처 검사, staging 확인 목록).
+  const ENTRIES = [
+    "web/app",
+    "web/src",
+    "web/server",
+    "web/worker.ts",
+    "web/next.config.ts",
+    "web/open-next.config.ts",
+    "web/smoke",
+    "registry/cli-check.ts",
+    "registry/cli-build.ts",
+    "tools/privacy/cli.ts",
+  ];
+  // import 를 따라가서는 보이지 않지만 바뀌면 배포가 달라지는 것.
+  const NOT_IMPORTED: Record<string, string> = {
+    "config/**": "npm run build 가 파일로 읽어 웹 정적 파일(설정 JSON)로 묶는다",
+    "schema/**": "registry/schema.ts 가 파일로 읽어 설정 검사의 기준으로 쓴다",
+    "scripts/ci/**": "배포 잡의 run 단계가 wrangler 를 이 스크립트로 부른다",
+    "package.json": "작업 공간과 npm 스크립트(check · build)를 정한다",
+    "package-lock.json": "npm ci 가 까는 의존성 판을 정한다",
+    ".github/workflows/deploy.yml": "배포 절차 자체",
+  };
+
+  const pushPaths = (): string[] => {
+    const yml = read(".github", "workflows", "deploy.yml");
+    const block = yml.slice(yml.indexOf("\n    paths:\n"), yml.indexOf("\n  workflow_dispatch:"));
+    const quoted = [...block.matchAll(/^ {6}- "([^"]+)"$/gm)].map((m) => m[1]);
+    // 따옴표 모양이 다른 줄은 위 정규식이 못 읽는다. 못 읽은 줄이 있으면 아래 시험들이 그 폴더를 놓치므로 여기서 멈춘다.
+    const listed = [...block.matchAll(/^ {6}- /gm)].length;
+    if (quoted.length !== listed) throw new Error(`deploy.yml 의 paths ${listed}줄 가운데 ${quoted.length}줄만 읽었어요. 큰따옴표로 적어 주세요.`);
+    return quoted;
+  };
+  const covers = (pattern: string, file: string) => (pattern.endsWith("/**") ? file.startsWith(pattern.slice(0, -2)) : file === pattern);
+
+  // web/tsconfig.json 의 별칭(@yk/…)도 따라간다. 별칭을 바꿔도 이 시험이 따로 고칠 곳이 없게 거기서 읽는다.
+  const aliases = Object.entries(JSON.parse(read("web", "tsconfig.json")).compilerOptions.paths as Record<string, string[]>).map(
+    ([from, [to]]) => ({ prefix: from.replace(/\*$/, ""), target: join("web", to.replace(/\*$/, "")) }),
+  );
+  const isFile = (path: string) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
+  const resolveImport = (from: string, spec: string): string | null => {
+    const alias = aliases.find((a) => spec.startsWith(a.prefix));
+    if (alias === undefined && !spec.startsWith(".")) return null;
+    const base = alias ? join(alias.target, spec.slice(alias.prefix.length)) : join(dirname(from), spec);
+    const found = [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")].find(isFile);
+    // OpenNext 가 빌드 때 만드는 파일(web/.open-next)은 빌드 전에는 없다. 그 밖에 못 찾으면 시험이 빠뜨린 것이라 던진다.
+    if (found === undefined && !base.includes(".open-next")) throw new Error(`${from} 의 import "${spec}" 를 찾지 못했다`);
+    return found ?? null;
+  };
+  const importClosure = (): string[] => {
+    const listed = execFileSync("git", ["ls-files", "-co", "--exclude-standard", ...ENTRIES], { cwd: root, encoding: "utf8" })
+      .split("\n")
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
+    const seen = new Set<string>();
+    const queue = [...listed];
+    while (queue.length > 0) {
+      const file = queue.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      if (!/\.tsx?$/.test(file)) continue;
+      for (const m of read(file).matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)) {
+        const next = resolveImport(file, m[1]);
+        if (next !== null) queue.push(next);
+      }
+    }
+    return [...seen].sort();
+  };
+
+  it("배포되는 코드가 web/ 밖에서 가져오는 파일은 모두 paths 에 걸린다 (지원 페이지 문구만 바꿔도 배포가 돈다)", () => {
+    const paths = pushPaths();
+    const closure = importClosure();
+    expect(closure).toContain("tools/support/contact.ts");
+    expect(closure.filter((f) => !paths.some((p) => covers(p, f)))).toEqual([]);
+    for (const p of Object.keys(NOT_IMPORTED)) expect(paths).toContain(p);
+  });
+
+  it("paths 에는 배포를 바꾸는 것만 있다 (배포에 안 쓰는 폴더를 넣으면 빨개진다)", () => {
+    const closure = importClosure();
+    const unused = pushPaths().filter((p) => !(p in NOT_IMPORTED) && !closure.some((f) => covers(p, f)));
+    expect(unused).toEqual([]);
   });
 });
 
