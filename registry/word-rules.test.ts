@@ -100,6 +100,9 @@ describe("사람 · 제보 출처: 서로 다른 사이트의 https 주소 둘 �
   test("어느 사이트든 /@계정 주소는 개인정보로 막는다", () => {
     expect(rules({ sources: ["https://www.threads.net/@kim_01", "https://news.example/b"] })).toEqual(["개인정보"]);
   });
+  test("@ 를 %40 으로 적은 계정 주소도 개인정보로 막는다", () => {
+    expect(rules({ sources: ["https://www.threads.net/%40kim_01", "https://news.example/b"] })).toEqual(["개인정보"]);
+  });
   test("어느 사이트든 주소에 계정 정보(user:pass@)가 있으면 개인정보로 막는다", () => {
     expect(rules({ sources: ["https://kim:pw@blog.example/a", "https://news.example/b"] })).toEqual(["개인정보"]);
   });

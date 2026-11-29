@@ -199,7 +199,10 @@ function contentUrlOk(u: string): boolean {
   try { url = new URL(u); } catch { return false; }
   if (url.username || url.password) return false;
   const host = url.hostname.replace(/^(www|m)\./, ""); const p = url.pathname;
-  if (p.includes("/@")) return false;
+  // `%40` 으로 적은 `@` 도 같은 계정 경로다. 풀 수 없는 인코딩은 주소로 받지 않는다.
+  let decodedPath: string;
+  try { decodedPath = decodeURIComponent(p); } catch { return false; }
+  if (decodedPath.includes("/@")) return false;
   if (host === "youtube.com") return (p === "/watch" && !!url.searchParams.get("v")) || /^\/shorts\/[\w-]{11}\/?$/.test(p);
   if (host === "youtu.be") return /^\/[\w-]{11}\/?$/.test(p);
   if (host === "instagram.com") return /^\/(p|reel)\/[\w-]+\/?$/.test(p);
