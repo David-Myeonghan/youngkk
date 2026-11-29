@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BASE, clearWords, putWord, sampleWord, setStatus } from "../test/words-kit";
-import { readPublicWord, readPublicWords, wordsResponse } from "./words";
+import { WEAK_ETAG } from "./etag";
+import { readPublicWords, wordsResponse } from "./words";
 
 const CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
@@ -24,14 +25,13 @@ describe("GET /words.<로케일>.json", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("application/json");
     expect(res.headers.get("Cache-Control")).toBe(CACHE_CONTROL);
-    expect(res.headers.get("ETag")).toMatch(/^W\/"[0-9a-f]{16}"$/);
+    expect(res.headers.get("ETag")).toMatch(WEAK_ETAG);
     expect(await res.json()).toEqual({ locale: "ko-KR", count: 0, words: [] });
   });
 
   it("초안은 공개 응답에 없다", async () => {
     expect((await putWord(sampleWord())).status).toBe(201);
     expect(await body()).toEqual({ locale: "ko-KR", count: 0, words: [] });
-    expect(await readPublicWord(env, "ko-KR", "gatsaeng")).toBeNull();
   });
 
   it("게시하면 공개 칸만 나온다", async () => {
@@ -42,9 +42,6 @@ describe("GET /words.<로케일>.json", () => {
       locale: "ko-KR",
       count: 1,
       words: [{ id: w.id, word: w.word, meaning: w.meaning, examples: w.examples, origin: w.origin, funnyWrong: w.funnyWrong, addedAt: w.addedAt }],
-    });
-    expect(await readPublicWord(env, "ko-KR", "gatsaeng")).toEqual({
-      id: w.id, word: w.word, meaning: w.meaning, examples: w.examples, origin: w.origin, funnyWrong: w.funnyWrong, addedAt: w.addedAt, sources: w.sources,
     });
   });
 
@@ -61,7 +58,6 @@ describe("GET /words.<로케일>.json", () => {
     await publish("gatsaeng");
     expect((await setStatus(["gatsaeng"], "retired")).status).toBe(200);
     expect((await body()).count).toBe(0);
-    expect(await readPublicWord(env, "ko-KR", "gatsaeng")).toBeNull();
   });
 
   it("count 는 게시된 수이고 id 순이다. 다른 로케일과 초안은 섞이지 않는다", async () => {

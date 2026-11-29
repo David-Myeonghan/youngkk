@@ -97,6 +97,15 @@ describe("사람 · 제보 출처: 서로 다른 사이트의 https 주소 둘 �
   test("플랫폼의 계정 주소는 여전히 개인정보로 막는다", () => {
     expect(rules({ sources: ["https://www.youtube.com/@someone", "https://news.example/b"] })).toEqual(["개인정보"]);
   });
+  test("어느 사이트든 /@계정 주소는 개인정보로 막는다", () => {
+    expect(rules({ sources: ["https://www.threads.net/@kim_01", "https://news.example/b"] })).toEqual(["개인정보"]);
+  });
+  test("어느 사이트든 주소에 계정 정보(user:pass@)가 있으면 개인정보로 막는다", () => {
+    expect(rules({ sources: ["https://kim:pw@blog.example/a", "https://news.example/b"] })).toEqual(["개인정보"]);
+  });
+  test("모르는 사이트의 평범한 글 주소는 통과", () => {
+    expect(problems({ sources: ["https://blog.example/2026/11/gatsaeng", "https://news.example/b?id=3"] })).toEqual([]);
+  });
 });
 
 describe("자동 수집 출처: 지금 규칙 그대로(유튜브 · 인스타그램 · 틱톡 가운데 서로 다른 둘, 콘텐츠 주소만)", () => {

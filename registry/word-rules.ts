@@ -12,6 +12,9 @@ export interface Word {
   addedBy: "auto" | "human" | "report"; addedAt: string; status: WordStatus;
 }
 
+/** 웹 · 앱에 내주는 칸만 남긴 단어. 출처 · 상태 · 등록한 쪽은 밖으로 나가지 않는다. */
+export interface PublicWord { id: string; word: string; meaning: string; examples: string[]; origin?: string; funnyWrong: string[]; addedAt: string }
+
 export interface RuleProblem { rule: "형식" | "출처" | "금지어" | "퀴즈" | "개인정보"; message: string }
 
 const WORD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -207,9 +210,9 @@ export function piiProblems(word: Word): RuleProblem[] {
   const out: RuleProblem[] = [];
   const texts = [word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(t => t.normalize("NFKC"));
   for (const [name, re] of PII) if (texts.some(t => re.test(t))) out.push({ rule: "개인정보", message: `${name} 들어 있음` });
-  // 플랫폼 주소는 사람 계정으로 이어지기 쉬워 콘텐츠 주소만 받는다.
+  // 출처가 사람 계정을 가리키지 않게 한다. 계정 정보(user:pass@)와 /@계정 경로는 어느 사이트든 막고,
+  // 플랫폼(유튜브 · 인스타그램 · 틱톡)은 콘텐츠 주소 모양까지 본다.
   for (const u of word.sources) {
-    if (!PLATFORMS.has(platformOf(u))) continue;
     if (!contentUrlOk(u)) out.push({ rule: "개인정보", message: `콘텐츠 주소만 허용(계정 주소 금지): ${u}` });
   }
   return out;

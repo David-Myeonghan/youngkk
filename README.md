@@ -6,13 +6,13 @@
 ## 아직 없는 것
 
 - 배포된 곳이 없다. 배포 워크플로는 있지만 아직 한 번도 성공하지 못했다.
-- 게시된 단어가 0개다(`words/ko-KR/`는 비어 있다).
+- 게시된 단어가 0개다. 단어는 D1의 `words` 표에 두는데(아래 「단어」), 아직 게시한 단어가 없다.
 - 자동 수집은 없다. 광고(기본 꺼짐)와 월요일 알림은 안드로이드 에뮬레이터와 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
 - 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자와 Expo 프로젝트는 아직 정하지 않았고(도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`로 정했다), 아이콘과 스플래시는 자리표시다. 남은 순서는 `docs/release.md`.
 
 ## 폴더
 
-- `words/` 게시 단어. PR로만 추가한다.
+- `words/` 예전 단어 파일 자리(비어 있다). 여기에 파일을 올리는 PR은 검사만 돌고 아무것도 게시하지 않는다. 단어는 D1의 `words` 표에 있다(아래 「단어」).
 - `config/` 원격 설정(`remote/ko-KR.json`). 금칙어는 등록 도구와 서버가 같이 쓰도록 `registry/banned.ts`에 둔다.
 - `schema/` 단어와 설정의 JSON 스키마.
 - `registry/` 단어 등록 검사 · 묶기 · `add-word`(TypeScript).
@@ -27,6 +27,16 @@
 - `scripts/` CI용 스크립트.
 - `docs/` 과정 기록과 출시 준비(`release.md`, `device-checklist.md`, `store/`, `privacy.md`). 시작은 `docs/README.md`.
 - `.github/workflows/` 검사 · 테스트 · 배포 · D1 만들기.
+
+## 단어
+
+단어는 D1의 `words` 표에 있다. 관리 API로만 바꾸고, 요청에는 `Authorization: Bearer <ADMIN_TOKEN>`이 있어야 한다.
+
+- `PUT /api/admin/words`에 `{ "word": … }`를 보내면 새 단어는 초안(`draft`)으로 들어간다. 있던 단어는 내용만 바뀌고 상태는 그대로다. 형식과 규칙은 `registry/word-rules.ts`가 본다.
+- `POST /api/admin/words/status`에 `{ "locale", "ids", "status" }`를 보내 `active`로 바꾸면 게시되고, `retired`로 바꾸면 내려간다.
+- `GET /api/admin/words?locale=ko-KR&status=all`은 목록이다(`draft` · `active` · `retired`로 거를 수 있다).
+
+웹과 앱은 `/words.ko-KR.json`에서 게시된(`active`) 단어만 받는다. 이 응답은 요청마다 표에서 읽으므로 게시에 배포가 필요 없다.
 
 ## 로컬에서 돌리기
 

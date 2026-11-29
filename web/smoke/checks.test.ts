@@ -122,6 +122,9 @@ describe("확인 목록", () => {
     it("캐시 머리말이 다르면 실패", async () => {
       expect(await wordsError(words({ headers: { "cache-control": "public, max-age=31536000" } }))).toContain("cache-control");
     });
+    it("ETag 가 서버가 만드는 약한 모양이 아니면(정적 파일의 강한 ETag) 실패", async () => {
+      expect(await wordsError(words({ headers: { etag: '"0123456789abcdef0123456789abcdef"' } }))).toContain("ETag");
+    });
     it("ETag 가 없으면 실패", async () => {
       const noEtag: typeof fetch = async (input, init) => {
         const res = await words({})(input, init);

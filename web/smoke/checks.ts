@@ -2,6 +2,7 @@
 // 같은 목록을 CI 는 staging Worker 에(smoke/run.ts), Playwright 는 로컬 workerd 미리 보기에(e2e/smoke.spec.ts) 돌린다.
 // staging 주소에는 계정의 workers.dev 하위 도메인이 들어 있어 공개 로그에 나가면 안 된다. 그래서 오류 문구에는 경로만 적고,
 // fetch 가 던진 문구에 주소가 섞여 와도 결과에 담기 전에 지운다.
+import { WEAK_ETAG } from "../../api/src/etag";
 import { dayOf } from "../../api/src/time";
 
 export type SmokeContext = { base: string; fetch: typeof fetch; statsToken?: string };
@@ -89,10 +90,12 @@ export const checks: Check[] = [
     name: "words",
     async run(ctx) {
       // DB 에서 그리는 라우트다. 같은 이름의 정적 파일이 남아 있으면 그쪽이 먼저 나가 DB 단어가 안 보인다.
+      // 정적 파일은 Cloudflare 가 강한 ETag 를 달고, 라우트는 약한 ETag(WEAK_ETAG)를 단다. 그 모양으로 둘을 가린다.
       const res = await get(ctx, "/words.ko-KR.json", 200);
       const cacheControl = res.headers.get("cache-control");
       if (cacheControl !== WORDS_CACHE_CONTROL) fail(`GET /words.ko-KR.json: cache-control ${JSON.stringify(cacheControl)} (기대 "${WORDS_CACHE_CONTROL}")`);
-      if (res.headers.get("etag") === null) fail("GET /words.ko-KR.json: ETag 가 없음");
+      const etag = res.headers.get("etag");
+      if (etag === null || !WEAK_ETAG.test(etag)) fail(`GET /words.ko-KR.json: ETag ${JSON.stringify(etag)} 가 서버가 만드는 약한 ETag 모양이 아님(정적 파일이 라우트를 가렸을 수 있음)`);
       const body = (await res.json().catch(() => null)) as { locale?: unknown; count?: unknown; words?: unknown } | null;
       if (body?.locale !== "ko-KR") fail(`GET /words.ko-KR.json: locale ${JSON.stringify(body?.locale)} (기대 "ko-KR")`);
       if (!Array.isArray(body.words)) fail("GET /words.ko-KR.json: words 가 목록이 아님");

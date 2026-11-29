@@ -1,5 +1,5 @@
 import type { Word } from "./types";
-export interface PublicWord { id: string; word: string; meaning: string; examples: string[]; origin?: string; funnyWrong: string[]; addedAt: string }
+import type { PublicWord } from "./word-rules";
 export function buildLocale(words: Word[], locale: string) {
   const list: PublicWord[] = words
     .filter(w => w.locale === locale && w.status === "active")

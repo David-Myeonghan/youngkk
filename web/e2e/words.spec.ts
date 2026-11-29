@@ -1,6 +1,7 @@
 // /words.ko-KR.json 은 정적 파일이 아니라 DB 를 읽는 라우트다. 다른 시험처럼 가짜로 막지 않고 로컬 미리 보기의 진짜 응답을 본다.
 // 관리 API 로 넣은 단어가 바로 보이면, 같은 이름의 정적 파일에 가려지지도 빌드 때 굳지도 않은 것이다.
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { WEAK_ETAG } from "../../api/src/etag";
 import { sampleWord } from "../../registry/testkit";
 import { E2E_ADMIN_TOKEN } from "../playwright.config";
 
@@ -34,7 +35,7 @@ test("관리 API 로 게시한 단어가 /words.ko-KR.json 에 바로 나오고,
   const res = await request.get("/words.ko-KR.json");
   expect(res.headers()["cache-control"]).toBe("public, max-age=0, must-revalidate");
   const etag = res.headers()["etag"];
-  expect(etag).toMatch(/^W\/"[0-9a-f]{16}"$/);
+  expect(etag).toMatch(WEAK_ETAG);
   const again = await request.get("/words.ko-KR.json", { headers: { "If-None-Match": etag } });
   expect(again.status()).toBe(304);
 
