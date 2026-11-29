@@ -1,9 +1,8 @@
 import type { EventName } from "@yk/quiz-core/events";
-import { isNew } from "@yk/quiz-core/round";
 import type { Word } from "@yk/quiz-core/types";
+import { roundStartProps } from "@yk/telemetry/props";
 import type { PropValue } from "@yk/telemetry/queue";
 import type { KeyValue, Progress } from "@yk/quiz-state/progress";
-import { roundDay } from "@yk/quiz-state/session";
 import { FUNNY_WRONG, loadRoundFlags, saveRoundFlags, type RoundFlags } from "./variants";
 
 export interface RoundTrackerDeps {
@@ -33,10 +32,7 @@ export function createRoundTracker(deps: RoundTrackerDeps) {
         flags = decide(roundId);
         saveRoundFlags(store, flags);
       }
-      const day = roundDay(progress);
-      const ids = new Set(progress.wordIds);
-      const newCount = words.filter((w) => ids.has(w.id) && isNew(w, day)).length;
-      deps.track("round_start", { size: progress.wordIds.length, newCount, resumed });
+      deps.track("round_start", roundStartProps(progress, words, resumed));
       if (flags?.variant) deps.expose(FUNNY_WRONG, flags.variant);
     },
   };
