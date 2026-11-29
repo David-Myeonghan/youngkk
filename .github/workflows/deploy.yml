@@ -1,6 +1,9 @@
 name: deploy
 # main 에 합쳐지면 게시한다. 웹 파일 · 단어 · 설정 · API 가 Worker 하나로 같이 올라간다.
+# 관문: 한 번 빌드한 것을 staging Worker(yeongkk-staging)에 먼저 올려 확인 목록(web/smoke)을 돌리고, 통과해야 같은 빌드를 실서버에 올린다.
+# 손으로 돌리면(workflow_dispatch) 어느 브랜치든 staging 까지만 간다. 실서버는 main 에서만.
 # PR 의 코드는 여기서 돌지 않는다(push 와 손으로 돌리기만). 비밀값은 Cloudflare 를 부르는 단계에만 준다.
+# staging 주소에는 계정의 workers.dev 하위 도메인이 들어 있다. 출력에서 뽑자마자 ::add-mask:: 로 가리고, 파일로만 넘긴다.
 on:
   push:
     branches: [main]
@@ -23,8 +26,111 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  deploy:
-    # if 와 environment 는 이 파일이 main 밖에서 돌지 못하게 막는다.
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: 개인정보 문의처가 채워졌는지 확인
+        run: npx tsx tools/privacy/cli.ts --require-contact
+      - run: npm run check
+      - run: npm run build
+      # 단어 · 설정 JSON 은 정적 파일로 나간다. Next 빌드가 public/ 을 묶기 전에 넣는다.
+      - name: 단어 · 설정을 웹 폴더로
+        run: cp dist/*.json web/public/
+      - run: npm run cf:build -w web
+      # 실서버 잡은 다시 빌드하지 않고 이것을 받아 올린다. staging 에서 확인한 것과 같은 빌드가 나가게 한다.
+      # 올리기(wrangler deploy)가 .open-next 안에 캐시 파일을 더 쓰므로, 손대기 전에 넘긴다.
+      - name: 빌드 결과 넘기기
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-next
+          path: web/.open-next
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - name: staging DB 찾기 (없으면 만들기)
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # 목록 JSON 은 화면에 내지 않고 jq 로 아이디만 꺼낸다.
+          find_id() { npm exec --no -- wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="yeongkk-staging") | .uuid'; }
+          id="$(find_id || true)"
+          if [ -z "$id" ]; then
+            ../scripts/ci/wrangler-quiet.sh d1 create yeongkk-staging --location apac
+            id="$(find_id)"
+          fi
+          [ -n "$id" ] || { echo "::error::staging DB 의 아이디를 찾지 못했습니다."; exit 1; }
+          # 자리 표시는 env.staging 에만 있다. 이 실행의 작업 폴더에서만 바꾸고 커밋하지 않는다.
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.jsonc
+          if grep -q '00000000-0000-0000-0000-000000000000' wrangler.jsonc; then
+            echo "::error::web/wrangler.jsonc 의 staging 자리 표시를 바꾸지 못했습니다."
+            exit 1
+          fi
+          echo "staging DB 준비됨"
+      - name: staging 표 바꾸기 (D1 마이그레이션)
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk-staging --env staging --remote
+      # 통계 토큰은 실행마다 새로 만든다. 저장소 비밀값(실서버 토큰)을 staging 에 쓰지 않는다.
+      # 출력은 파일에 받아 주소를 뽑고 가린 뒤에야 wrangler-quiet 걸러내기를 거쳐 화면에 낸다.
+      - name: staging 에 올리기
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          umask 077
+          secrets_file="$RUNNER_TEMP/staging-secrets.json"
+          out="$RUNNER_TEMP/staging-deploy.out"
+          trap 'rm -f "$secrets_file" "$out"' EXIT
+          token="$(openssl rand -hex 16)"
+          echo "::add-mask::$token"
+          printf '%s' "$token" > "$RUNNER_TEMP/stats-token"
+          jq -n --arg t "$token" '{STATS_TOKEN: $t}' > "$secrets_file"
+          code=0
+          npm exec --no -- wrangler deploy --env staging --secrets-file "$secrets_file" > "$out" 2>&1 || code=$?
+          rm -f "$secrets_file"
+          url="$(grep -aoE 'https://yeongkk-staging\.[A-Za-z0-9-]+\.workers\.dev' "$out" | head -1 || true)"
+          if [ -n "$url" ]; then
+            sub="${url#https://yeongkk-staging.}"
+            sub="${sub%.workers.dev}"
+            echo "::add-mask::$sub"
+            printf '%s' "$url" > "$RUNNER_TEMP/base-url"
+          fi
+          ../scripts/ci/wrangler-quiet.sh --yk-filter "$code" < "$out"
+          [ "$code" -eq 0 ] || exit "$code"
+          [ -n "$url" ] || { echo "::error::올린 주소를 찾지 못했습니다(workers.dev 하위 주소가 꺼져 있을 수 있습니다)."; exit 1; }
+      - name: staging 이 뜰 때까지 기다리기
+        run: |
+          base="$(cat "$RUNNER_TEMP/base-url")"
+          start=$(date +%s)
+          code=""
+          for i in $(seq 1 60); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/api/health" || true)"
+            [ "$code" = "200" ] && { echo "뜸: $(( $(date +%s) - start ))초 ($i 번째)"; exit 0; }
+            sleep 2
+          done
+          echo "::error::120초 안에 뜨지 않았습니다(마지막 상태 $code)."
+          exit 1
+      - name: staging 확인 목록
+        working-directory: web
+        run: npx tsx smoke/run.ts --base-file "$RUNNER_TEMP/base-url" --stats-token-file "$RUNNER_TEMP/stats-token"
+      - name: 주소 · 토큰 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/base-url" "$RUNNER_TEMP/stats-token"
+
+  production:
+    needs: staging
+    # if 와 environment 는 실서버 올리기가 main 밖에서 돌지 못하게 막는다.
     # 비밀값은 지금 저장소 단계에 있어서, 환경 production 은 비밀값을 지켜 주지 않는다. 값을 환경으로 옮겨야 지켜진다.
     if: github.ref == 'refs/heads/main'
     environment: production
@@ -35,21 +141,24 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
-      - name: DB 가 만들어졌는지 확인
-        run: |
-          if grep -q '00000000-0000-0000-0000-000000000000' web/wrangler.jsonc; then
-            echo "::error::web/wrangler.jsonc 의 database_id 가 자리 표시 값입니다. d1-create 워크플로를 돌리고 그 값을 넣으세요."
-            exit 1
-          fi
       - run: npm ci
-      - name: 개인정보 문의처가 채워졌는지 확인
-        run: npx tsx tools/privacy/cli.ts --require-contact
-      - run: npm run check
-      - run: npm run build
-      # 단어 · 설정 JSON 은 정적 파일로 나간다. Next 빌드가 public/ 을 묶기 전에 넣는다.
-      - name: 단어 · 설정을 웹 폴더로
-        run: cp dist/*.json web/public/
-      - run: npm run cf:build -w web
+      # env.staging 의 자리 표시는 일부러 남겨 둔 것이라 파일 전체가 아니라 실서버 설정의 값만 본다.
+      - name: DB 가 만들어졌는지 확인
+        working-directory: web
+        run: |
+          node --no-deprecation --input-type=module -e '
+            import { unstable_readConfig } from "wrangler";
+            const db = unstable_readConfig({ config: "wrangler.jsonc" }).d1_databases.find((d) => d.binding === "DB");
+            if (!db || !db.database_id || db.database_id === "00000000-0000-0000-0000-000000000000") {
+              console.log("::error::web/wrangler.jsonc 의 database_id 가 자리 표시 값입니다. d1-create 워크플로를 돌리고 그 값을 넣으세요.");
+              process.exit(1);
+            }
+          '
+      - name: staging 에서 확인한 빌드 받기
+        uses: actions/download-artifact@v4
+        with:
+          name: open-next
+          path: web/.open-next
       - name: 표 바꾸기 (D1 마이그레이션)
         working-directory: web
         env:
@@ -57,7 +166,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk --remote
       # web/ 에서 wrangler deploy 를 부르면 wrangler 가 OpenNext 프로젝트로 알아보고 opennextjs-cloudflare deploy 로 넘긴다.
-      # 그쪽이 미리 만든 화면을 정적 파일 캐시에 채운 뒤 올린다.
+      # 그쪽은 빌드하지 않고 .open-next 를 그대로 올린다(미리 만든 화면을 정적 파일 캐시에 채운 뒤).
       - name: 올리기
         working-directory: web
         env:

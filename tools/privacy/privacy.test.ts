@@ -155,13 +155,15 @@ describe("배포 전 문의처 검사", () => {
     expect(lines).toEqual([]);
   });
 
-  it("deploy.yml 이 D1 확인과 npm ci 다음, 검사 · 빌드 · 올리기 앞에서 이 검사를 부른다", () => {
+  it("deploy.yml 이 npm ci 다음, 검사 · 빌드 · 올리기(staging · 실서버) 앞에서 이 검사를 부르고, 실서버 올리기 앞에서 D1 을 확인한다", () => {
     const yml = read(".github", "workflows", "deploy.yml");
     const at = (needle: string) => yml.indexOf(needle);
-    expect(at("DB 가 만들어졌는지 확인")).toBeGreaterThan(0);
-    expect(at("tools/privacy/cli.ts --require-contact")).toBeGreaterThan(at("npm ci"));
-    expect(at("npm ci")).toBeGreaterThan(at("DB 가 만들어졌는지 확인"));
-    expect(at("npm run check")).toBeGreaterThan(at("tools/privacy/cli.ts --require-contact"));
-    expect(at("wrangler-quiet.sh deploy")).toBeGreaterThan(at("tools/privacy/cli.ts --require-contact"));
+    const contact = at("tools/privacy/cli.ts --require-contact");
+    expect(at("npm ci")).toBeGreaterThan(0);
+    expect(contact).toBeGreaterThan(at("npm ci"));
+    expect(at("npm run check")).toBeGreaterThan(contact);
+    expect(at("wrangler deploy --env staging")).toBeGreaterThan(contact);
+    expect(at("DB 가 만들어졌는지 확인")).toBeGreaterThan(contact);
+    expect(at("wrangler-quiet.sh deploy")).toBeGreaterThan(at("DB 가 만들어졌는지 확인"));
   });
 });
