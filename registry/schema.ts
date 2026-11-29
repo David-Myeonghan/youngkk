@@ -15,4 +15,5 @@ export function schemaValidator(schemaFile: string): (data: unknown) => SchemaRe
   };
 }
 
+/** 단어 스키마의 ajv 판정. 실제 검사는 word-rules.ts 의 parseWord 가 하고, 이것은 둘이 같은지 보는 시험의 기준이다. */
 export const validateWordSchema = schemaValidator("word.schema.json");

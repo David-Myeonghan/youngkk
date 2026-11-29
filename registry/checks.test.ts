@@ -38,7 +38,7 @@ test("플랫폼 판별", () => {
   expect(platformOf("not a url")).toBe("invalid");
 });
 test("같은 플랫폼 주소 2개는 실패", () => {
-  const w = sampleWord({ sources: ["https://youtu.be/a", "https://youtu.be/b"] });
+  const w = sampleWord({ addedBy: "auto", sources: ["https://youtu.be/a", "https://youtu.be/b"] });
   expect(checkSources([{ path: "p", word: w }]).length).toBe(1);
 });
 test("서로 다른 플랫폼 2개면 통과", () => {
@@ -86,7 +86,8 @@ test("봇 PR 이 words/ 밖을 바꾸면 실패", () => {
 test("사람 PR 은 범위 제한 없음", () => expect(checkScope(["registry/checks.ts"], ["words/ko-KR/x.json"], false)).toEqual([]));
 
 // ---- 리뷰 반영 ----
-const src = (sources: string[]) => checkSources([{ path: "p", word: sampleWord({ sources }) }]);
+// 플랫폼 규칙은 자동 수집에만 건다. 사람이 넣은 단어의 출처 규칙은 word-rules.test.ts 가 본다.
+const src = (sources: string[]) => checkSources([{ path: "p", word: sampleWord({ addedBy: "auto", sources }) }]);
 test("허용 안 된 출처는 실패", () => {
   for (const s of [
     ["https://youtu.be/dQw4w9WgXcQ", "https://x.com/kim_01"],

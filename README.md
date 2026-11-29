@@ -13,7 +13,7 @@
 ## 폴더
 
 - `words/` 게시 단어. PR로만 추가한다.
-- `config/` 금칙어(`ko-KR/banned.txt`)와 원격 설정(`remote/ko-KR.json`).
+- `config/` 원격 설정(`remote/ko-KR.json`). 금칙어는 등록 도구와 서버가 같이 쓰도록 `registry/banned.ts`에 둔다.
 - `schema/` 단어와 설정의 JSON 스키마.
 - `registry/` 단어 등록 검사 · 묶기 · `add-word`(TypeScript).
 - `quiz-core/` 한 판 구성 · 문제 · 채점 · 실험 배정. 화면 없는 순수 로직.
