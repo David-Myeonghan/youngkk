@@ -11,10 +11,9 @@ declare global {
   type Fetcher = WorkersFetcher;
   type ExecutionContext = WorkersExecutionContext;
 
+  // ASSETS · WORKER_SELF_REFERENCE 는 @opennextjs/cloudflare 가 이미 선언한다. 여기에는 이 앱의 바인딩만 더한다.
   interface CloudflareEnv {
     DB: D1Database;
-    ASSETS: Fetcher;
-    WORKER_SELF_REFERENCE: Fetcher;
     ALLOWED_ORIGINS: string;
     STATS_TOKEN: string;
   }
