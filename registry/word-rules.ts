@@ -1,4 +1,4 @@
-// 단어 한 개의 규칙. 등록 도구(registry/)와 서버(api/)가 같이 쓰므로 node · ajv 에 기대지 않는다.
+// 단어 한 개의 규칙. 단어 명령(tools/words)과 서버(api/)가 같이 쓰므로 node · ajv 에 기대지 않는다.
 // Worker 는 ajv 의 코드 생성(new Function)을 못 돌린다. 그래서 형식은 schema/word.schema.json 과 같은 판정을 손으로 하고,
 // word-rules.test.ts 가 ajv 결과와 맞대어 둘이 어긋나지 않게 묶는다.
 import { match } from "ts-pattern";
