@@ -30,10 +30,10 @@ function errorOf(results: CheckResult[], name: string): string {
 }
 
 describe("확인 목록", () => {
-  it("이름이 겹치지 않고 열 가지(health · home · config · privacy · not-found · missing-static · bad-url · api-not-found · events · stats)를 모두 본다", () => {
+  it("이름이 겹치지 않고 열한 가지(health · home · config · words · privacy · not-found · missing-static · bad-url · api-not-found · events · stats)를 모두 본다", () => {
     const names = checks.map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual(["health", "home", "config", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats"]);
+    expect(names).toEqual(["health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats"]);
   });
 
   it("(가) 전부 맞게 답하면 전부 ok — 토큰이 있으면 통계까지 본다", async () => {
@@ -91,6 +91,46 @@ describe("확인 목록", () => {
     const results = await runChecks(ctx(fakeFetch({ "/%ff": () => ({ status: 500, body: "boom" }) }), FAKE_STATS_TOKEN));
     expect(failed(results)).toEqual(["bad-url"]);
     expect(errorOf(results, "bad-url")).toBe("GET /%ff: 상태 500 (기대 400)");
+  });
+
+  describe("단어 응답", () => {
+    const words = (over: { status?: number; headers?: Record<string, string>; body?: unknown }) =>
+      fakeFetch({
+        "/words.ko-KR.json": () => ({
+          status: over.status ?? 200,
+          headers: { "content-type": "application/json", "cache-control": "public, max-age=0, must-revalidate", etag: 'W/"0123456789abcdef"', ...over.headers },
+          body: JSON.stringify(over.body ?? { locale: "ko-KR", count: 1, words: [{ id: "a" }] }),
+        }),
+      });
+    const wordsError = async (fetchFn: typeof fetch) => errorOf(await runChecks(ctx(fetchFn), only("words")), "words");
+
+    it("200 · { locale: ko-KR, count, words } · 캐시 머리말 · ETag 면 통과", async () => {
+      expect(failed(await runChecks(ctx(words({})), only("words")))).toEqual([]);
+    });
+    it("상태가 200 이 아니면 실패", async () => {
+      expect(await wordsError(words({ status: 503, body: { code: "UNAVAILABLE" } }))).toContain("상태 503");
+    });
+    it("로케일이 다르면 실패", async () => {
+      expect(await wordsError(words({ body: { locale: "en-US", count: 0, words: [] } }))).toContain("locale");
+    });
+    it("count 가 words 의 길이와 다르면 실패", async () => {
+      expect(await wordsError(words({ body: { locale: "ko-KR", count: 2, words: [{ id: "a" }] } }))).toContain("count");
+    });
+    it("words 가 목록이 아니면 실패", async () => {
+      expect(await wordsError(words({ body: { locale: "ko-KR", count: 0 } }))).toContain("words");
+    });
+    it("캐시 머리말이 다르면 실패", async () => {
+      expect(await wordsError(words({ headers: { "cache-control": "public, max-age=31536000" } }))).toContain("cache-control");
+    });
+    it("ETag 가 없으면 실패", async () => {
+      const noEtag: typeof fetch = async (input, init) => {
+        const res = await words({})(input, init);
+        const headers = new Headers(res.headers);
+        headers.delete("etag");
+        return new Response(res.body, { status: res.status, headers });
+      };
+      expect(await wordsError(noEtag)).toContain("ETag");
+    });
   });
 
   it("없는 주소가 화면 HTML(200)로 오면 실패한다", async () => {

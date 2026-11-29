@@ -25,6 +25,12 @@ function defaults(req: FakeRequest, state: { opened: number }): FakeResponse {
       body: '<!DOCTYPE html><html><body><div id="root"></div></body></html>',
     };
   if (route === "GET /config.ko-KR.json") return json(200, { version: 1 });
+  if (route === "GET /words.ko-KR.json")
+    return {
+      status: 200,
+      headers: { "content-type": "application/json", "cache-control": "public, max-age=0, must-revalidate", etag: 'W/"0123456789abcdef"' },
+      body: JSON.stringify({ locale: "ko-KR", count: 0, words: [] }),
+    };
   if (route === "GET /privacy/")
     return { status: 200, headers: { "content-type": "text/html" }, body: "<title>뭔말이야 개인정보 처리방침</title>" };
   if (route === "GET /%ff") return json(400, { code: "BAD_URL" });

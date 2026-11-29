@@ -10,6 +10,8 @@ export type CheckResult = { name: string; ok: true } | { name: string; ok: false
 
 /** `/` 가 받아야 하는 캐시 머리말: 브라우저 · 중간 캐시가 배포 뒤 옛 화면을 붙잡지 않게 매번 다시 묻는다. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
 const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+/** 단어 응답도 매번 다시 묻는다(게시하면 바로 보이게). ETag 로 304 를 받아 본문을 아낀다. */
+const WORDS_CACHE_CONTROL = HTML_CACHE_CONTROL;
 /** 한 요청이 이보다 오래 걸리면 실패로 본다. 멈춘 요청 하나가 CI 를 붙잡지 않게 한다. */
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -81,6 +83,20 @@ export const checks: Check[] = [
         fail("GET /config.ko-KR.json: JSON 이 아님");
       }
       if (typeof value !== "object" || value === null || Array.isArray(value)) fail("GET /config.ko-KR.json: JSON 객체가 아님");
+    },
+  },
+  {
+    name: "words",
+    async run(ctx) {
+      // DB 에서 그리는 라우트다. 같은 이름의 정적 파일이 남아 있으면 그쪽이 먼저 나가 DB 단어가 안 보인다.
+      const res = await get(ctx, "/words.ko-KR.json", 200);
+      const cacheControl = res.headers.get("cache-control");
+      if (cacheControl !== WORDS_CACHE_CONTROL) fail(`GET /words.ko-KR.json: cache-control ${JSON.stringify(cacheControl)} (기대 "${WORDS_CACHE_CONTROL}")`);
+      if (res.headers.get("etag") === null) fail("GET /words.ko-KR.json: ETag 가 없음");
+      const body = (await res.json().catch(() => null)) as { locale?: unknown; count?: unknown; words?: unknown } | null;
+      if (body?.locale !== "ko-KR") fail(`GET /words.ko-KR.json: locale ${JSON.stringify(body?.locale)} (기대 "ko-KR")`);
+      if (!Array.isArray(body.words)) fail("GET /words.ko-KR.json: words 가 목록이 아님");
+      if (body.count !== body.words.length) fail(`GET /words.ko-KR.json: count ${JSON.stringify(body.count)} ≠ words ${body.words.length}개`);
     },
   },
   {

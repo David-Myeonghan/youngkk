@@ -41,9 +41,10 @@ jobs:
         run: npx tsx tools/privacy/cli.ts --require-contact
       - run: npm run check
       - run: npm run build
-      # 단어 · 설정 JSON 은 정적 파일로 나간다. Next 빌드가 public/ 을 묶기 전에 넣는다.
-      - name: 단어 · 설정을 웹 폴더로
-        run: cp dist/*.json web/public/
+      # 설정 JSON 은 정적 파일로 나간다. Next 빌드가 public/ 을 묶기 전에 넣는다.
+      # 단어는 D1 에서 /words.<로케일>.json 라우트가 준다. 같은 이름의 정적 파일은 그 라우트를 가리므로 넣지 않는다.
+      - name: 설정을 웹 폴더로
+        run: cp dist/config.*.json web/public/
       - run: npm run cf:build -w web
       # 실서버 잡은 다시 빌드하지 않고 이것을 받아 올린다. staging 에서 확인한 것과 같은 빌드가 나가게 한다.
       # 올리기(wrangler deploy)가 .open-next 안에 캐시 파일을 더 쓰므로, 손대기 전에 넘긴다.
@@ -82,7 +83,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk-staging --env staging --remote
-      # 통계 토큰은 실행마다 새로 만든다. 저장소 비밀값(실서버 토큰)을 staging 에 쓰지 않는다.
+      # 통계 · 관리 토큰은 실행마다 새로 만든다. 저장소 비밀값(실서버 토큰)을 staging 에 쓰지 않는다.
+      # 관리 토큰은 뒤의 확인 단계가 쓸 수 있게 통계 토큰처럼 파일로 남긴다.
       # 출력은 파일에 받아 주소를 뽑고 가린 뒤에야 wrangler-quiet 걸러내기를 거쳐 화면에 낸다.
       - name: staging 에 올리기
         working-directory: web
@@ -97,7 +99,10 @@ jobs:
           token="$(openssl rand -hex 16)"
           echo "::add-mask::$token"
           printf '%s' "$token" > "$RUNNER_TEMP/stats-token"
-          jq -n --arg t "$token" '{STATS_TOKEN: $t}' > "$secrets_file"
+          admin_token="$(openssl rand -hex 16)"
+          echo "::add-mask::$admin_token"
+          printf '%s' "$admin_token" > "$RUNNER_TEMP/admin-token"
+          jq -n --arg t "$token" --arg a "$admin_token" '{STATS_TOKEN: $t, ADMIN_TOKEN: $a}' > "$secrets_file"
           code=0
           npm exec --no -- wrangler deploy --env staging --secrets-file "$secrets_file" > "$out" 2>&1 || code=$?
           rm -f "$secrets_file"
@@ -144,7 +149,7 @@ jobs:
         run: npx tsx smoke/run.ts --base-file "$RUNNER_TEMP/base-url" --stats-token-file "$RUNNER_TEMP/stats-token"
       - name: 주소 · 토큰 파일 지우기
         if: always()
-        run: rm -f "$RUNNER_TEMP/base-url" "$RUNNER_TEMP/stats-token"
+        run: rm -f "$RUNNER_TEMP/base-url" "$RUNNER_TEMP/stats-token" "$RUNNER_TEMP/admin-token"
 
   production:
     needs: staging
@@ -191,14 +196,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |
-          if [ -n "$STATS_TOKEN" ]; then
-            umask 077
-            secrets_file="$RUNNER_TEMP/secrets.json"
-            trap 'rm -f "$secrets_file"' EXIT
-            jq -n --arg t "$STATS_TOKEN" '{STATS_TOKEN: $t}' > "$secrets_file"
+          # 비밀값이 저장소에 없으면 경고만 하고 올린다. Worker 에 올라가 있는 그 토큰은 그대로 남고, 한 번도 올린 적 없으면 그 API 는 401 을 답한다.
+          [ -n "$STATS_TOKEN" ] || echo "::warning::STATS_TOKEN 비밀값이 저장소에 없습니다. Worker 에 올라가 있는 토큰은 그대로입니다. 한 번도 올린 적 없으면 /api/stats 는 401 을 답합니다. 예전 토큰을 없애려면 wrangler secret delete STATS_TOKEN 을 돌리세요."
+          [ -n "$ADMIN_TOKEN" ] || echo "::warning::ADMIN_TOKEN 비밀값이 저장소에 없습니다. Worker 에 올라가 있는 토큰은 그대로입니다. 한 번도 올린 적 없으면 /api/admin/* 는 401 을 답합니다. 예전 토큰을 없애려면 wrangler secret delete ADMIN_TOKEN 을 돌리세요."
+          umask 077
+          secrets_file="$RUNNER_TEMP/secrets.json"
+          trap 'rm -f "$secrets_file"' EXIT
+          # 값이 있는 것만 담는다. 빈 값을 올리면 Worker 의 토큰이 빈 글로 바뀐다.
+          jq -n --arg s "$STATS_TOKEN" --arg a "$ADMIN_TOKEN" '{STATS_TOKEN: $s, ADMIN_TOKEN: $a} | with_entries(select(.value != ""))' > "$secrets_file"
+          if [ "$(jq 'length' "$secrets_file")" -gt 0 ]; then
             ../scripts/ci/wrangler-quiet.sh deploy --secrets-file "$secrets_file"
           else
-            echo "::warning::STATS_TOKEN 비밀값이 저장소에 없습니다. Worker 에 올라가 있는 토큰은 그대로입니다. 한 번도 올린 적 없으면 /api/stats 는 401 을 답합니다. 예전 토큰을 없애려면 wrangler secret delete STATS_TOKEN 을 돌리세요."
             ../scripts/ci/wrangler-quiet.sh deploy
           fi

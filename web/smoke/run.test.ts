@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { checks } from "./checks";
 import { FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
 
 const tsx = fileURLToPath(new URL("../../node_modules/.bin/tsx", import.meta.url));
@@ -61,8 +62,8 @@ describe("smoke/run.ts", () => {
     const out = await run(["--base-file", baseFile, "--stats-token-file", tokenFile]);
     expect(out.code).toBe(0);
     const lines = out.stdout.trimEnd().split("\n");
-    expect(lines.slice(0, 10).every((line) => /^SMOKE ok [a-z-]+$/.test(line))).toBe(true);
-    expect(lines).toHaveLength(11);
+    expect(lines.slice(0, checks.length).every((line) => /^SMOKE ok [a-z-]+$/.test(line))).toBe(true);
+    expect(lines).toHaveLength(checks.length + 1);
     expect(out.stdout + out.stderr).not.toContain(new URL(base).host);
     expect(out.stdout + out.stderr).not.toContain(FAKE_STATS_TOKEN);
   });
