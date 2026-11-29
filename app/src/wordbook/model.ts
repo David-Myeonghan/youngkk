@@ -56,7 +56,3 @@ export function emptyReason(rows: WordbookRow[], filter: WordFilter): "none-yet"
   return rows.some((row) => matches(row, filter)) ? null : "no-match";
 }
 
-/** 「틀린 것」에 줄이 있을 때만 「다시 풀기」가 있고, 그 줄의 단어로 판을 만든다. rows 는 거른 뒤의 줄이다. */
-export function reviewIds(rows: WordbookRow[], filter: WordFilter): string[] | null {
-  return filter === "wrong" && rows.length > 0 ? rows.map((row) => row.id) : null;
-}

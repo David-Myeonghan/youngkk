@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
 import type { History, WordRecord } from "../history/history";
-import { FILTERS, WORDBOOK_COPY, emptyReason, reviewIds, wordbookRows } from "./model";
+import { FILTERS, WORDBOOK_COPY, emptyReason, wordbookRows } from "./model";
 
 const word = (id: string, text: string): Word => ({ id, word: text, meaning: `${text} 뜻`, examples: [], addedAt: "2026-11-01" });
 // 목록 순서는 가나다순이 아니다: 정렬을 빼면 순서 시험이 잡는다.
@@ -71,18 +71,6 @@ describe("emptyReason", () => {
     for (const filter of ["all", "wrong", "favorite"] as const) {
       expect(emptyReason(all, filter)).toBeNull();
     }
-  });
-});
-
-describe("reviewIds", () => {
-  it("「틀린 것」에 줄이 있으면 그 단어들로 다시 푼다", () => {
-    expect(reviewIds(wordbookRows(WORDS, HISTORY, "wrong"), "wrong")).toEqual(["w3", "w1"]);
-  });
-
-  it("다른 거르기이거나 줄이 없으면 「다시 풀기」가 없다", () => {
-    expect(reviewIds(wordbookRows(WORDS, HISTORY, "all"), "all")).toBeNull();
-    expect(reviewIds(wordbookRows(WORDS, HISTORY, "favorite"), "favorite")).toBeNull();
-    expect(reviewIds([], "wrong")).toBeNull();
   });
 });
 

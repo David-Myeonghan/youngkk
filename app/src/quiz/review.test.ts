@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
 import type { History } from "../history/history";
 import { memoryStore } from "../testing/memoryStore";
+import { wordbookRows } from "../wordbook/model";
 import { position, segments } from "./questionModel";
 import { reviewEntry } from "./review";
 import { beginReview } from "./roundFlow";
@@ -44,5 +45,21 @@ describe("reviewEntry", () => {
       expect(position(0, progress.wordIds.length).text).toBe(`1 / ${count}`);
       expect(segments(0, progress.wordIds.length)).toHaveLength(count);
     }
+  });
+
+  it("단어장 「틀린 것」의 줄과 같은 단어다 (「다시 풀기」도 이 단어로 판을 만든다)", () => {
+    const history: History = {
+      rounds: 1,
+      words: {
+        w3: { last: "wrong", at, favorite: false },
+        w7: { last: "wrong", at, favorite: true },
+        w8: { last: "correct", at, favorite: true },
+        gone: { last: "wrong", at, favorite: false },
+      },
+    };
+    const entry = reviewEntry(history, WORDS);
+    if (entry === null) throw new Error("틀린 단어가 있는데 null");
+    expect([...entry.wordIds].sort()).toEqual(["w3", "w7"]);
+    expect([...entry.wordIds].sort()).toEqual(wordbookRows(WORDS, history, "wrong").map((r) => r.id).sort());
   });
 });
