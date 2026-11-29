@@ -27,7 +27,7 @@ export default defineConfig({
   ],
   // Next 빌드 → OpenNext 묶기 → workerd 로 띄운다. 실서버와 같은 런타임에서 돌린다(next dev 가 아니다).
   webServer: {
-    command: "npm run preview",
+    command: `npm run cf:build && npx opennextjs-cloudflare preview --port ${PORT}`,
     cwd: import.meta.dirname,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,

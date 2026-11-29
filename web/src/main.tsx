@@ -1,4 +1,3 @@
-import "@stackflow/plugin-basic-ui/index.css";
 import { PROTOCOL_VERSION } from "@yk/bridge/protocol";
 import { RESULT_COPY } from "@yk/quiz-core/score";
 import { StrictMode } from "react";
@@ -8,7 +7,6 @@ import { Stack } from "./stackflow";
 import { getBridge } from "./platform/bridge";
 import { hostKind } from "./platform/hostKind";
 import { attachLeaveHooks } from "./telemetry/lifecycle";
-import "./styles/theme.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root 없음");

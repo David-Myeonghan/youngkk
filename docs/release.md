@@ -60,7 +60,7 @@
    성공하면: 로그에 데이터베이스 UUID가 나온다. 이미 있으면 실패한다(정상).
    2026-11-29에 돌렸다. 데이터베이스 `yeongkk`가 APAC 지역에 만들어졌고, 로그에 계정 정보는 없었다. 다시 돌리면 「이미 있음」으로 실패한다.
 6. 「사람」 그 UUID를 `web/wrangler.jsonc`의 `database_id`에 넣고 PR로 합친다(자리표시 `00000000-0000-0000-0000-000000000000` 대신).
-   성공하면: `deploy`가 합친 직후 자동으로 돌고 끝까지 초록이다(`api/**`가 바뀌면 돈다).
+   성공하면: `deploy`가 합친 직후 자동으로 돌고 끝까지 초록이다(`web/**`가 바뀌면 돈다).
    2026-11-29에 넣었다. 이 단계는 끝났다.
 7. 「사람」 도메인을 Worker에 붙인다. 첫 배포가 성공한 뒤 한 번만 한다. Cloudflare 대시보드 → Workers & Pages → `yeongkk` → Settings → Domains & Routes → Add → Custom domain → `mwonmal.mydav.dev`. 이 도메인은 `web/wrangler.jsonc`의 `routes`에 적지 않는다. 배포용 API 토큰에 존(zone) 단위 Workers Routes 권한이 없다고 보기 때문이다. 이걸 붙이기 전에는 Worker에 공개 주소가 없다(`workers.dev`를 꺼 두었다).
    성공하면: 대시보드에 커스텀 도메인이 활성으로 보인다. 인증서가 붙는 데 몇 분 걸릴 수 있다.

@@ -11,10 +11,8 @@ declare global {
   type Fetcher = WorkersFetcher;
   type ExecutionContext = WorkersExecutionContext;
 
-  // ASSETS · WORKER_SELF_REFERENCE 는 @opennextjs/cloudflare 가 이미 선언한다. 여기에는 이 앱의 바인딩만 더한다.
-  interface CloudflareEnv {
-    DB: D1Database;
-    ALLOWED_ORIGINS: string;
-    STATS_TOKEN: string;
-  }
+  // ASSETS · WORKER_SELF_REFERENCE 는 @opennextjs/cloudflare 가 이미 선언한다.
+  // 이 앱의 바인딩(DB · 변수)은 api/src/env.d.ts 의 Cloudflare.Env 한 곳에만 적고 여기서는 이어받는다.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- OpenNext 가 선언한 전역 인터페이스에 합쳐야 해서 type 별칭으로 바꿀 수 없다
+  interface CloudflareEnv extends Cloudflare.Env {}
 }

@@ -8,11 +8,12 @@
 
 폰이 맥에 닿아야 한다. 맥과 폰을 같은 와이파이에 둔다.
 
-1. 웹 서버를 띄운다. 순서는 루트 `README.md`의 「로컬에서 돌리기」와 같다. 마지막 줄만 바꾼다.
+1. 웹 서버를 띄운다. 순서는 루트 `README.md`의 「로컬에서 돌리기」와 같다(단어 · 설정 복사와 로컬 D1 마이그레이션까지). 마지막 `npm run preview`만 아래로 바꾼다. 빌드한 뒤 폰이 닿도록 모든 주소(`0.0.0.0`)에서, 앱의 기본 주소와 같은 8787 포트로 띄운다.
 
    ```
-   cd api
-   npx wrangler dev --port 8787 --ip 0.0.0.0
+   cd web
+   npm run cf:build
+   npx opennextjs-cloudflare preview --ip 0.0.0.0 --port 8787
    ```
 
 2. 맥의 LAN 주소를 확인한다. 예: `ipconfig getifaddr en0`

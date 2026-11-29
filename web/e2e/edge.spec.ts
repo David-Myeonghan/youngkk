@@ -65,5 +65,5 @@ test("화면이 부르는 /_next/static/ 파일은 오래 캐시한다", async (
   await page.goto("/");
   await expect(page.getByRole("button", { name: "시작" })).toBeVisible();
   expect(cacheControls.length).toBeGreaterThan(0);
-  expect(cacheControls.some((value) => value.includes("immutable"))).toBe(true);
+  for (const value of cacheControls) expect(value).toContain("immutable");
 });

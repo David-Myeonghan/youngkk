@@ -15,6 +15,5 @@
       "migrations_dir": "../api/migrations"
     }
   ],
-  "vars": { "ALLOWED_ORIGINS": "http://localhost:3000" },
-  "observability": { "enabled": true }
+  "vars": { "ALLOWED_ORIGINS": "http://localhost:3000" }
 }

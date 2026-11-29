@@ -1,4 +1,5 @@
 // Worker 가 Next 앞뒤에서 하는 일: 깨진 주소 거르기, 미리 만든 HTML 의 캐시 머리말 고치기.
+import { json } from "../../api/src/http";
 
 /** 배포 뒤 바로 새 화면을 받게, 브라우저 · 중간 캐시 모두 매번 다시 묻게 한다. 정적 파일의 기본값과 같다. */
 export const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
@@ -12,7 +13,7 @@ export function rejectMalformedUrl(request: Request): Response | null {
     return null;
   } catch {
     // Next 는 여기서 던져 500 을 낸다. 고칠 수 없는 요청이니 400 으로 끝낸다.
-    return Response.json({ code: "BAD_URL" }, { status: 400 });
+    return json("BAD_URL", 400);
   }
 }
 
