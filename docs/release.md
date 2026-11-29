@@ -39,7 +39,7 @@
 
 순서는 `.github/workflows/deploy.yml`이 정한다. 잡이 둘이다.
 
-- `staging`(어느 브랜치든): `npm ci` → 문의처 확인 → `npm run check` → 빌드(한 번) → 빌드 결과를 워크플로 아티팩트로 넘김 → staging D1(`yeongkk-staging`) 찾기, 없으면 만들기(`--location apac`) → 마이그레이션 → staging Worker(`yeongkk-staging`)에 올리기(통계 토큰은 실행마다 새로 만든다) → 이번 실행의 토큰으로 `/api/stats`가 200을 줄 때까지(새로 올린 판만 그 토큰을 안다) 모두 합쳐 최대 180초 → 확인 목록(`web/smoke/run.ts`).
+- `staging`(어느 브랜치든): `npm ci` → 문의처 확인 → `npm run check` → 빌드(한 번) → 빌드 결과를 워크플로 아티팩트로 넘김 → staging D1(`yeongkk-staging`) 찾기, 없으면 만들기(`--location apac`) → 마이그레이션 → staging Worker(`yeongkk-staging`)에 올리기(통계 토큰은 실행마다 새로 만든다. 관리 토큰은 저장소 비밀값 `STAGING_ADMIN_TOKEN`이 있으면 그것, 없으면 실행마다 새로 만든다) → 이번 실행의 토큰으로 `/api/stats`가 200을 줄 때까지(새로 올린 판만 그 토큰을 안다) 모두 합쳐 최대 180초 → 확인 목록(`web/smoke/run.ts`). 확인 목록은 관리 토큰으로 시험 단어 `smoke-fixture`를 넣고 게시해 `/words.ko-KR.json`(캐시 때문에 최대 75초 기다린다)과 `/w/smoke-fixture`에서 본 뒤, 같은 말이 `409 DUPLICATE`로 막히는지 보고 내린다. 단어 페이지를 두 번 불러 받은 `x-yk-cache` 값을 `SMOKE info edge-cache <첫째>/<둘째>`로 적는다(판정에는 쓰지 않는다).
 - `production`(`main`에서만, `staging`이 통과해야): `npm ci` → D1 확인 → `staging`이 넘긴 빌드 받기 → 마이그레이션 → 올리기. 다시 빌드하지 않는다.
 
 staging의 `workers.dev` 주소에는 계정의 하위 도메인이 들어 있다. 워크플로는 올리기 출력에서 주소를 뽑자마자 `::add-mask::`로 가리고, 확인 스크립트에는 파일로만 넘긴다. 확인 스크립트는 주소를 찍지 않는다. staging의 DB 아이디는 저장소에 넣지 않는다(`web/wrangler.jsonc`의 `env.staging`은 자리 표시이고 실행 때만 바꾼다). 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
