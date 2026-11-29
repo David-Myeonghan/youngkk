@@ -9,7 +9,7 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    // registry/ 의 any 4곳은 JSON 파싱 결과·잘못된 입력 시험용이라 타입을 좁히지 않는다.
+    // registry/ 의 any 2곳은 잘못된 입력 시험용이라 타입을 좁히지 않는다.
     files: ["registry/**"],
     rules: { "@typescript-eslint/no-explicit-any": "off" },
   },

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { validateWordSchema } from "./schema";
 import { sampleWord } from "./testkit";
-import { checkWord, isWordLocale, normKey, parseWord, type RuleProblem, type Word } from "./word-rules";
+import { checkWord, isWordLocale, normKey, parseWord, platformOf, type RuleProblem, type Word } from "./word-rules";
 
 // 서버(Worker)는 ajv 를 못 돌려 손으로 같은 판정을 한다. 이 표가 스키마와 손 검사를 맞대어, 한쪽만 바뀌면 빨개진다.
 const without = (key: keyof Word) => {
@@ -136,10 +136,56 @@ describe("checkWord 의 나머지 규칙", () => {
   test("normKey 는 공백 · 보이지 않는 글자 · 전각 · 대소문자를 지운다", () => {
     expect(normKey(" 갓\u200b생 ")).toBe("갓생");
     expect(normKey("ＭＢＴＩ")).toBe("mbti");
+    expect(normKey("갓생".normalize("NFD"))).toBe("갓생");
   });
 });
 
 test("isWordLocale 은 단어의 locale 칸과 같은 판정을 한다", () => {
   expect(isWordLocale("ko-KR")).toBe(true);
   for (const bad of ["ko-kr", "ko", "ko_KR", 7, undefined]) expect(isWordLocale(bad), String(bad)).toBe(false);
+});
+
+describe("규칙의 세부(금지어 · 퀴즈 · 개인정보 · 플랫폼)", () => {
+  test("플랫폼 판별", () => {
+    expect(platformOf("https://youtu.be/x")).toBe("youtube");
+    expect(platformOf("https://m.youtube.com/watch?v=x")).toBe("youtube");
+    expect(platformOf("https://www.tiktok.com/tag/abc")).toBe("tiktok");
+    expect(platformOf("not a url")).toBe("invalid");
+  });
+  test("금지어: 보이지 않는 글자 · 전각으로 피하지 못한다", () => {
+    expect(rules({ examples: ["욕\u200b1 갓생", "갓생"] }, ["욕1"])).toEqual(["금지어"]);
+    expect(rules({ examples: ["ＦＵＣＫ 갓생", "갓생"] }, ["fuck"])).toEqual(["금지어"]);
+  });
+  test("금지어는 칸마다 따로 본다(칸 경계에서 우연히 생긴 말은 걸지 않는다)", () => {
+    expect(problems({ examples: ["버스 출발 시 발표 연습 갓생", "갓생"] }, ["시발"])).toEqual([]);
+    expect(problems({ meaning: "열심히 사는 병", examples: ["신나게 갓생", "갓생"] }, ["병신"])).toEqual([]);
+  });
+  test("웃긴 오답이 뜻과 같으면 퀴즈 문제", () => {
+    expect(rules({ funnyWrong: ["부지런하고 계획적으로 사는 삶"] })).toEqual(["퀴즈"]);
+  });
+  test("뜻이 말 자체면 퀴즈 문제", () => expect(rules({ meaning: "갓생" })).toEqual(["퀴즈"]));
+  test("-다 로 끝나는 말은 예문의 활용형(킹받네)도 받는다", () => {
+    expect(problems({ word: "킹받다", examples: ["아 진짜 킹받네", "킹받아서 잠이 안 와"] })).toEqual([]);
+    expect(rules({ word: "킹받다", examples: ["아 진짜 킹받네", "아무 말"] })).toEqual(["퀴즈"]);
+  });
+  test("@아이디는 영문자로 시작하는 것만, 전각 ＠ 도 잡는다", () => {
+    expect(rules({ examples: ["@kim_01 갓생", "갓생"] })).toEqual(["개인정보"]);
+    expect(rules({ examples: ["＠kim_01 갓생", "갓생"] })).toEqual(["개인정보"]);
+    expect(problems({ examples: ["회의 @3pm 갓생", "갓생"] })).toEqual([]);
+  });
+  test("전화번호: 띄어 쓰거나 +82 · 전각으로 적어도 잡고, 연도 나열은 잡지 않는다", () => {
+    expect(problems({ examples: ["2019 2020 2021 내내 갓생", "갓생"] })).toEqual([]);
+    for (const p of ["010-1234-5678", "+82 10-1234-5678", "010 - 1234 - 5678", "０１０-１２３４-５６７８"]) {
+      expect(rules({ examples: [`${p} 갓생`, "갓생"] }), p).toEqual(["개인정보"]);
+    }
+  });
+  test("플랫폼 주소는 콘텐츠 주소 모양만 받는다(프로필 · 채널 주소는 개인정보)", () => {
+    const bad = ["https://www.youtube.com/pewdiepie", "https://www.youtube.com/watchmojo", "https://www.youtube.com/watch", "https://www.youtube.com/watch?x=1", "https://youtu.be/short", "https://www.instagram.com/someone/"];
+    for (const b of bad) expect(rules({ sources: [b, "https://news.example/a"] }), b).toEqual(["개인정보"]);
+    const good = ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/shorts/Ab-cd_1Ef2G", "https://youtu.be/dQw4w9WgXcQ/", "https://www.instagram.com/p/X/"];
+    for (const g of good) expect(problems({ sources: [g, "https://news.example/a"] }), g).toEqual([]);
+  });
+  test("플랫폼 주소에 계정 정보(userinfo)가 있으면 개인정보", () => {
+    expect(rules({ sources: ["https://kim.chulsoo@youtu.be/dQw4w9WgXcQ", "https://www.instagram.com/p/X/"] })).toEqual(["개인정보"]);
+  });
 });
