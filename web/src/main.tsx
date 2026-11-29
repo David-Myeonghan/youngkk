@@ -2,7 +2,6 @@ import "@stackflow/plugin-basic-ui/index.css";
 import { PROTOCOL_VERSION } from "@yk/bridge/protocol";
 import { RESULT_COPY } from "@yk/quiz-core/score";
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
 import { AppDataProvider } from "./app/AppData";
 import { telemetry, track } from "./app/services";
 import { Stack } from "./stackflow";
@@ -35,10 +34,13 @@ void getBridge()
     },
   );
 
-createRoot(root).render(
-  <StrictMode>
-    <AppDataProvider>
-      <Stack />
-    </AppDataProvider>
-  </StrictMode>,
-);
+// React 뿌리는 Next 가 만든다. 브라우저에서만 도는 app/ClientApp.tsx 가 이것을 #root 안에 그린다.
+export function App() {
+  return (
+    <StrictMode>
+      <AppDataProvider>
+        <Stack />
+      </AppDataProvider>
+    </StrictMode>
+  );
+}

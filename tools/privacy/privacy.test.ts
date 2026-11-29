@@ -113,14 +113,15 @@ describe("방침이 코드와 맞는다", () => {
 });
 
 describe("정적 페이지가 Worker 설정과 부딪히지 않는다", () => {
-  const wrangler = read("api", "wrangler.jsonc");
+  const wrangler = read("web", "wrangler.jsonc");
 
-  it("Worker 를 먼저 거치는 경로는 /api/* 뿐이라 /privacy/ 는 정적 파일로 간다 (경로를 넓히면 빨개진다)", () => {
-    expect(wrangler).toMatch(/"run_worker_first"\s*:\s*\[\s*"\/api\/\*"\s*\]/);
+  it("정적 파일보다 Worker 를 먼저 부르는 경로가 없어 /privacy/ 는 정적 파일로 간다 (run_worker_first 를 넣으면 빨개진다)", () => {
+    expect(wrangler).toMatch(/"assets"\s*:\s*\{\s*"directory"\s*:\s*"\.open-next\/assets"/);
+    expect(wrangler).not.toMatch(/run_worker_first/);
   });
 
-  it("앱 길(SPA 대체)은 그대로이고, 방침 파일은 web/public 에서 dist 로 간다", () => {
-    expect(wrangler).toContain('"not_found_handling": "single-page-application"');
+  it("모르는 주소를 앱으로 돌리지 않고, 방침 파일은 web/public 에서 정적 파일로 나간다", () => {
+    expect(wrangler).not.toMatch(/not_found_handling/);
     expect(OUTPUTS.html).toBe(join(root, "web", "public", "privacy", "index.html"));
   });
 });

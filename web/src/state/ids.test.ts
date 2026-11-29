@@ -3,7 +3,7 @@ import { newRoundId } from "./ids";
 
 describe("newRoundId", () => {
   it("randomUUID 가 있으면 그것을 쓴다", () => {
-    expect(newRoundId({ randomUUID: () => "a-b-c-d-e", getRandomValues: (a) => a })).toBe("a-b-c-d-e");
+    expect(newRoundId({ randomUUID: () => "a-b-c-d-e", getRandomValues: <T>(a: T) => a })).toBe("a-b-c-d-e");
   });
 
   it("randomUUID 가 없으면 getRandomValues 로 32자리 16진수", () => {
@@ -22,7 +22,7 @@ describe("newRoundId", () => {
       randomUUID: () => {
         throw new Error("insecure context");
       },
-      getRandomValues: (a) => a,
+      getRandomValues: <T>(a: T) => a,
     });
     expect(id).toMatch(/^[0-9a-f]{32}$/);
   });

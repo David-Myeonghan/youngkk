@@ -35,7 +35,8 @@ export function freePort(): Promise<number> {
 }
 
 async function waitForServer(url: string) {
-  for (let i = 0; i < 100; i++) {
+  // workerd 는 처음 뜰 때 몇 초 걸린다.
+  for (let i = 0; i < 600; i++) {
     try {
       if ((await fetch(url)).ok) return;
     } catch {
@@ -46,16 +47,32 @@ async function waitForServer(url: string) {
   throw new Error(`preview 가 뜨지 않았어요: ${url}`);
 }
 
-/** 이미 빌드된 web/dist 를 빈 포트에 띄운다. */
+/** 이미 빌드된 web/.open-next 를 workerd(opennextjs-cloudflare preview)로 빈 포트에 띄운다. */
 export async function startPreview(): Promise<{ base: string; stop: () => boolean }> {
   const port = await freePort();
   const base = `http://127.0.0.1:${port}/`;
-  const child = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
+  // preview 는 wrangler 를 셸 아래 자식으로 띄운다. 끌 때 자식까지 같이 끄려고 새 프로세스 묶음으로 띄운다.
+  const child = spawn("npx", ["opennextjs-cloudflare", "preview", "--ip", "127.0.0.1", "--port", String(port)], {
     cwd: webDir,
+    detached: true,
     stdio: ["ignore", "ignore", "inherit"],
   });
-  await waitForServer(base);
-  return { base, stop: () => child.kill("SIGTERM") };
+  const stop = () => {
+    if (child.pid === undefined) return false;
+    try {
+      process.kill(-child.pid, "SIGTERM");
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  try {
+    await waitForServer(base);
+  } catch (error) {
+    stop();
+    throw error;
+  }
+  return { base, stop };
 }
 
 export interface StubNetworkOptions {

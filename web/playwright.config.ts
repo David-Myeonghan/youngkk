@@ -25,11 +25,12 @@ export default defineConfig({
       },
     },
   ],
+  // Next 빌드 → OpenNext 묶기 → workerd 로 띄운다. 실서버와 같은 런타임에서 돌린다(next dev 가 아니다).
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    command: "npm run preview",
     cwd: import.meta.dirname,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 300_000,
   },
 });

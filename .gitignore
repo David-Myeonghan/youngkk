@@ -19,3 +19,8 @@ app/android/
 app/dist/
 expo-env.d.ts
 *.tsbuildinfo
+.next/
+.open-next/
+next-env.d.ts
+web/public/words.*.json
+web/public/config.*.json
