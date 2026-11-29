@@ -85,15 +85,20 @@ describe("방침이 코드와 맞는다", () => {
     expect(tablesFrom(sql)).toEqual({
       events: ["anon_id", "app_version", "day", "host", "id", "locale", "name", "props", "received_at"],
       reports: ["anon_id", "day", "id", "locale", "received_at", "word"],
+      // 퀴즈 단어 원본. 사람에 관한 칸이 없다. 출처 주소는 word-rules 가 거른다: 계정 정보(user:pass@)와 /@계정 경로는
+      // 어느 사이트든, 유튜브 · 인스타그램 · 틱톡은 콘텐츠 주소가 아니면 막는다. 그 밖의 사이트의 프로필 주소
+      // (예: https://x.com/name)는 사이트를 모르면 글 주소와 구별할 수 없어 막지 못한다.
+      words: ["added_at", "added_by", "examples", "funny_wrong", "id", "locale", "meaning", "origin", "sources", "status", "updated_at", "word", "word_key"],
     });
   });
 
-  it("서버는 Origin · Content-Length · Authorization 말고 요청 머리글을 읽지 않는다", () => {
+  it("서버는 Origin · Content-Length · Authorization · If-None-Match 말고 요청 머리글을 읽지 않는다", () => {
     const files = execFileSync("git", ["ls-files", "api/src"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "");
     const read_ = files.flatMap((f) => [...read(f).matchAll(/headers\.get\(\s*["']([^"']+)["']/g)].map((m) => m[1]));
-    expect(new Set(read_)).toEqual(new Set(["Authorization", "Origin", "Content-Length"]));
+    // If-None-Match 는 브라우저가 받아 둔 단어 응답의 ETag 를 되돌려 보내는 값이라 사람을 가리키지 않는다.
+    expect(new Set(read_)).toEqual(new Set(["Authorization", "Origin", "Content-Length", "If-None-Match"]));
     for (const f of files) expect(read(f)).not.toMatch(/CF-Connecting-IP|User-Agent|request\.cf\b|cookie/i);
   });
 

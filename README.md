@@ -6,14 +6,14 @@
 ## 아직 없는 것
 
 - 배포된 곳이 없다. 배포 워크플로는 있지만 아직 한 번도 성공하지 못했다.
-- 게시된 단어가 0개다(`words/ko-KR/`는 비어 있다).
+- 게시된 단어가 0개다. 단어는 D1의 `words` 표에 두는데(아래 「단어」), 아직 게시한 단어가 없다.
 - 자동 수집은 없다. 광고(기본 꺼짐)와 월요일 알림은 안드로이드 에뮬레이터와 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
 - 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자와 Expo 프로젝트는 아직 정하지 않았고(도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`로 정했다), 아이콘과 스플래시는 자리표시다. 남은 순서는 `docs/release.md`.
 
 ## 폴더
 
-- `words/` 게시 단어. PR로만 추가한다.
-- `config/` 금칙어(`ko-KR/banned.txt`)와 원격 설정(`remote/ko-KR.json`).
+- `words/` 예전 단어 파일 자리(비어 있다). 여기에 파일을 올리는 PR은 검사만 돌고 아무것도 게시하지 않는다. 단어는 D1의 `words` 표에 있다(아래 「단어」).
+- `config/` 원격 설정(`remote/ko-KR.json`). 금칙어는 등록 도구와 서버가 같이 쓰도록 `registry/banned.ts`에 둔다.
 - `schema/` 단어와 설정의 JSON 스키마.
 - `registry/` 단어 등록 검사 · 묶기 · `add-word`(TypeScript).
 - `quiz-core/` 한 판 구성 · 문제 · 채점 · 실험 배정. 화면 없는 순수 로직.
@@ -22,11 +22,21 @@
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
 - `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
 - `app/` 웹을 웹뷰로 여는 Expo 앱 껍데기(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 안드로이드 에뮬레이터에서만 돌려 봤다. 자세한 것은 `app/README.md`.
-- `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
+- `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계 · 단어 관리, 그리고 `/words.<로케일>.json`의 응답)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
 - `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`).
 - `scripts/` CI용 스크립트.
 - `docs/` 과정 기록과 출시 준비(`release.md`, `device-checklist.md`, `store/`, `privacy.md`). 시작은 `docs/README.md`.
 - `.github/workflows/` 검사 · 테스트 · 배포 · D1 만들기.
+
+## 단어
+
+단어는 D1의 `words` 표에 있다. 관리 API로만 바꾸고, 요청에는 `Authorization: Bearer <ADMIN_TOKEN>`이 있어야 한다.
+
+- `PUT /api/admin/words`에 `{ "word": … }`를 보내면 새 단어는 초안(`draft`)으로 들어간다. 있던 단어는 내용만 바뀌고 상태는 그대로다. 형식과 규칙은 `registry/word-rules.ts`가 본다.
+- `POST /api/admin/words/status`에 `{ "locale", "ids", "status" }`를 보내 `active`로 바꾸면 게시되고, `retired`로 바꾸면 내려간다.
+- `GET /api/admin/words?locale=ko-KR&status=all`은 목록이다(`draft` · `active` · `retired`로 거를 수 있다).
+
+웹과 앱은 `/words.ko-KR.json`에서 게시된(`active`) 단어만 받는다. 이 응답은 요청마다 표에서 읽으므로 게시에 배포가 필요 없다.
 
 ## 로컬에서 돌리기
 
@@ -34,12 +44,12 @@
 npm ci
 npm run check
 npm run build
-cp dist/*.json web/public/
+cp dist/config.*.json web/public/
 cd web
 npm run preview
 ```
 
-`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 통계 토큰은 시험용 값 `e2e-token`으로 준다(`/api/stats`에 `Authorization: Bearer e2e-token`). 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 게시 단어가 0개인 지금은 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 단어 파일을 `words/ko-KR/`에 넣고 `npm run build`부터 다시 하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/words.ko-KR.json`과 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadWords.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`).
+`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 통계 토큰은 시험용 값 `e2e-token`, 관리 토큰은 `e2e-admin`으로 준다(`/api/stats` · `/api/admin/*`에 `Authorization: Bearer <토큰>`). 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 단어는 D1의 `words` 표에서 `/words.ko-KR.json` 라우트(`web/app/words.ko-KR.json/route.ts`)가 요청마다 읽어 준다. 로컬 D1에 게시한 단어가 없으면 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 관리 API(`PUT /api/admin/words`로 초안을 넣고 `POST /api/admin/words/status`로 `active`)로 단어를 게시하면 퀴즈를 풀 수 있다. `cp`가 필요한 것은 웹이 같은 주소에서 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadConfig.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`). `web/public/`에 `words.*.json`을 두면 그 정적 파일이 라우트를 가리니 넣지 않는다.
 
 화면을 고치는 동안에는 `npm run dev -w web`(`next dev`, `http://localhost:3000`)이 빠르다. 같은 `web/wrangler.jsonc`의 로컬 D1을 쓴다. 배포와 같은 런타임에서 확인하는 것은 `npm run preview`다.
 
@@ -57,7 +67,7 @@ npm run typecheck -w app
 npx playwright test -c web
 ```
 
-화면 테스트(`npx playwright test -c web`)는 단어 · 설정 JSON을 만들어 `web/public/`에 넣고, `web/`를 빌드하고, 로컬 D1에 표를 만든 뒤 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
+화면 테스트(`npx playwright test -c web`)는 설정 JSON을 만들어 `web/public/`에 넣고, `web/`를 빌드하고, 로컬 D1에 표를 만든 뒤 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
 
 ## 배포
 
