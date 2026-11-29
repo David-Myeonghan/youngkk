@@ -39,6 +39,9 @@ describe("decideStoryNavigation", () => {
     ["아이디 모양이 아님", "https://quiz.example.com/w/Gat_Saeng"],
     ["점 마디", "https://quiz.example.com/w/.."],
     ["api", "https://quiz.example.com/api/words"],
+    ["쿼리에 든 /w/", "https://quiz.example.com/?next=/w/a"],
+    ["다른 경로 아래의 /w/", "https://quiz.example.com/x/w/a"],
+    ["해시에 든 /w/", "https://quiz.example.com/privacy/#/w/a"],
   ])("같은 출처의 %s 는 close (웹 퀴즈가 앱 안에서 열리지 않는다)", (_name, url) => {
     expect(decideStoryNavigation(url, ORIGIN)).toBe("close");
   });
