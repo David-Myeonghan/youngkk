@@ -2,7 +2,8 @@ import { createInterface } from "node:readline/promises";
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { makeWord } from "./add-word-core";
-import { loadWords, loadBanned, LOCALE_DIR } from "./load";
+import { loadWords, LOCALE_DIR } from "./load";
+import { BANNED } from "./banned";
 import { runAll, toMarkdown } from "./validate";
 
 if (execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim()) {
@@ -25,7 +26,7 @@ if (!LOCALE_DIR.test(locale) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.id)) {
 }
 const path = `words/${locale}/${a.id}.json`;
 writeFileSync(path, JSON.stringify(makeWord(a, locale, new Date().toISOString().slice(0, 10)), null, 2) + "\n");
-const ps = runAll({ words: loadWords("."), banned: loadBanned("."), changedFiles: [path], deletedFiles: [], isBot: false, root: "." });
+const ps = runAll({ words: loadWords("."), banned: BANNED, changedFiles: [path], deletedFiles: [], isBot: false, root: "." });
 console.log(toMarkdown(ps));
 if (ps.length) process.exit(1);
 const git = (...args: string[]) => execFileSync("git", args, { stdio: "inherit" });

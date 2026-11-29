@@ -80,12 +80,8 @@ staging의 `workers.dev` 주소에는 계정의 하위 도메인이 들어 있�
 
 게시된 단어가 0개이면 앱은 「아직 단어가 없어요」만 보여 준다. 이 상태로 심사에 내면 지침 4.2로 거절될 가능성이 매우 높다(`docs/store/review-notes.md`).
 
-- 「사람」 단어를 PR로 올린다. 한 판은 10문제라 최소 10개가 필요하다. 계획이 말하는 숫자는 100개다(`docs/decisions.md`). 단어마다 서로 다른 플랫폼(YouTube, Instagram, TikTok) 출처 주소 둘이 있어야 한다(`docs/word-criteria.md`).
-  ```
-  npm run add-word
-  npm run check
-  ```
-  성공하면: `npm run check`가 오류 없이 끝나고, PR을 합치면 배포가 돌아 `https://mwonmal.mydav.dev/words.ko-KR.json`에 단어가 보인다.
+- 「사람」 단어를 관리 API로 초안으로 넣고 `active`로 바꿔 게시한다(`README.md`의 「단어」). 한 판은 10문제라 최소 10개가 필요하다. 계획이 말하는 숫자는 100개다(`docs/decisions.md`). 단어마다 서로 다른 사이트의 https 출처 주소 둘이 있어야 한다(`docs/word-criteria.md`). `words/`에 파일을 올리는 PR은 아무것도 게시하지 않는다.
+  성공하면: `https://mwonmal.mydav.dev/words.ko-KR.json`에 단어가 바로 보인다. 배포는 필요 없다.
 
 ## 4. 아이콘을 바꾼다
 

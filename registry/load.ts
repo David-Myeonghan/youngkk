@@ -19,13 +19,3 @@ export function loadWords(root: string): LoadedWord[] {
   }
   return out;
 }
-
-export function loadBanned(root: string): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const locale of dirs(join(root, "config"))) {
-    const f = join(root, "config", locale, "banned.txt");
-    if (!existsSync(f)) continue;
-    out[locale] = readFileSync(f, "utf8").split("\n").map(s => s.trim()).filter(s => s && !s.startsWith("#"));
-  }
-  return out;
-}

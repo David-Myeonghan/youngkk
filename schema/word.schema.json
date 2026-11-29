@@ -97,6 +97,7 @@
     },
     "status": {
       "enum": [
+        "draft",
         "active",
         "retired"
       ]

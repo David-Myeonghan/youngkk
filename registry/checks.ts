@@ -1,20 +1,23 @@
 import { P, type LoadedWord, type Problem, type Word } from "./types";
-import { validateWordSchema } from "./schema";
+import { bannedFor } from "./banned";
+import { bannedProblems, normKey, parseWord, piiProblems, quizProblems, sourceProblems, type RuleProblem } from "./word-rules";
 
-export const normKey = (s: string) => s.normalize("NFKC").replace(/[\s\p{Cf}]/gu, "").toLowerCase();
-export const normText = (s: string) => s.normalize("NFKC").replace(/\p{Cf}/gu, "").replace(/\s+/g, " ").toLowerCase();
+// 단어 한 개의 규칙은 word-rules.ts 한 곳에 있다(서버도 같은 것을 쓴다). 여기는 파일 · 여러 단어에 걸친 검사만 한다.
+export { normKey, normText, platformOf } from "./word-rules";
 
 export function checkFormat(w: LoadedWord): Problem[] {
   const out: Problem[] = [];
   const d = w.data as any;
   if (d && d.__parseError) return [P(w.path, "형식", `JSON 아님: ${d.__parseError}`)];
   if (!/^[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(w.fileName)) out.push(P(w.path, "형식", "파일 이름은 영문 소문자·숫자·- 만"));
-  const r = validateWordSchema(d);
-  if (!r.ok) { for (const e of r.errors) out.push(P(w.path, "형식", e)); return out; }
-  if (d.locale !== w.folderLocale) out.push(P(w.path, "형식", `폴더 로케일 ${w.folderLocale} ≠ 파일 locale ${d.locale}`));
-  if (`${d.id}.json` !== w.fileName) out.push(P(w.path, "형식", `파일 이름 ≠ id(${d.id})`));
+  const r = parseWord(d);
+  if (!r.ok) { out.push(...at(w.path, r.problems)); return out; }
+  if (r.word.locale !== w.folderLocale) out.push(P(w.path, "형식", `폴더 로케일 ${w.folderLocale} ≠ 파일 locale ${r.word.locale}`));
+  if (`${r.word.id}.json` !== w.fileName) out.push(P(w.path, "형식", `파일 이름 ≠ id(${r.word.id})`));
   return out;
 }
+
+const at = (path: string, ps: RuleProblem[]): Problem[] => ps.map(p => P(path, p.rule, p.message));
 
 export interface Valid { path: string; word: Word }
 export function checkDuplicates(ws: Valid[], changedFiles: string[]): Problem[] {
@@ -33,74 +36,11 @@ export function checkDuplicates(ws: Valid[], changedFiles: string[]): Problem[] 
   return out;
 }
 
-export function platformOf(url: string): string {
-  let host: string;
-  try { host = new URL(url).hostname.replace(/^(www|m)\./, ""); } catch { return "invalid"; }
-  if (host === "youtube.com" || host === "youtu.be") return "youtube";
-  if (host === "instagram.com") return "instagram";
-  if (host === "tiktok.com") return "tiktok";
-  return `other:${host}`;
-}
-const ALLOWED = new Set(["youtube", "instagram", "tiktok"]);
-export function checkSources(ws: Valid[]): Problem[] {
-  return ws.flatMap(({ path, word }) => {
-    const out: Problem[] = [];
-    for (const u of word.sources) if (!ALLOWED.has(platformOf(u))) out.push(P(path, "출처", `허용 안 된 출처: ${u}`));
-    const ps = new Set(word.sources.map(platformOf).filter(p => ALLOWED.has(p)));
-    if (ps.size < 2) out.push(P(path, "출처", `서로 다른 플랫폼 2개 이상 필요 (지금 ${[...ps].join(", ") || "없음"})`));
-    return out;
-  });
-}
-
-export function checkBanned(ws: Valid[], banned: Record<string, string[]>): Problem[] {
-  return ws.flatMap(({ path, word }) => {
-    const fields = [word.word, word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(normText);
-    const hit = (banned[word.locale] ?? []).filter(b => { const nb = normText(b); return nb !== "" && fields.some(f => f.includes(nb)); });
-    return hit.length ? [P(path, "금지어", `금지어 포함: ${hit.join(", ")}`)] : [];
-  });
-}
-
-export function checkQuiz(ws: Valid[]): Problem[] {
-  return ws.flatMap(({ path, word }) => {
-    const out: Problem[] = []; const m = normKey(word.meaning);
-    const k = normKey(word.word);
-    const needles = k.length >= 3 && k.endsWith("다") ? [k, k.slice(0, -1)] : [k];
-    if (word.funnyWrong.some(f => normKey(f) === m)) out.push(P(path, "퀴즈", "웃긴 오답이 뜻과 같음"));
-    word.examples.forEach((e, i) => { const ek = normKey(e); if (!needles.some(n => ek.includes(n))) out.push(P(path, "퀴즈", `예문 ${i + 1} 에 「${word.word}」 없음`)); });
-    if (m === k) out.push(P(path, "퀴즈", "뜻이 말과 같음"));
-    return out;
-  });
-}
-
-const PII: [string, RegExp][] = [
-  ["이메일", /[\w.+-]+@[\w-]+\.[\w.-]+/],
-  ["@아이디", /(^|[^\w.])@[A-Za-z][A-Za-z0-9_.]{1,}/],
-  ["전화번호", /(?<!\d)(?:\+82[-\s]?|0)1[016789]\s*[-.]?\s*\d{3,4}\s*[-.]?\s*\d{4}(?!\d)/],
-];
-function contentUrlOk(u: string): boolean {
-  let url: URL;
-  try { url = new URL(u); } catch { return false; }
-  if (url.username || url.password) return false;
-  const host = url.hostname.replace(/^(www|m)\./, ""); const p = url.pathname;
-  if (p.includes("/@")) return false;
-  if (host === "youtube.com") return (p === "/watch" && !!url.searchParams.get("v")) || /^\/shorts\/[\w-]{11}\/?$/.test(p);
-  if (host === "youtu.be") return /^\/[\w-]{11}\/?$/.test(p);
-  if (host === "instagram.com") return /^\/(p|reel)\/[\w-]+\/?$/.test(p);
-  if (host === "tiktok.com") return /^\/tag\/[^/]+\/?$/.test(p);
-  return true;
-}
-export function checkPII(ws: Valid[]): Problem[] {
-  return ws.flatMap(({ path, word }) => {
-    const out: Problem[] = [];
-    const texts = [word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(t => t.normalize("NFKC"));
-    for (const [name, re] of PII) if (texts.some(t => re.test(t))) out.push(P(path, "개인정보", `${name} 들어 있음`));
-    for (const u of word.sources) {
-      if (!ALLOWED.has(platformOf(u))) continue;
-      if (!contentUrlOk(u)) out.push(P(path, "개인정보", `콘텐츠 주소만 허용(계정 주소 금지): ${u}`));
-    }
-    return out;
-  });
-}
+export const checkSources = (ws: Valid[]): Problem[] => ws.flatMap(({ path, word }) => at(path, sourceProblems(word)));
+export const checkBanned = (ws: Valid[], banned: Record<string, readonly string[]>): Problem[] =>
+  ws.flatMap(({ path, word }) => at(path, bannedProblems(word, bannedFor(word.locale, banned))));
+export const checkQuiz = (ws: Valid[]): Problem[] => ws.flatMap(({ path, word }) => at(path, quizProblems(word)));
+export const checkPII = (ws: Valid[]): Problem[] => ws.flatMap(({ path, word }) => at(path, piiProblems(word)));
 
 const BOT_FILE = /^words\/[a-z]{2}-[A-Z]{2}\/[a-z0-9]+(-[a-z0-9]+)*\.json$/;
 export function checkScope(changed: string[], deleted: string[], isBot: boolean): Problem[] {
