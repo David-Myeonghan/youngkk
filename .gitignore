@@ -13,6 +13,7 @@ web/test-results/
 web/playwright-report/
 review-context/
 review-out/
+.superpowers/
 .expo/
 app/ios/
 app/android/
