@@ -49,7 +49,7 @@ type Worker = { fetch(request: Request, env: Env, ctx: ExecutionContext): Promis
 export const createHandler = (table: Routes, now: Now = Date.now): Worker =>
   ({
     async fetch(request, env) {
-      if (!new URL(request.url).pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+      if (!new URL(request.url).pathname.startsWith("/api/")) return json("NOT_FOUND", 404);
       try {
         return await handleApi(request, env, table, now);
       } catch (error) {

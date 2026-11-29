@@ -4,7 +4,7 @@ import noSwitchOnKind from "./tools/eslint-rules/no-switch-on-kind";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/", "**/dist/", ".superpowers/", "**/.wrangler/", "**/coverage/", "**/.expo/"],
+    ignores: ["**/node_modules/", "**/dist/", ".superpowers/", "**/.wrangler/", "**/coverage/", "**/.expo/", "**/.next/", "**/.open-next/", "**/next-env.d.ts"],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

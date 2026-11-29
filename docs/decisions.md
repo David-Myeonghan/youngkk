@@ -14,6 +14,7 @@
 | 11-19 | 스토어 신고 연령 16세 이상 | 전체 이용가 | 광고가 붙는다 |
 | 11-22 | 최대한 웹뷰. 앱은 껍데기다 ([ADR 0001](adr/0001-webview-shell-app.md)) | 화면을 네이티브로 | 단어 · 규칙 · 화면을 스토어 업데이트 없이 바꾼다 |
 | 11-22 | 웹 틀은 Vite + React SPA | Next.js | (David가 적는다) |
+| 11-29 | 웹 틀을 Next 16(App Router)으로 바꾸고 OpenNext 어댑터로 같은 Worker에 올린다. 11-22 「Vite + React SPA」를 뒤집는다 ([ADR 0007](adr/0007-next-on-cloudflare-workers.md)) | Vite 유지, vinext(베타), Vercel, Node 서버 · Docker(뒷길로 남김) | 앞으로 지을 서버에서 그리는 페이지(단어 · 지원 · 방침)를 손으로 짓지 않는다. 진짜 Next라 다른 호스트로 옮겨진다. 잃는 것: 첫 화면 JavaScript 100 → 209KB(압축 후), Workers 유료 요금제(서버에서 그리는 페이지의 CPU 가운데값 14ms > 무료 한도 10ms) |
 | 11-22 | 화면 이동은 Stackflow, 스타일은 vanilla-extract | (David가 적는다) | (David가 적는다) |
 | 11-22 | GraphQL을 넣지 않는다 | GraphQL 서버 | (David가 적는다) |
 | 11-22 | 웹과 앱은 「기능을 묻고 쓰는」 규약으로 잇는다 ([ADR 0005](adr/0005-capability-asking-bridge.md)) | 앱 버전 숫자로 갈라 쓰기 | 깔린 옛 앱이 계속 남는다. 버전 비교는 기능이 늘수록 표가 깨진다 |

@@ -47,15 +47,10 @@ describe("라우팅", () => {
     expect((await call("/api/health", { method: "OPTIONS" })).status).toBe(405);
   });
 
-  it("/api/ 가 아닌 요청은 ASSETS 로 넘긴다", async () => {
-    const assets = { fetch: vi.fn(async () => new Response("asset")) };
-    const res = await worker.fetch(
-      new Request("https://yeongkk.test/index.html"),
-      { ...env, ASSETS: assets as unknown as Fetcher },
-      ctx,
-    );
-    expect(assets.fetch).toHaveBeenCalledOnce();
-    expect(await res.text()).toBe("asset");
+  it("/api/ 가 아닌 요청은 404", async () => {
+    const res = await worker.fetch(new Request("https://yeongkk.test/index.html"), env, ctx);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ code: "NOT_FOUND" });
   });
 });
 

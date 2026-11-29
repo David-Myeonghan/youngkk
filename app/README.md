@@ -8,11 +8,12 @@
 
 폰이 맥에 닿아야 한다. 맥과 폰을 같은 와이파이에 둔다.
 
-1. 웹 서버를 띄운다. 순서는 루트 `README.md`의 「로컬에서 돌리기」와 같다. 마지막 줄만 바꾼다.
+1. 웹 서버를 띄운다. 순서는 루트 `README.md`의 「로컬에서 돌리기」와 같다(단어 · 설정 복사와 로컬 D1 마이그레이션까지). 마지막 `npm run preview`만 아래로 바꾼다. 빌드한 뒤 폰이 닿도록 모든 주소(`0.0.0.0`)에서, 앱의 기본 주소와 같은 8787 포트로 띄운다.
 
    ```
-   cd api
-   npx wrangler dev --port 8787 --ip 0.0.0.0
+   cd web
+   npm run cf:build
+   npx opennextjs-cloudflare preview --ip 0.0.0.0 --port 8787
    ```
 
 2. 맥의 LAN 주소를 확인한다. 예: `ipconfig getifaddr en0`
@@ -99,7 +100,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 `eas.json`에 프로필 셋이 있다. 아직 한 번도 `eas build`를 돌리지 않았다. 순서는 `../docs/release.md`.
 
 - `development` 개발 클라이언트(`expo-dev-client`), 내부 배포. 검사 없음.
-- `preview` 내부 배포(출시와 같은 모양). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. 검사는 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소는 꺼 두어서(`../api/wrangler.jsonc`) 실제로 쓸 주소는 커스텀 도메인 `https://mwonmal.mydav.dev`뿐이다. `eas.json`의 `preview`와 `production`에 이 주소가 들어 있다.
+- `preview` 내부 배포(출시와 같은 모양). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. 검사는 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소는 꺼 두어서(`../web/wrangler.jsonc`) 실제로 쓸 주소는 커스텀 도메인 `https://mwonmal.mydav.dev`뿐이다. `eas.json`의 `preview`와 `production`에 이 주소가 들어 있다.
 - `production` 스토어용(`autoIncrement`, 빌드 번호는 Expo 서버가 올린다: `appVersionSource: remote`).
 
 설정(`app.config.ts`)이 읽는 값은 환경 변수다. 값은 프로필의 `env`(`eas.json`, 비밀이 아니다)에 적는다.

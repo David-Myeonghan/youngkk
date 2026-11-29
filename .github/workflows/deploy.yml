@@ -37,8 +37,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - name: DB 가 만들어졌는지 확인
         run: |
-          if grep -q '00000000-0000-0000-0000-000000000000' api/wrangler.jsonc; then
-            echo "::error::api/wrangler.jsonc 의 database_id 가 자리 표시 값입니다. d1-create 워크플로를 돌리고 그 값을 넣으세요."
+          if grep -q '00000000-0000-0000-0000-000000000000' web/wrangler.jsonc; then
+            echo "::error::web/wrangler.jsonc 의 database_id 가 자리 표시 값입니다. d1-create 워크플로를 돌리고 그 값을 넣으세요."
             exit 1
           fi
       - run: npm ci
@@ -46,17 +46,20 @@ jobs:
         run: npx tsx tools/privacy/cli.ts --require-contact
       - run: npm run check
       - run: npm run build
-      - run: npm run build -w web
+      # 단어 · 설정 JSON 은 정적 파일로 나간다. Next 빌드가 public/ 을 묶기 전에 넣는다.
       - name: 단어 · 설정을 웹 폴더로
-        run: cp dist/*.json web/dist/
+        run: cp dist/*.json web/public/
+      - run: npm run cf:build -w web
       - name: 표 바꾸기 (D1 마이그레이션)
-        working-directory: api
+        working-directory: web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk --remote
+      # web/ 에서 wrangler deploy 를 부르면 wrangler 가 OpenNext 프로젝트로 알아보고 opennextjs-cloudflare deploy 로 넘긴다.
+      # 그쪽이 미리 만든 화면을 정적 파일 캐시에 채운 뒤 올린다.
       - name: 올리기
-        working-directory: api
+        working-directory: web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

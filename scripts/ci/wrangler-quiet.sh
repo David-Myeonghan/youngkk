@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # wrangler 를 돌리고, 공개 로그에 계정 정보가 나가지 않게 걸러서 출력한다.
-# 사용: wrangler-quiet.sh <wrangler 인자...>   (api/ 에서)
+# 사용: wrangler-quiet.sh <wrangler 인자...>   (web/ 또는 api/ 에서)
 # 걸러내기만 따로: wrangler-quiet.sh --yk-filter <종료코드>  (표준입력 → 표준출력)
 set -euo pipefail
 

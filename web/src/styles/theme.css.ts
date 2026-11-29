@@ -2,7 +2,7 @@ import { createGlobalTheme, globalStyle } from "@vanilla-extract/css";
 
 export const vars = createGlobalTheme(":root", {
   color: {
-    // index.html theme-color metas mirror background (light/dark)
+    // app/layout.tsx 의 viewport.themeColor (light/dark) 가 background 와 같은 값이다
     background: "#f5f4fa",
     surface: "#ffffff",
     sunken: "#ebe9f3",

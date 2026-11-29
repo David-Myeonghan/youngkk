@@ -41,7 +41,7 @@
 
 1. 개인정보 문의처는 `privacy@mydav.dev`로 정해져 `tools/privacy/contact.ts`의 `PRIVACY_CONTACT`에 들어 있다. `docs/privacy.md`와 `web/public/privacy/index.html`도 이 값으로 다시 만들었다(`npm run privacy`). 값을 바꿀 때는 `contact.ts`를 고치고 `npm run privacy`, `npm test`를 돌린 뒤 PR로 합친다. 둘이 어긋나면 `tools/privacy/privacy.test.ts`가 실패한다. 개인 이메일이나 전화번호를 넣지 않는다.
    「사람」 이 주소는 도메인에 Email Routing을 켜야 메일을 받는다. Cloudflare 대시보드의 `mydav.dev` > Email > Email Routing에서 `privacy@mydav.dev` 주소와 받을 곳(destination)을 추가한다. 코드로 할 수 없어서 직접 한다. 켜기 전에는 이 주소로 온 메일이 닿지 않는다.
-2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), Worker의 `workers.dev` 주소는 꺼 두었다(`api/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
+2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), Worker의 `workers.dev` 주소는 꺼 두었다(`web/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
 3. 「사람」 저장소 비밀값을 확인한다: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`(배포와 D1 만들기가 쓴다).
    ```
    gh secret list
@@ -59,10 +59,10 @@
    ```
    성공하면: 로그에 데이터베이스 UUID가 나온다. 이미 있으면 실패한다(정상).
    2026-11-29에 돌렸다. 데이터베이스 `yeongkk`가 APAC 지역에 만들어졌고, 로그에 계정 정보는 없었다. 다시 돌리면 「이미 있음」으로 실패한다.
-6. 「사람」 그 UUID를 `api/wrangler.jsonc`의 `database_id`에 넣고 PR로 합친다(자리표시 `00000000-0000-0000-0000-000000000000` 대신).
-   성공하면: `deploy`가 합친 직후 자동으로 돌고 끝까지 초록이다(`api/**`가 바뀌면 돈다).
+6. 「사람」 그 UUID를 `web/wrangler.jsonc`의 `database_id`에 넣고 PR로 합친다(자리표시 `00000000-0000-0000-0000-000000000000` 대신).
+   성공하면: `deploy`가 합친 직후 자동으로 돌고 끝까지 초록이다(`web/**`가 바뀌면 돈다).
    2026-11-29에 넣었다. 이 단계는 끝났다.
-7. 「사람」 도메인을 Worker에 붙인다. 첫 배포가 성공한 뒤 한 번만 한다. Cloudflare 대시보드 → Workers & Pages → `yeongkk` → Settings → Domains & Routes → Add → Custom domain → `mwonmal.mydav.dev`. 이 도메인은 `api/wrangler.jsonc`의 `routes`에 적지 않는다. 배포용 API 토큰에 존(zone) 단위 Workers Routes 권한이 없다고 보기 때문이다. 이걸 붙이기 전에는 Worker에 공개 주소가 없다(`workers.dev`를 꺼 두었다).
+7. 「사람」 도메인을 Worker에 붙인다. 첫 배포가 성공한 뒤 한 번만 한다. Cloudflare 대시보드 → Workers & Pages → `yeongkk` → Settings → Domains & Routes → Add → Custom domain → `mwonmal.mydav.dev`. 이 도메인은 `web/wrangler.jsonc`의 `routes`에 적지 않는다. 배포용 API 토큰에 존(zone) 단위 Workers Routes 권한이 없다고 보기 때문이다. 이걸 붙이기 전에는 Worker에 공개 주소가 없다(`workers.dev`를 꺼 두었다).
    성공하면: 대시보드에 커스텀 도메인이 활성으로 보인다. 인증서가 붙는 데 몇 분 걸릴 수 있다.
 8. 「명령」 배포가 됐는지 본다.
    ```
