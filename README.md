@@ -17,10 +17,10 @@
 - `registry/` 단어 한 개의 규칙(`word-rules.ts`, 서버와 단어 명령이 같이 쓴다) · 금칙어 · 원격 설정 검사와 묶기(`npm run check` · `npm run build`).
 - `quiz-core/` 한 판 구성 · 문제 · 채점 · 실험 배정. 화면 없는 순수 로직.
 - `quiz-state/` 한 판의 상태(진행 저장 · 판 시작 · 오늘 날짜 · 단어 파일 읽기). 웹과 앱이 같이 쓴다. 화면이 없고 저장소와 시계를 주입받는다.
-- `telemetry/` 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디). 웹과 앱이 같이 쓴다. 다만 앱은 그 가운데 시간 제한(`timeout.ts`)만 쓰고, 사용 기록은 보내지 않는다.
+- `telemetry/` 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디 · 이벤트 속성 모양). 웹과 앱이 같이 쓴다. 앱은 홈의 카드나 설정에서 「보내기」를 고른 경우에만 보낸다(`app/src/usage/telemetry.ts`).
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
 - `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
-- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
+- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`, 단어 이야기 `app/e2e/word-story.yaml`, 사용 기록 동의 `app/e2e/consent.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
 - `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계 · 단어 관리, 그리고 `/words.<로케일>.json`의 응답)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
 - `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`), 지원 페이지의 글과 문의처(`tools/support/`), 관리 API로 단어를 넣고 게시하는 명령(`tools/words/`, `npm run word`).
 - `scripts/` CI용 스크립트.

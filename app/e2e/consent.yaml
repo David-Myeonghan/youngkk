@@ -1,0 +1,62 @@
+# 사용 기록 동의 흐름: 새로 깐 앱의 홈에 카드 → 「안 보내기」 → 카드가 사라진다 → 설정의 스위치는 꺼져 있다 → 켠다 → 뒤로
+# → 다시 켜도 카드는 돌아오지 않고, 스위치는 켠 그대로다 → 끈다.
+# 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/consent.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+appId: app.example.yeongkk
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "consent-card"
+- assertVisible: "사용 기록을 보내서 문제를 고르는 데 써도 될까요?"
+- assertVisible: "어느 화면을 열었는지와 문제를 맞혔는지만 보내요. 이름 · 연락처 · 위치는 없어요."
+- assertVisible:
+    id: "consent-privacy"
+    text: "개인정보 처리방침"
+- assertVisible:
+    id: "consent-yes"
+    text: "보내기"
+- assertVisible:
+    id: "consent-no"
+    text: "안 보내기"
+- assertNotVisible: ".*추적.*"
+# 카드가 있어도 퀴즈는 그대로 시작할 수 있다
+- assertVisible:
+    id: "home-start"
+- tapOn:
+    id: "consent-no"
+- assertNotVisible:
+    id: "consent-card"
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "settings-usage-switch"
+    checked: false
+- tapOn:
+    id: "settings-usage-switch"
+- assertVisible:
+    id: "settings-usage-switch"
+    checked: true
+- tapOn:
+    id: "screen-back"
+- assertVisible: "요즘 말, 얼마나 알아요?"
+- assertNotVisible:
+    id: "consent-card"
+- stopApp
+- launchApp
+- assertVisible: "요즘 말, 얼마나 알아요?"
+- assertNotVisible:
+    id: "consent-card"
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "settings-usage-switch"
+    checked: true
+- tapOn:
+    id: "settings-usage-switch"
+- assertVisible:
+    id: "settings-usage-switch"
+    checked: false
+- tapOn:
+    id: "screen-back"
+- assertNotVisible:
+    id: "consent-card"

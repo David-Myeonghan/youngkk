@@ -16,14 +16,14 @@
 
 React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 · 「단어장」, bottom tabs)을 두고, 나머지 화면(문제 · 단어 카드 · 결과 · 단어 상세 · 단어 이야기 · 설정)은 그 위에 쌓여 탭 막대를 덮는다(React Navigation 문서의 「탭 위에 쌓기」 구조). 머리줄은 쓰지 않고 화면마다 `src/ui/Screen.tsx`가 안전 영역과 위쪽 막대(판 화면은 「닫기」, 단어 상세 · 단어 이야기 · 설정은 「뒤로」)를 그린다. 탭 안의 화면은 탭 막대가 홈 표시줄 자리를 차지하므로 아래 안전 영역을 더하지 않는다.
 
-- 홈(퀴즈 탭): 오른쪽 위 설정 톱니, 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 알림 한 줄(있을 때), 주 버튼(「시작」, 「이어 풀기 (n/N)」, 또는 다 풀었지만 결과를 못 본 판이면 「결과 보기」), 그 둘일 때 「새로 시작」, 마지막에 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 기록이 있으면 푼 판 수와 아는 말 수 한 줄. 틀린 단어 다시 풀기 판도 끝까지 풀면 푼 판 수에 하나로 센다(끝낸 판이다).
+- 홈(퀴즈 탭): 오른쪽 위 설정 톱니, 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 사용 기록을 아직 묻지 않았으면 동의 카드(아래 「사용 기록」 절), 알림 한 줄(있을 때), 주 버튼(「시작」, 「이어 풀기 (n/N)」, 또는 다 풀었지만 결과를 못 본 판이면 「결과 보기」), 그 둘일 때 「새로 시작」, 마지막에 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 기록이 있으면 푼 판 수와 아는 말 수 한 줄. 틀린 단어 다시 풀기 판도 끝까지 풀면 푼 판 수에 하나로 센다(끝낸 판이다).
 - 문제: 왼쪽 위 「닫기」, 가운데 「n / N」, 진행 막대, 묻는 글, 말풍선, 보기 넷. 고르면 진동(맞음 · 틀림)과 정답 표시를 보이고 650ms 뒤 단어 카드로 바뀐다.
 - 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래 · 「더 보기」, 「다음」 또는 마지막에 「결과 보기」.
 - 결과: 점수, 등급 문구, 「공유하기」(기기 공유 창에 「{점수}점 — {문구}」와 `{웹 출처}/?r={점수}`. 둘 다 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세).
 - 단어장(단어장 탭): 풀어 본 단어만 가나다순으로, 단어 · 뜻 · 마지막 결과(결과 화면과 같은 줄) · 별(즐겨찾기). 거르기 「전체」 · 「틀린 것」 · 「즐겨찾기」. 아직 아무것도 풀지 않았으면 「한 판을 풀면 여기에 모여요」와 「시작」, 거르기에 맞는 단어가 없으면 「여기에 해당하는 단어가 아직 없어요」. 「틀린 것」에 줄이 있으면 「다시 풀기」(홈 · 결과의 버튼과 같은 `reviewEntry` 의 단어). 줄을 누르면 단어 상세. 목록은 `FlatList` 라 보이는 줄만 그린다. 기록은 답한 단어에만 생겨서 즐겨찾기도 풀어 본 단어에만 단다.
 - 단어 상세: 단어 · 뜻 · 예문 전부 · 유래 · 「더 보기」(단어 카드와 같은 조각 `src/ui/WordContent.tsx`, 카드는 예문을 둘까지).
 - 단어 이야기(단어 카드 · 단어 상세의 「더 보기」): 위쪽 막대에 「뒤로」와 그 단어, 그 아래 웹뷰가 `{웹 출처}/w/<아이디>`(뜻 · 예문 전부 · 유래 · 출처 링크 · 「공유하기」)를 연다. 아래 「단어 이야기 웹뷰」 절.
-- 설정(홈의 톱니): 「개인정보 처리방침」(기기 브라우저로 `{웹 출처}/privacy/`), 「문의」(문의처 주소를 고를 수 있는 글로 보이고, 누르면 메일 앱. 메일 앱이 없으면 아무 일도 없고 주소는 그대로 보인다), 앱 버전(`package.json`의 `version`. `app.config.ts`의 `version`도 이 값이다).
+- 설정(홈의 톱니): 「개인정보 처리방침」(기기 브라우저로 `{웹 출처}/privacy/`), 「문의」(문의처 주소를 고를 수 있는 글로 보이고, 누르면 메일 앱. 메일 앱이 없으면 아무 일도 없고 주소는 그대로 보인다), 「사용 기록 보내기」 스위치, 앱 버전(`package.json`의 `version`. `app.config.ts`의 `version`도 이 값이다).
 
 틀린 단어 다시 풀기는 지금 단어 목록에 있는, 마지막에 틀린 단어로 판을 만든다(`beginReview`. 열 개가 넘으면 그중 열 개). 판이 열 문제보다 작아도 위쪽 「n / N」, 진행 막대, 결과의 점수와 등급 문구(맞힌 비율)는 판 크기를 따른다. 풀던 판이 있어도 묻지 않고 새 판으로 바꾼다(「새로 시작」과 같다).
 
@@ -62,12 +62,13 @@ YK_BASE=http://localhost:<포트> YK_ADMIN_TOKEN=e2e-admin npm run word -- publi
 EXPO_PUBLIC_WEB_URL=http://localhost:<포트> npm run words -w app -- --min 12
 ```
 
-그다음 위 빌드 명령을 `EXPO_PUBLIC_WEB_URL=http://localhost:<포트>`로 돌린다. 한 판 · 단어장 흐름도 이 빌드에서 그대로 돈다.
+그다음 위 빌드 명령을 `EXPO_PUBLIC_WEB_URL=http://localhost:<포트>`로 돌린다. 한 판 · 단어장 · 동의 흐름도 이 빌드에서 그대로 돈다. 홈의 카드에서 「보내기」를 고르면 이 서버의 로컬 D1(`events` 표)에 앱의 사용 기록이 쌓인다.
 
 ```
 maestro --device <시뮬레이터 UDID> test app/e2e/round.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/wordbook.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/word-story.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
 ```
 
 ## 폰에서 돌려 보기 (Expo Go)
@@ -138,9 +139,20 @@ npx expo prebuild
 
 Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸시는 안드로이드 Expo Go에서 SDK 53부터 안 된다(쓰지 않는다). 이 알림은 안드로이드 에뮬레이터에서 돌려 봤고(권한 창 · 예약 · 시각 · 누르기 · 재부팅), iOS 시뮬레이터에서도 권한 창 · 예약 · 끄기 · 설정에서 끈 경우를 봤다(시각과 실제로 오는 것은 못 봤다). 진짜 폰에서는 아직이다.
 
+## 사용 기록
+
+앱은 웹과 같은 사용 기록(익명 번호와 행동 기록)을 고른 사람에게서만 보낸다.
+
+- 홈에 카드 하나로 묻는다: 「사용 기록을 보내서 문제를 고르는 데 써도 될까요?」, 무엇을 보내는지 한 줄, 「개인정보 처리방침」(기기 브라우저), 같은 모양의 「보내기」 · 「안 보내기」. 창이 아니라 홈 안에 놓이고, 하나를 고르면 사라져 다시 나오지 않는다. 광고의 추적 허용 창이 끝난 뒤에만 보인다(`App.tsx`의 `TRACKING_PROMPT_SETTLED`, 광고 동의 흐름이 없는 지금은 늘 `true`).
+- 설정의 「사용 기록 보내기」 스위치가 같은 값을 켜고 끈다.
+- 고르기 전과 「안 보내기」 뒤에는 `track`이 아무것도 하지 않는다: 대기열에 넣지 않고, 익명 번호를 만들지 않고, 요청도 타이머도 없다. 끄면 쌓여 있던 대기열(`yk.events.v1`)과 익명 번호(`yk.anon.v1`)를 지우고 걸린 보내기를 멈춘다. 다시 켜면 빈 대기열과 새 익명 번호로 시작한다. 고르기 전에 일어난 일은 나중에도 나가지 않는다.
+- 보내는 것은 웹과 같은 대기열 · 보내기(`telemetry/events.ts`)이고, 주소는 `{웹 출처}/api/events`, 본문은 `host: "app"`과 앱 버전을 싣는다. 이벤트는 `app_open`(`fromShare: false`), `round_start`, `question_answered`, `round_complete`(판마다 한 번), `share_click`, `share_done`(`via: "native"`)이고 속성은 웹과 같은 함수(`telemetry/props.ts`)로 만든다. 실험 속성은 없다.
+- 앱이 뒤로 가면(`AppState`가 `active`가 아니게 되면) 웹이 페이지를 가릴 때처럼 쌓인 것을 바로 보낸다.
+- 익명 번호의 무작위 값은 `expo-crypto`의 `randomUUID`다. 이 Hermes에는 `globalThis.crypto`가 없다(2026-11-30 시뮬레이터 Release 빌드에서 확인).
+
 ## 코드 지도
 
-- `App.tsx` 켤 때 단어와 저장된 판을 읽고, 단어 뒤 받기를 걸고, 화면 쌓기를 띄운다.
+- `App.tsx` 켤 때 단어와 저장된 판을 읽고, 단어 뒤 받기를 걸고, 사용 기록과 화면 쌓기를 띄운다.
 - `src/navigation/RootNavigator.tsx` 아래 탭(퀴즈 · 단어장)과 그 위의 화면 쌓기(문제 · 단어 카드 · 결과 · 단어 상세 · 단어 이야기 · 설정), 밀기 설정. `src/navigation/types.ts` 화면 이름과 인자. `src/navigation/actions.ts` 홈으로 가기(`goHome`)와 탭 화면에서 판을 여는 훅(`useRoundStarter`, 두 번 눌러도 판 하나). `src/navigation/QuizSession.tsx` 이번 실행의 단어 목록 · 풀던 판 · 홈 알림 한 줄을 화면들이 함께 본다.
 - `src/screens/` 화면 여덟(홈 · 문제 · 단어 카드 · 결과 · 단어장 · 단어 상세 · 단어 이야기 · 설정). 그리기만 하고 판단은 아래 `src/quiz/` · `src/wordbook/` · `src/settings/` · `src/story/`의 순수 함수에 맡긴다.
 - `src/quiz/roundFlow.ts` 한 판의 동작: `beginRound` · `beginReview`(판을 만들어 저장), `checkResume`(저장된 판이 이어 풀 판 · 결과를 못 본 판 · 없음인지, 단어가 사라진 판은 지운다) · `roundState`(메모리의 판으로 같은 판정), `questionFor`(웃긴 오답을 켠 문제), `pick`(답을 판과 단어 기록에 남긴다), `finish`(완주를 적고 처음 끝낸 판만 판 수를 센다. 점수는 `resultModel`이 계산한다).
@@ -161,11 +173,12 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 - `src/native/storage.ts` 기기 저장소 `deviceStore`. `expo-sqlite/kv-store`의 동기 API를 공용 `../quiz-state/fallbackStore.ts`(던지면 그 키만 메모리에 둔다. 웹의 localStorage도 같은 것을 쓴다)에 잇는다.
 - `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
 - `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`).
+- `src/usage/telemetry.ts` 동의로 감싼 사용 기록(`createUsage`). `src/usage/UsageContext.tsx` 그것을 화면들에 나눠 주고 앱을 켤 때 · 뒤로 갈 때를 잇는다. `src/native/usage.ts` 기기 저장소 · `fetch` · `expo-crypto`에 잇는다. `src/ui/ConsentCard.tsx` 홈의 동의 카드.
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
-- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름(Maestro).
+- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름(Maestro). 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
 
-순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
-화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml`)과 스크린샷으로 확인한다.
+순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
+화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml`)과 스크린샷으로 확인한다.
 
 ## 빌드 프로필과 출시 설정
 
@@ -239,7 +252,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 확인한 것은 타입 검사, 순수 모듈 시험, Metro 번들 만들기(`npx expo export`), `expo-doctor`, 저장소 밖 복사본에서의 `expo prebuild`, 그리고 안드로이드 에뮬레이터와 iOS 시뮬레이터에서의 빌드 실행이다. 아래와 `../docs/device-checklist.md`의 표가 같은 목록이다.
 아래는 모두 사람이 폰에서 봐야 한다.
 
-- 한 판 흐름이 진짜 폰에서 도는지, 첫 화면까지 걸리는 시간. 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서는 `e2e/round.yaml` · `e2e/wordbook.yaml`이 돈다.
+- 한 판 흐름이 진짜 폰에서 도는지, 첫 화면까지 걸리는 시간. 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서는 `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/consent.yaml`이 돈다.
 - 단어 이야기: `injectedObjectJson()`이 두 OS에서 앱 정보를 주는지(안 주면 웹이 `hello`로 묻는다). iOS 시뮬레이터에서는 페이지의 「공유하기」가 앱의 공유 창을 여는 것까지 봤다.
 - 알림: 권한 창이 뜨는지, 월요일 9시쯤에 실제로 오는지(안드로이드는 정확한 시각이 아니라 한 시간까지 늦을 수 있다), 다시 눌러도 하나뿐인지, 끄면 안 오는지, 설정에서 껐을 때 `granted: false`가 오는지, 안드로이드 13 이상에서 권한 창이 채널을 만든 뒤 뜨는지, 알림을 누르면 앱이 열리는지, 없는 예약을 `cancel`해도 오류가 없는지.
 - 공유 창, 진동. 안드로이드는 공유 창을 닫아도 `completed: true`가 온다(RN이 닫음을 알려 주지 않는다).
