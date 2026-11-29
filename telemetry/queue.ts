@@ -1,6 +1,6 @@
-import type { EventName } from "@yk/quiz-core/events";
-import { isRecord } from "../data/guards";
-import type { KeyValue } from "../state/progress";
+import type { EventName } from "../quiz-core/events";
+import { isRecord } from "../quiz-state/guards";
+import type { KeyValue } from "../quiz-state/progress";
 
 export type PropValue = string | number | boolean;
 export interface QueuedEvent {

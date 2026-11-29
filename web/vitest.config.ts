@@ -12,6 +12,8 @@ export default defineConfig({
     alias: {
       "@yk/bridge": sibling("bridge"),
       "@yk/quiz-core": sibling("quiz-core"),
+      "@yk/quiz-state": sibling("quiz-state"),
+      "@yk/telemetry": sibling("telemetry"),
     },
   },
   test: { include: ["src/**/*.test.ts", "src/**/*.test.tsx", "server/**/*.test.ts"] },

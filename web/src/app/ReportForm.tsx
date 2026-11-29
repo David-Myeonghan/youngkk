@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { match } from "ts-pattern";
-import { LOCALE } from "../data/locale";
+import { LOCALE } from "@yk/quiz-state/locale";
 import * as q from "../styles/quiz.css";
 import { submitReport, type ReportResult } from "../telemetry/report";
 import { visuallyHidden } from "./a11y.css";

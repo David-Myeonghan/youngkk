@@ -1,13 +1,24 @@
-import { makeQuestion, type Question } from "@yk/quiz-core/question";
-import { seededRng } from "@yk/quiz-core/rng";
-import { pickRound } from "@yk/quiz-core/round";
-import type { Word } from "@yk/quiz-core/types";
+import { makeQuestion, type Question } from "../quiz-core/question";
+import { seededRng, shuffled } from "../quiz-core/rng";
+import { pickRound, ROUND_SIZE } from "../quiz-core/round";
+import type { Word } from "../quiz-core/types";
 import type { Progress } from "./progress";
 import { localDate } from "./today";
 
 export function startRound(words: Word[], opts: { today: string; roundId: string; now?: number }): Progress {
   const picked = pickRound(words, { today: opts.today, rng: seededRng(opts.roundId) });
   return { roundId: opts.roundId, wordIds: picked.map((w) => w.id), answers: [], startedAt: opts.now ?? Date.now() };
+}
+
+/**
+ * 부르는 쪽이 고른 단어(예: 틀린 단어 복습)로 판을 만든다. 새 단어 몫을 채우는 pickRound 를 거치지 않는다.
+ * 순서는 roundId 로 섞어서 이어 풀어도 같다. 아이디가 단어 목록에 있는지는 부르는 쪽이 거른다.
+ */
+export function startRoundFrom(wordIds: string[], opts: { roundId: string; now?: number }): Progress {
+  const unique = [...new Set(wordIds)];
+  if (unique.length === 0) throw new Error("판을 만들 단어가 없어요.");
+  const picked = shuffled(unique, seededRng(opts.roundId)).slice(0, ROUND_SIZE);
+  return { roundId: opts.roundId, wordIds: picked, answers: [], startedAt: opts.now ?? Date.now() };
 }
 
 export function questionAt(

@@ -1,5 +1,5 @@
-import { isRecord } from "../data/guards";
-import type { KeyValue } from "./progress";
+import { isRecord } from "@yk/quiz-state/guards";
+import type { KeyValue } from "@yk/quiz-state/progress";
 
 export const FUNNY_WRONG = "funny-wrong";
 export const ROUND_FLAGS_KEY = "yk.round-flags.v1";

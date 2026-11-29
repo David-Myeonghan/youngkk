@@ -1,4 +1,4 @@
-import type { KeyValue } from "./progress";
+import type { KeyValue } from "@yk/quiz-state/progress";
 
 type WebStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 

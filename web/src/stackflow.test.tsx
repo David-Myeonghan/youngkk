@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { AppDataProvider } from "./app/AppData";
-import type { KeyValue } from "./state/progress";
+import type { KeyValue } from "@yk/quiz-state/progress";
 import { Stack } from "./stackflow";
 
 afterEach(() => vi.restoreAllMocks());

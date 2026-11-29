@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyValue } from "../state/progress";
+import type { KeyValue } from "../quiz-state/progress";
 import { ANON_KEY, getAnonId } from "./anonId";
 
 const memoryStore = (): KeyValue & { data: Map<string, string> } => {

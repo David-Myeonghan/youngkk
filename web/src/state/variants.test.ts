@@ -3,7 +3,7 @@ import type { Experiment } from "@yk/quiz-core/experiment";
 import type { Word } from "@yk/quiz-core/types";
 import { describe, expect, it, vi } from "vitest";
 import { createExperiments } from "../experiments";
-import type { Progress, KeyValue } from "./progress";
+import type { Progress, KeyValue } from "@yk/quiz-state/progress";
 import { createRoundTracker } from "./rounds";
 import { funnyWrongOn, roundExperimentProps, ROUND_FLAGS_KEY } from "./variants";
 
