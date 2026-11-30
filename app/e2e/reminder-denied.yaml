@@ -1,0 +1,89 @@
+# 월요일 알림 거절 길: 새로 깐 앱 → 설정의 「월요일에 알려 줄까요?」 → 시스템 알림 권한 창 「Don't Allow」
+# → 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」 한 줄 → 기기 설정에서 알림을 켜고 돌아오면 「월요일에 알려 줄까요?」
+# → 퀴즈는 그대로 시작할 수 있다.
+# 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/reminder-denied.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+appId: app.example.yeongkk
+---
+# Maestro 는 따로 적지 않으면 추적 허용을 미리 허용한다. 추적 창이 뜨게 그 값을 비우고, 알림 권한 창이 뜨게 알림 값도 비운다.
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+      notifications: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "settings-reminder-on"
+    text: "월요일에 알려 줄까요?"
+- tapOn:
+    id: "settings-reminder-on"
+- extendedWaitUntil:
+    visible: "Don’t Allow|Don't Allow"
+    timeout: 15000
+- tapOn: "Don’t Allow|Don't Allow"
+- extendedWaitUntil:
+    visible:
+      id: "settings-reminder-blocked"
+      text: "기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요."
+    timeout: 15000
+- assertNotVisible:
+    id: "settings-reminder-on"
+- takeScreenshot: reminder-denied-01-settings-blocked
+# 설정을 새로 열면 기기는 「아직 묻지 않음」과 「거절」을 같은 granted:false 로 알려서 다시 제안이 보인다.
+# 누르면 시스템 창 없이 바로 같은 안내가 나온다(iOS 는 한 번 거절한 앱에 다시 묻지 않는다).
+- tapOn:
+    id: "screen-back"
+- tapOn:
+    id: "home-settings"
+- tapOn:
+    id: "settings-reminder-on"
+- extendedWaitUntil:
+    visible:
+      id: "settings-reminder-blocked"
+    timeout: 15000
+- assertNotVisible: "Don’t Allow|Don't Allow"
+# 기기 설정(앱 › 뭔말이야 › 알림)에서 알림을 켜고 앱으로 돌아오면, 같은 화면이 다시 읽어 제안으로 바뀐다.
+# Maestro 의 setPermissions 는 이 시뮬레이터에서 알림 권한을 바꾸지 못해서 설정 앱을 직접 누른다.
+# 「Allow Notifications」 글을 누르면 스위치가 바뀌지 않아 스위치 자리(오른쪽 위)를 누른다(iPhone 크기 시뮬레이터 기준).
+- launchApp:
+    appId: com.apple.Preferences
+    stopApp: true
+- extendedWaitUntil:
+    visible: "General"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Apps"
+    direction: DOWN
+- tapOn: "Apps"
+- scrollUntilVisible:
+    element: "뭔말이야"
+    direction: DOWN
+- tapOn: "뭔말이야"
+- extendedWaitUntil:
+    visible: "Notifications"
+    timeout: 15000
+- tapOn: "Notifications"
+- extendedWaitUntil:
+    visible: "Allow Notifications"
+    timeout: 15000
+- tapOn:
+    point: "84%,18%"
+- waitForAnimationToEnd
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "settings-reminder-on"
+      text: "월요일에 알려 줄까요?"
+    timeout: 15000
+- assertNotVisible:
+    id: "settings-reminder-blocked"
+- tapOn:
+    id: "screen-back"
+# 앱은 그대로 쓸 수 있다.
+- tapOn:
+    id: "home-start"
+- assertVisible: "이 말, 무슨 뜻일까요?"
