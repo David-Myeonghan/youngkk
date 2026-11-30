@@ -14,7 +14,8 @@ export interface Reminder {
 /**
  * 월요일 알림 줄의 상태. 화면에 올 때마다, 그리고 앱이 뒤에서 앞으로 돌아올 때마다 기기에서 다시 읽는다
  * (기기 설정에서 알림을 켜고 돌아오면 안내 글이 「월요일에 알려 줄까요?」로 바뀐다). 읽기는 권한을 묻지 않는다.
- * 권한 창은 turnOn 안에서만 뜬다. 권한 창이 떠 있는 동안 앱은 inactive 일 뿐 background 가 아니라서 다시 읽지 않는다.
+ * 권한 창은 turnOn 안에서만 뜬다. iOS 는 권한 창 동안 inactive 라 아래의 background → active 조건에 걸리지 않는다.
+ * 안드로이드는 권한 창이 앱을 background 로 보낼 수 있어서 돌아올 때 다시 읽기가 불린다. 누르는 중의 다시 읽기는 busyRef 가 막는다.
  */
 export function useReminder(deps: NotifyDeps): Reminder {
   const [view, setView] = useState<ReminderView>(HIDDEN);

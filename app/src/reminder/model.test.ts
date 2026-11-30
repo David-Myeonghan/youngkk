@@ -161,7 +161,7 @@ describe("rereadView: 화면에 돌아오거나 앱이 앞으로 올 때 다시 
 });
 
 describe("글", () => {
-  it("웹과 같은 글 넷과 새 실패 글", () => {
+  it("웹과 같은 글 다섯과 새 실패 글", () => {
     expect(REMINDER_COPY).toEqual({
       offer: "월요일에 알려 줄까요?",
       on: "월요일에 알려 줄게요",
