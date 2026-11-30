@@ -7,7 +7,16 @@ import { adminChecks, checks, eventBody, realClock, runChecks } from "../smoke/c
 test("배포 확인 목록이 관리 흐름까지 로컬 미리 보기에서 전부 통과한다", async () => {
   // 관리 흐름은 게시한 단어가 단어 목록의 캐시(60초)를 지나 보이기를 75초까지 기다린다.
   test.setTimeout(150_000);
-  const results = await runChecks({ base: BASE_URL, fetch, statsToken: E2E_STATS_TOKEN, adminToken: E2E_ADMIN_TOKEN, clock: realClock });
+  // 미리 보기는 staging 처럼 NOINDEX 를 켜고 정적 파일에도 noindex 를 단다(playwright.config.ts). 그래서 noindex 를 기대한다.
+  const results = await runChecks({
+    base: BASE_URL,
+    fetch,
+    statsToken: E2E_STATS_TOKEN,
+    adminToken: E2E_ADMIN_TOKEN,
+    readOnly: false,
+    noindex: true,
+    clock: realClock,
+  });
   expect(results.map((r) => r.name)).toEqual([...checks, ...adminChecks].map((c) => c.name));
   expect(results.filter((r) => !r.ok)).toEqual([]);
   // 로컬 workerd 는 Cache API 를 흉내 낸다. 같은 주소를 두 번 부르면 두 번째는 캐시에서 온다(다시 돌린 시험이면 첫 번째도 HIT 일 수 있다).

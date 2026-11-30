@@ -5,7 +5,7 @@
 
 ## 아직 없는 것
 
-- 공개 주소가 없다. Worker는 올라가 있지만(실서버 Worker는 `main`에서 올렸고, staging Worker는 배포 워크플로가 올린다) 사용자 도메인을 아직 붙이지 않았다.
+- 실서버 주소 `https://mwonmal.mydav.dev`는 아직 열린 적이 없다. 배포가 `main`에서 돌 때 도메인을 붙인다(`web/wrangler.jsonc`의 `routes`). staging Worker는 같은 방법으로 붙인 `https://mwonmal-staging.mydav.dev`에서 열린다(2026-11-30).
 - 실서버 DB에 게시된 단어가 0개다. 단어는 D1의 `words` 표에 두는데(아래 「단어」), 실서버에는 아직 게시한 단어가 없다.
 - 자동 수집은 없다. 광고(기본 꺼짐)와 월요일 알림은 안드로이드 에뮬레이터와 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
 - 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자와 Expo 프로젝트는 아직 정하지 않았고(도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`로 정했다), 아이콘과 스플래시는 자리표시다. 남은 순서는 `docs/release.md`.
@@ -57,13 +57,11 @@ npm run word -- retire jmt                # 내림(retired)
 ```
 npm ci
 npm run check        # 원격 설정(config/remote/*.json) 검사
-npm run build        # 설정을 dist/config.<로케일>.json 으로
-cp dist/config.*.json web/public/
 cd web
 npm run preview
 ```
 
-`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 통계 토큰은 시험용 값 `e2e-token`, 관리 토큰은 `e2e-admin`으로 준다(`/api/stats` · `/api/admin/*`에 `Authorization: Bearer <토큰>`). 단어 페이지의 절대 주소(`og:url`)가 실서버 도메인 대신 이 미리 보기를 가리키게 `SITE_ORIGIN`도 `http://localhost:4173`으로 바꿔 준다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 단어는 D1의 `words` 표에서 `/words.ko-KR.json` 라우트(`web/app/words.ko-KR.json/route.ts`)가 읽어 준다(Worker가 60초씩 담아 둔다). 로컬 D1에 게시한 단어가 없으면 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 관리 API로 단어를 게시하면 1분 안에 퀴즈를 풀 수 있다(`YK_ADMIN_TOKEN=e2e-admin npm run word -- add <파일> --base http://localhost:4173` 뒤에 `publish`). `cp`가 필요한 것은 웹이 같은 주소에서 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadConfig.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`). `web/public/`에 `words.*.json`을 두면 그 정적 파일이 라우트를 가리니 넣지 않는다.
+`npm run preview`(`web/e2e/preview.ts`)는 설정 JSON 만들어 `web/public/`에 넣기(`npm run build`, `cp dist/config.*.json web/public/`) → Next 빌드 → OpenNext 묶기 → 정적 파일에 noindex 규칙 더하기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 화면 테스트(Playwright)도 같은 명령을 자기 포트로 띄운다. staging과 같은 모양이라 `NOINDEX`를 켜고, Worker 응답과 정적 파일 모두 `X-Robots-Tag: noindex, nofollow`를 단다. 통계 토큰은 시험용 값 `e2e-token`, 관리 토큰은 `e2e-admin`으로 준다(`/api/stats` · `/api/admin/*`에 `Authorization: Bearer <토큰>`). 단어 페이지의 절대 주소(`og:url`)가 실서버 도메인 대신 이 미리 보기를 가리키게 `SITE_ORIGIN`도 `http://localhost:4173`으로 바꿔 준다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 단어는 D1의 `words` 표에서 `/words.ko-KR.json` 라우트(`web/app/words.ko-KR.json/route.ts`)가 읽어 준다(Worker가 60초씩 담아 둔다). 로컬 D1에 게시한 단어가 없으면 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 관리 API로 단어를 게시하면 1분 안에 퀴즈를 풀 수 있다(`YK_ADMIN_TOKEN=e2e-admin npm run word -- add <파일> --base http://localhost:4173` 뒤에 `publish`). 설정 JSON을 복사하는 것은 웹이 같은 주소에서 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadConfig.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`). `web/public/`에 `words.*.json`을 두면 그 정적 파일이 라우트를 가리니 넣지 않는다.
 
 화면을 고치는 동안에는 `npm run dev -w web`(`next dev`, `http://localhost:3000`)이 빠르다. 같은 `web/wrangler.jsonc`의 로컬 D1을 쓴다. 배포와 같은 런타임에서 확인하는 것은 `npm run preview`다.
 
@@ -81,11 +79,11 @@ npm run typecheck -w app
 npx playwright test -c web
 ```
 
-화면 테스트(`npx playwright test -c web`)는 설정 JSON을 만들어 `web/public/`에 넣고, `web/`를 빌드하고, 로컬 D1에 표를 만든 뒤 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
+화면 테스트(`npx playwright test -c web`)는 `npm run preview`와 같은 명령(`web/e2e/preview.ts`)으로 workerd 미리 보기(`http://localhost:4173`)를 띄우고 돈다. 로컬(`CI` 없음)에서는 4173에 이미 떠 있는 미리 보기를 그대로 쓴다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
 
 ## 배포
 
-`main`에 합쳐지면 `deploy` 워크플로가 돈다. 한 번 빌드한 것을 먼저 staging Worker(`yeongkk-staging`, `workers.dev` 주소)에 올리고 확인 목록(`web/smoke/run.ts`)을 돌린다. 확인 목록은 관리 토큰으로 시험 단어(`smoke-fixture`)를 넣고 게시해 단어 목록과 단어 페이지에서 본 뒤 내린다. 전부 통과해야 같은 빌드를 실서버 Worker(`yeongkk`)에 올린다. 손으로 돌리면(`gh workflow run deploy.yml --ref <브랜치>`) `main`이 아닌 브랜치에서는 staging까지만 간다. `main`에서 손으로 돌리면 staging을 통과한 뒤 실서버까지 간다. staging 주소는 로그에서 가린다. 자세한 것은 `docs/release.md` 2단계.
+`main`에 합쳐지면 `deploy` 워크플로가 돈다. 한 번 빌드한 것을 먼저 staging Worker(`yeongkk-staging`, `https://mwonmal-staging.mydav.dev`)에 올리고 확인 목록(`web/smoke/run.ts`)을 돌린다. 확인 목록은 관리 토큰으로 시험 단어(`smoke-fixture`)를 넣고 게시해 단어 목록과 단어 페이지에서 본 뒤 내린다. 전부 통과해야 같은 빌드를 실서버 Worker(`yeongkk`, `https://mwonmal.mydav.dev`)에 올리고, 올린 뒤 쓰지 않는 확인만 다시 돌린다(`--read-only`). 실패하면 잡이 빨갛게 끝나지만 새 판은 이미 나가 있다. 되돌리기(`wrangler rollback`)는 사람이 정한다. 두 주소는 `web/wrangler.jsonc`의 커스텀 도메인이고, 배포가 붙인다. 웹과 API는 같은 출처에서 나간다. staging은 검색에 잡히지 않게 모든 응답에 `X-Robots-Tag: noindex, nofollow`를 단다. Worker 응답은 설정 `NOINDEX`로, Worker를 거치지 않는 정적 파일은 staging에 올릴 빌드에만 더하는 `_headers` 규칙으로 단다. 손으로 돌리면(`gh workflow run deploy.yml --ref <브랜치>`) `main`이 아닌 브랜치에서는 staging까지만 간다. `main`에서 손으로 돌리면 staging을 통과한 뒤 실서버까지 간다. 자세한 것은 `docs/release.md` 2단계.
 
 개인정보 처리방침을 고친 뒤에는 `npm run privacy`로 문서와 웹 페이지를 다시 만든다(어긋나면 테스트가 실패한다).
 
