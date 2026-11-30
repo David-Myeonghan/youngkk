@@ -136,17 +136,21 @@
    Expo 문서: iOS 내부 배포는 유료 Apple 계정과 기기 등록이 필요하고, 새 계정은 등록한 기기가 설치 가능해지기까지 24~72시간이 걸릴 수 있다. 안드로이드는 APK다.
    성공하면: 두 빌드가 끝나고 설치 주소와 QR이 나온다.
 2. 「사람」 실제 iPhone 한 대와 안드로이드 폰 한 대에 설치한다.
-3. 「사람」 `docs/device-checklist.md`의 표를 위에서 아래로 채운다. 광고 줄(D26~D31)은 7단계 빌드에서 한다.
-   성공하면: 광고 줄을 뺀 모든 줄에 결과가 적혀 있고, 「실패」가 없다.
+3. 「사람」 `docs/device-checklist.md`의 표를 위에서 아래로 채운다. 광고 줄(D26~D31)은 시험용 광고 아이디 그대로인 `preview` 빌드로 본다(7단계).
+   성공하면: 모든 줄에 결과가 적혀 있고, 「실패」가 없다.
    안드로이드 칸은 에뮬레이터에서 한 번 채웠다(2026-11-27). iOS 칸은 시뮬레이터에서 한 번 채웠다(2026-11-28). 진짜 폰에서 다시 확인해야 하는 줄(진동 D13, 망 변화 D14, 알림이 실제로 몇 시에 오는지 D34, 제조사 알림 정책)이 남았고, iOS는 진짜 기기 한 대에서 같은 표를 다시 본다. 알림은 「월요일 오전 9시쯤, 안드로이드는 한 시간까지 늦을 수 있다」로 적는다. 정확한 알람 권한(`SCHEDULE_EXACT_ALARM` · `USE_EXACT_ALARM`)은 일부러 쓰지 않는다.
 
-## 7. (선택) 광고 빌드
+## 7. 광고 아이디
 
-광고는 기본이 꺼짐이다. 켜려면 `app/README.md`의 두 스위치를 함께 켠다: `expo.autolinking.exclude`에서 `react-native-google-mobile-ads`와 `expo-tracking-transparency` 둘을 다 빼고, AdMob 앱 아이디 둘(`ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID`)을 해당 프로필의 `env`에 적는다(`eas build`가 읽는다. 배너 아이디 `EXPO_PUBLIC_ADMOB_*`도 같다). 어긋나면 설정을 읽을 때 멈춘다. `eas submit`도 같은 설정을 읽으므로, 광고 빌드를 제출할 때는 아래 3번 명령 앞에 `ADMOB_*` 둘도 붙인다.
-안드로이드 에뮬레이터에서는 시험용 아이디의 디버그 빌드에서 구글 시험 배너가 떴다(D29). 다만 첫 빌드는 「RNGoogleMobileAdsModule could not be found」로 광고가 안 켜졌고(앱은 오류 없이 광고만 끈다), 같은 설정으로 새로 만든 빌드에서는 재현하지 못했다. 원인은 모른다. 광고 빌드를 만들면 배너가 실제로 뜨는지 먼저 본다(`docs/device-checklist.md` D29 · D31). 안 뜨는데 원격 설정 `ads`만 켜 두면 광고 없이 돈다.
-iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별자 `cstr6suwn9.skadnetwork` 하나만 들어간다(`app/app.config.ts`, 광고 플러그인의 `skAdNetworkItems` 옵션). 구글은 광고 구매자 식별자를 더 긴 목록으로 공개하므로, 진짜 광고를 내보내기 전에 그 목록을 같은 옵션에 붙여 넣는다. 지금 값만으로는 일부 구매자가 빠질 수 있다.
+광고(결과 화면 배너 하나)는 늘 빌드에 들어 있다(`app/README.md`의 「광고」). 아이디를 비우면 Google 시험용 아이디로 빌드되고, 스토어 빌드(`production`)는 시험용 아이디가 남으면 멈춘다. 그래서 `preview`까지는 아이디 없이 돌려 보고, `production` 앞에 진짜 아이디를 넣는다.
 
-순서(제안): 시험용 아이디로 `preview` 빌드 → 실기기에서 D26~D31 → 진짜 아이디로 바꿈 → 원격 설정 `features.ads`를 켜는 PR → `docs/store/app-privacy.md`의 B 표로 양식을 낸다.
+1. 「사람」 AdMob에서 iOS 앱과 배너 단위를 만든다. 계정에 결제 정보를 넣어 확인을 끝내고, 개인정보 및 메시지에서 GDPR 메시지를 켠다(추적 창 앞의 IDFA 설명 화면은 켜지 않는다).
+2. `eas.json`의 `production` `env`에 `ADMOB_IOS_APP_ID`(`ca-app-pub-…~…`)와 `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`(`ca-app-pub-…/…`)를 적는다(`eas build`가 읽는다). 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 적는다(클라우드 빌드가 `EAS_BUILD_PLATFORM=android`이면 지킴이 이 둘을 본다). `eas submit`도 같은 설정을 읽으므로, 제출할 때는 8단계 3번 명령 앞에 iOS 두 값도 붙인다.
+3. 진짜 아이디로 만든 빌드를 우리가 돌려 볼 때는 그 기기를 AdMob의 시험 기기로 등록한다. 자기 광고를 누르면 계정이 무효 활동으로 걸린다.
+4. `docs/store/app-privacy.md`의 표로 양식을 낸다.
+
+`Info.plist`의 `SKAdNetworkItems`에는 Google이 공개한 목록 전체(`app/src/ads/skAdNetworks.ts`)가 들어간다. 목록이 바뀌었는지 제출 전에 그 파일의 출처 페이지와 맞춰 본다.
+안드로이드: 광고가 빌드 선택 사항이던 때 에뮬레이터의 첫 광고 빌드가 「RNGoogleMobileAdsModule could not be found」를 냈고 새로 만든 빌드에서는 재현하지 못했다(원인 모름). 광고가 늘 들어간 지금의 안드로이드 빌드는 만들어 보지 않았다. 안드로이드를 낼 때 배너가 실제로 뜨는지 먼저 본다(`docs/device-checklist.md` D29 · D31).
 
 ## 8. production 빌드와 App Store
 
@@ -209,7 +213,8 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
 | `EAS_PROJECT_ID 가 없어요` | EAS가 이 빌드를 어느 프로젝트에 넣을지 모른다 | 5단계 2번의 UUID를 `env`에 적는다 |
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
 | `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 100개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100`. 게시된 단어가 100개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
-| 위가 아닌 광고 관련 오류(`AdMob …`, `autolinking.exclude …`) | `app/README.md`의 광고 스위치가 어긋났다 | `app/README.md`의 「광고」 |
+| `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번 |
+| `ADMOB_… 모양이 틀려요` | 앱 아이디(`~`)와 배너 단위 아이디(`/`)를 바꿔 붙였거나 잘렸다 | AdMob에서 다시 복사한다 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
 | `eas submit`이나 `eas device:create`가 프로젝트 아이디가 없다거나 식별자가 `app.example.yeongkk`라고 함 | 두 명령은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 8단계 3번) |
 | 웹 배포(`deploy`)의 `production` 잡이 `올리기는 끝났지만 …`으로 빨갛게 끝남 | 올린 뒤의 확인(새 판의 빌드 아이디가 `/`에 나오기를 기다리기 또는 읽기만 하는 확인 목록)이 실패했다. 새 판은 이미 나가 있을 수 있다 | 위 `SMOKE FAIL` 줄을 읽는다. 사람이 되돌리기로 정하면 `web/`에서 `npx wrangler rollback`. 도메인을 처음 붙인 실행이면 DNS · 인증서가 300초를 넘겼을 수 있으니 `curl -s https://mwonmal.mydav.dev/api/health`로 다시 본다 |

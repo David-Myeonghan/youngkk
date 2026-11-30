@@ -5,7 +5,7 @@
 웹뷰는 「단어 이야기」 화면 하나뿐이다. 단어 카드 · 단어 상세의 「더 보기」가 웹이 서버에서 그린 그 단어의 페이지(`/w/<아이디>`)를 앱이 그린 머리줄 아래에 연다.
 퀴즈 로직(판 고르기 · 문제 만들기 · 채점)과 진행 저장은 웹과 같은 공용 폴더(`../quiz-core`, `../quiz-state`)를 쓴다.
 
-지금 화면에 붙어 있지 않은 것: 광고 배너, 월요일 알림. 이 둘의 코드(`ads*` · `nativeAds.ts` · `AdBanner.tsx` · `bannerState.ts`, `notify.ts` · `nativeNotify.ts`)는 남아 있고 다음 작업에서 앱 화면이 직접 부르도록 잇는다. 아래 「광고」 · 「월요일 알림」 절은 웹 퀴즈가 웹뷰 안에서 돌고 브릿지로 `ads` · `notify`를 부르던 때의 동작이다. 지금 앱의 브릿지는 이 둘을 받지 않는다(부르면 `UNSUPPORTED`). 메시지 규약은 `../bridge/README.md`에 있다.
+광고는 결과 화면 맨 아래의 배너 하나다(아래 「광고」 절). 지금 화면에 붙어 있지 않은 것: 월요일 알림. 그 코드(`notify.ts` · `nativeNotify.ts`)는 남아 있고 다음 작업에서 앱 화면이 직접 부르도록 잇는다. 아래 「월요일 알림」 절은 웹 퀴즈가 웹뷰 안에서 돌고 브릿지로 `notify`를 부르던 때의 동작이다. 지금 앱의 브릿지는 `ads` · `notify`를 받지 않는다(부르면 `UNSUPPORTED`). 메시지 규약은 `../bridge/README.md`에 있다.
 
 ## 켤 때
 
@@ -19,7 +19,7 @@ React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 ·
 - 홈(퀴즈 탭): 오른쪽 위 설정 톱니, 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 사용 기록을 아직 묻지 않았으면 동의 카드(아래 「사용 기록」 절), 알림 한 줄(있을 때), 주 버튼(「시작」, 「이어 풀기 (n/N)」, 또는 다 풀었지만 결과를 못 본 판이면 「결과 보기」), 그 둘일 때 「새로 시작」, 마지막에 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 기록이 있으면 푼 판 수와 아는 말 수 한 줄. 틀린 단어 다시 풀기 판도 끝까지 풀면 푼 판 수에 하나로 센다(끝낸 판이다).
 - 문제: 왼쪽 위 「닫기」, 가운데 「n / N」, 진행 막대, 묻는 글, 말풍선, 보기 넷. 고르면 진동(맞음 · 틀림)과 정답 표시를 보이고 650ms 뒤 단어 카드로 바뀐다.
 - 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래 · 「더 보기」, 「다음」 또는 마지막에 「결과 보기」.
-- 결과: 점수, 등급 문구, 「공유하기」(기기 공유 창에 「{점수}점 — {문구}」와 `{웹 출처}/?r={점수}`. 둘 다 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세).
+- 결과: 점수, 등급 문구, 그 바로 아래 버튼들 「공유하기」(기기 공유 창에 「{점수}점 — {문구}」와 `{웹 출처}/?r={점수}`. 둘 다 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세). 맨 아래 붙박이 자리에 광고 배너(아래 「광고」 절). 버튼은 화면 위쪽에 있어서 배너가 뜨고 사라져도 움직이지 않는다.
 - 단어장(단어장 탭): 풀어 본 단어만 가나다순으로, 단어 · 뜻 · 마지막 결과(결과 화면과 같은 줄) · 별(즐겨찾기). 거르기 「전체」 · 「틀린 것」 · 「즐겨찾기」. 아직 아무것도 풀지 않았으면 「한 판을 풀면 여기에 모여요」와 「시작」, 거르기에 맞는 단어가 없으면 「여기에 해당하는 단어가 아직 없어요」. 「틀린 것」에 줄이 있으면 「다시 풀기」(홈 · 결과의 버튼과 같은 `reviewEntry` 의 단어). 줄을 누르면 단어 상세. 목록은 `FlatList` 라 보이는 줄만 그린다. 기록은 답한 단어에만 생겨서 즐겨찾기도 풀어 본 단어에만 단다.
 - 단어 상세: 단어 · 뜻 · 예문 전부 · 유래 · 「더 보기」(단어 카드와 같은 조각 `src/ui/WordContent.tsx`, 카드는 예문을 둘까지).
 - 단어 이야기(단어 카드 · 단어 상세의 「더 보기」): 위쪽 막대에 「뒤로」와 그 단어, 그 아래 웹뷰가 `{웹 출처}/w/<아이디>`(뜻 · 예문 전부 · 유래 · 출처 링크 · 「공유하기」)를 연다. 아래 「단어 이야기 웹뷰」 절.
@@ -47,6 +47,8 @@ xcrun simctl launch <시뮬레이터 UDID> app.example.yeongkk
 ```
 
 `expo prebuild`가 `pod install`까지 한다. `app/ios`와 빌드 폴더는 저장소에 넣지 않는다. 번들 단계가 `EXPO_PUBLIC_WEB_URL`을 읽으므로 `xcodebuild`에도 같은 값을 준다.
+
+광고 · 추적 허용 모듈은 네이티브 코드라, 이 둘이 처음 들어가는 빌드나 플러그인 설정을 바꾼 뒤에는 `expo prebuild --clean`으로 다시 만든다. 추적 허용 창을 다시 보려면 앱을 지우는 것만으로는 모자랄 수 있다. `xcrun simctl privacy <UDID> reset all app.example.yeongkk`로 그 앱의 권한 기록도 지운다. Maestro의 `launchApp`은 따로 적지 않으면 추적 허용까지 모든 권한을 미리 허용한다. 그래서 흐름들은 처음 켤 때 `permissions: { userTracking: unset }`으로 그 값을 비워 새로 깐 앱처럼 추적 창이 뜨게 한다.
 
 한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)과 단어장 흐름(처음 켠 단어장은 빈 안내 → 「시작」으로 한 판 → 결과의 단어를 열고 돌아오기 → 홈에 「틀린 단어 다시 풀기 (n)」 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 n문제 판 → 끝내면 홈 → 설정의 문의 주소)은 Maestro로 돌린다.
 
@@ -92,42 +94,31 @@ maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
 
 ## 광고
 
-광고는 빌드할 때 고르는 선택 사항이다. 기본 상태는 꺼짐이다. `app/package.json`의 `expo.autolinking.exclude`에 `react-native-google-mobile-ads`와 `expo-tracking-transparency` 둘이 들어 있어서, 기본 빌드에는 광고 SDK도 추적 허용(ATT) 라이브러리도 두 OS 모두에 아예 들어가지 않는다. 추적 라이브러리가 빠지므로 iOS 기본 빌드는 AdSupport · AppTrackingTransparency 프레임워크를 링크하지 않고, 추적 문구(`NSUserTrackingUsageDescription`)가 없는 것과 어긋나지 않는다. Expo Go도 그대로 된다.
+결과 화면 맨 아래에 Google AdMob의 붙박이 적응형 배너(`LARGE_ANCHORED_ADAPTIVE_BANNER`) 하나가 있다(`src/ui/ResultBanner.tsx`). 다른 화면에는 광고가 없다. 전면 광고 · 앱 열기 광고는 없고, 원격 설정으로 켜고 끄지 않는다. 광고 SDK(`react-native-google-mobile-ads`)와 추적 허용 라이브러리(`expo-tracking-transparency`)는 늘 빌드에 들어간다(`app.config.ts`가 두 플러그인을 늘 넣는다).
 
-광고를 넣는 빌드는 스위치 둘을 함께 켠다.
+켤 때의 순서(`src/ads/launch.ts`의 `createAdsLaunch`, 이어 붙인 곳은 `src/nativeAds.ts`):
 
-1. `app/package.json`의 `expo.autolinking.exclude`에서 `react-native-google-mobile-ads`와 `expo-tracking-transparency`를 둘 다 뺀다.
-2. 아래 AdMob 앱 아이디 환경 변수 둘을 모두 준다.
+1. 홈 화면이 처음 그려질 때까지 광고 쪽은 아무것도 돌지 않는다(`HomeScreen`이 `markHomeShown`을 부른다). 측정도 SDK 초기화 전에는 시작하지 않는다(플러그인의 `delayAppMeasurementInit: true`).
+2. 동의 정보: `AdsConsent.gatherConsent()`로 켤 때마다 새로 받고, 필요한 지역이면 Google의 동의 창이 뜬다. 받기가 실패하면 라이브러리 문서대로 지난 실행의 동의 상태(`getConsentInfo().canRequestAds`)로 판단한다. 광고를 요청할 수 없으면 여기서 끝(배너 없음).
+3. iOS 추적 허용 창: 상태가 아직 정해지지 않았을 때만, 앱이 앞에 있을 때(`AppState`가 `active`) 시스템 창을 청한다. 사전 안내 화면은 없다. GDPR 대상인데 목적 1(기기에 저장 · 접근)에 동의하지 않은 사람에게는 묻지 않는다(라이브러리 문서의 예시와 같다).
+4. 광고 SDK 초기화(`mobileAds().initialize()`).
 
-`app.config.ts`가 둘이 맞는지 설정을 읽을 때 검사하고, 어긋나면 빌드를 멈춘다. 안드로이드 광고 SDK는 앱 아이디가 없으면 시작할 때 죽는다고 구글이 적었다(「Missing application ID.」).
+이 순서는 실행마다 한 번이다(`src/adsConsent.ts`의 `createConsentGate`). 결과 화면은 그 결과(`ready()`)를 기다린다. 「요청 불가」면 배너 자리가 없다. 추적을 허용하지 않았거나, GDPR 지역에서 맞춤을 고르지 않았으면 맞춤이 아닌 광고만 요청한다(`requestNonPersonalizedAdsOnly`). 배너를 못 받으면(연결 없음 포함) 자리를 접는다(높이 0, 빈 상자 · 오류 글 없음). iOS는 앱이 앞으로 돌아오면 배너를 새로 받는다(라이브러리 배너 문서의 권고).
 
-- 제외를 뺐는데 앱 아이디가 없다 -> 오류. 이대로 만들면 앱이 시작하자마자 죽는다.
-- 앱 아이디를 줬는데 제외가 남아 있다 -> 오류. 광고를 켠 줄 알겠지만 광고 코드가 빌드에 없다.
-- 두 모듈 중 하나만 제외돼 있다 -> 오류(아이디가 있든 없든). 어느 쪽이 빠져 있는지 알려 준다.
-- 앱 아이디 하나만 있거나 모양이 틀리다 -> 오류. 조용히 끄지 않는다.
-- 둘 다 제외돼 있고 아이디가 없다 -> 광고 꺼짐(기본). 둘 다 빼고 아이디 둘이 있다 -> 광고 켜짐.
+사용 기록 동의 카드는 추적 허용 창에 답했거나 물을 수 없다고 정해진 뒤(`trackingAnswered()`)에만 홈에 보인다. 추적 창이 떠 있는 동안 카드가 그 밑에 깔리지 않고, 카드가 추적 창 앞의 사전 안내처럼 읽히지 않게 한다.
 
-- `ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID` 앱 아이디. 있으면 `app.config.ts`가 `react-native-google-mobile-ads`와 `expo-tracking-transparency` 플러그인, iOS 추적 문구(`NSUserTrackingUsageDescription`)를 넣는다.
-- `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID` 배너 단위 아이디(`ca-app-pub-숫자16/숫자10`). 개발 빌드에서 비우면 구글 시험용 단위 아이디를 쓴다. 배포 빌드에서 비우면 배너를 띄우지 않는다.
+아이디는 빌드 때 환경 변수로 준다. 비운 자리는 Google이 공개한 시험용 아이디로 채운다(`src/adsConfig.ts`의 `GOOGLE_TEST_IDS`, 출처 주소는 그 옆 주석). 그래서 개발 · 시뮬레이터 빌드는 아무것도 주지 않아도 시험 광고가 뜬다. 스토어 빌드(`production` 등)에 시험용 아이디가 남으면 `src/releaseCheck.ts`가 빌드를 멈춘다(스토어 대상인 iOS 두 아이디. 클라우드 빌드가 `EAS_BUILD_PLATFORM=android`이면 안드로이드 두 아이디). 모양이 틀린 값은 어느 빌드에서든 멈춘다.
 
-구글 시험용 아이디(주인의 진짜 아이디가 아니다). 출처는 구글 AdMob 빠른 시작과 시험 광고 문서다.
+- `ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID` 앱 아이디(`ca-app-pub-숫자16~숫자10`).
+- `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID` 배너 단위 아이디(`ca-app-pub-숫자16/숫자10`).
 
-- iOS 앱 `ca-app-pub-3940256099942544~1458002511`, 배너 `ca-app-pub-3940256099942544/2435281174`
-- 안드로이드 앱 `ca-app-pub-3940256099942544~3347511713`, 배너 `ca-app-pub-3940256099942544/9214589741`
+iOS `Info.plist`에는 `GADApplicationIdentifier`, `GADDelayAppMeasurementInit`, 추적 문구(`NSUserTrackingUsageDescription`, `src/adsConfig.ts`의 `ADS_TRACKING_TEXT`), Google이 공개한 SKAdNetwork 식별자 전체(`src/ads/skAdNetworks.ts`, 50개)가 들어간다. 목록이 바뀌면 그 파일을 Google 페이지와 같게 고친다.
 
-예(개발 빌드):
+광고 모듈은 네이티브 코드라 Expo Go에서는 앱이 돌지 않는다. 개발 빌드나 배포 빌드로 돌린다.
 
-```
-ADMOB_IOS_APP_ID=ca-app-pub-3940256099942544~1458002511 \
-ADMOB_ANDROID_APP_ID=ca-app-pub-3940256099942544~3347511713 \
-npx expo prebuild
-```
+AdMob 계정에서 할 것(주인): 앱과 배너 단위를 만들고, 개인정보 및 메시지에서 GDPR 메시지를 켠다. 추적 허용 창 앞에 Google의 IDFA 설명 화면을 붙이는 메시지는 켜지 않는다(사전 안내 화면을 두지 않기로 했다). Google의 시험용 앱 아이디에는 그 설명 화면(「Continue」)이 붙어 있어 시뮬레이터에서는 추적 창 앞에 뜬다.
 
-광고 모듈은 네이티브 코드라 Expo Go에서 못 돈다. 광고를 넣은 빌드는 개발 빌드나 배포 빌드여야 한다. Expo Go에서 환경 변수를 줘도 모듈을 불러오지 못해 배너 없이 `{ visible: false }`로 답한다.
-
-동작: 배너는 웹뷰 아래, 안전 영역 안에 놓이고, 숨겨져 있으면 자리를 차지하지 않는다. 웹이 `ads`(`{ visible: true }`)를 부를 때까지 숨겨져 있다. 처음 보일 때 UMP 동의, iOS는 이어서 추적 허용창을 띄운다. 동의 창이 필요 없는 지역(한국 등)에서는 추적창의 답이 곧 결과다. 허용하면 맞춤, 거부하거나 추적창이 실패하면 비맞춤 광고만 요청한다. 유럽처럼 동의 창이 필요한 지역은 거기서 맞춤을 고르지 않아도 비맞춤이다. 동의가 끝나면 광고 SDK를 한 번 초기화한 뒤 배너를 띄운다. 연결이 끊긴 오프라인 화면에서는 배너를 숨기고, 웹뷰가 돌아오면 웹이 요청한 상태대로 다시 보인다. 동의 흐름 자체가 끝나지 않으면 배너를 띄우지 않는다. 앱을 켤 때는 동의와 관련된 어떤 것도 돌지 않는다. 지금 원격 설정은 `ads: false`라 배너는 뜨지 않는다.
-
-스토어 심사 때 볼 것: iOS 개인정보 영양 표시와 추적 문구, 안드로이드 데이터 보안 양식과 `AD_ID` 권한(플러그인이 더한다), 광고 식별자 사용 신고.
+스토어 심사 때 볼 것: iOS 개인정보 영양 표시와 추적 문구(`../docs/store/app-privacy.md`), 심사 메모에 배너 자리와 추적 창이 뜨는 때, 안드로이드 데이터 보안 양식과 `AD_ID` 권한(플러그인이 더한다), 광고 식별자 사용 신고.
 
 ## 월요일 알림
 
@@ -143,7 +134,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 
 앱은 웹과 같은 사용 기록(익명 번호와 행동 기록)을 고른 사람에게서만 보낸다.
 
-- 홈에 카드 하나로 묻는다: 「사용 기록을 보내서 문제를 고르는 데 써도 될까요?」, 무엇을 보내는지 한 줄, 「개인정보 처리방침」(기기 브라우저), 같은 모양의 「보내기」 · 「안 보내기」. 창이 아니라 홈 안에 놓이고, 하나를 고르면 사라져 다시 나오지 않는다. 광고의 추적 허용 창이 끝난 뒤에만 보인다(`App.tsx`의 `TRACKING_PROMPT_SETTLED`, 광고 동의 흐름이 없는 지금은 늘 `true`).
+- 홈에 카드 하나로 묻는다: 「사용 기록을 보내서 문제를 고르는 데 써도 될까요?」, 무엇을 보내는지 한 줄, 「개인정보 처리방침」(기기 브라우저), 같은 모양의 「보내기」 · 「안 보내기」. 창이 아니라 홈 안에 놓이고, 하나를 고르면 사라져 다시 나오지 않는다. 광고의 추적 허용 창에 답했거나 물을 수 없다고 정해진 뒤에만 보인다(`App.tsx`가 `adsLaunch.trackingAnswered()`를 기다린다).
 - 설정의 「사용 기록 보내기」 스위치가 같은 값을 켜고 끈다.
 - 고르기 전과 「안 보내기」 뒤에는 `track`이 아무것도 하지 않는다: 대기열에 넣지 않고, 익명 번호를 만들지 않고, 요청도 타이머도 없다. 끄면 쌓여 있던 대기열(`yk.events.v1`)과 익명 번호(`yk.anon.v1`)를 지우고 걸린 보내기를 멈춘다. 「보내기」로 바꿀 때도 남은 대기열 · 익명 번호를 먼저 지워 빈 대기열과 새 익명 번호로 시작한다. 고르기 전에 일어난 일은 나중에도 나가지 않는다.
 - 판에 묶인 이벤트(`round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`)는 `trackRound(판의 startedAt, …)`로 부른다. 「보내기」를 고른 시각(`yk.consent.usage-granted-at.v1`) 이후에 시작한 판만 나간다(`roundTrackable`). 고르기 전에 시작한 판은 고른 뒤에 끝내거나 결과에서 공유해도 한 건도 나가지 않는다. 끄고 다시 켜면 새로 고른 시각부터다.
@@ -170,17 +161,17 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 - `src/notify.ts` 알림 문구 · 시각과 옛 `notify` 처리기(지금 브릿지에는 없다). `src/nativeNotify.ts` 그 기기 호출을 `expo-notifications`에 늦게 불러 잇는다.
 - `src/nativeHost.ts` 그 기기 호출을 실제 `Share`, `src/native/haptics.ts`에 잇는다.
 - `src/reply.ts` 앱의 답을 웹에 주입할 스크립트로 만든다. `src/recovery.ts` 웹뷰 프로세스가 죽었을 때 할 일. `src/Offline.tsx` 웹 페이지를 열지 못했을 때의 안내(제목 · 설명은 부르는 화면이 정하고 버튼은 「다시」).
-- `src/adsConfig.ts` 환경 변수를 광고 설정으로. `src/adsConsent.ts` 동의 순서(한 번만 돎). `src/bannerState.ts` 배너 보임 상태. `src/nativeAds.ts` 광고 모듈을 늦게 불러 호출을 잇는다. `src/AdBanner.tsx` 배너 화면.
+- `src/adsConfig.ts` 환경 변수를 광고 아이디로(비우면 Google 시험용), 추적 문구. `src/adsConsent.ts` 동의 순서(동의 정보 → 추적 허용 → 초기화, 실행마다 한 번). `src/ads/launch.ts` 홈이 뜬 뒤에 그 순서를 돌리고, 결과(`ready`)와 추적 창이 끝났다는 신호(`trackingAnswered`)를 준다. `src/ads/skAdNetworks.ts` SKAdNetwork 식별자. `src/nativeAds.ts` 그것을 광고 SDK · 추적 허용 모듈 · `AppState`에 잇는다. `src/ui/ResultBanner.tsx` 결과 화면의 배너 자리.
 - `src/releaseCheck.ts` 스토어 빌드 설정 검사. `scripts/` 아이콘 만들기와 PNG 읽기.
 - `src/native/storage.ts` 기기 저장소 `deviceStore`. `expo-sqlite/kv-store`의 동기 API를 공용 `../quiz-state/fallbackStore.ts`(던지면 그 키만 메모리에 둔다. 웹의 localStorage도 같은 것을 쓴다)에 잇는다.
 - `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
 - `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`)와 「보내기」를 고른 시각, 판을 기록해도 되는지(`roundTrackable`).
 - `src/usage/telemetry.ts` 동의로 감싼 사용 기록(`createUsage`). `src/usage/UsageContext.tsx` 그것을 화면들에 나눠 주고 앱을 켤 때 · 뒤로 갈 때를 잇는다. `src/native/usage.ts` 기기 저장소 · `fetch` · `expo-crypto`에 잇는다. `src/ui/ConsentCard.tsx` 홈의 동의 카드.
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
-- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름(Maestro). 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
+- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름, 광고 흐름(Maestro). 모두 처음에 추적 허용 창(과 시험용 앱 아이디에 붙은 Google 설명 화면)이 뜨면 답하고, 뜨지 않으면 그냥 지나간다. 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
 
-순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
-화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `AdBanner.tsx`, `bannerState.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml`)과 스크린샷으로 확인한다.
+순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `ads/launch`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
+화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml`)과 스크린샷으로 확인한다.
 
 ## 빌드 프로필과 출시 설정
 
@@ -227,25 +218,25 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 
 ## 안드로이드 권한
 
-`app.config.ts`가 `android.blockedPermissions`(`src/androidPermissions.ts`의 `blockedPermissions(광고 여부)`)로 앱이 쓰지 않는 권한을 합친 매니페스트에서 뺀다. 2026-11-27 빌드에서 확인한 출처:
+`app.config.ts`가 `android.blockedPermissions`(`src/androidPermissions.ts`의 `BLOCKED_PERMISSIONS`)로 앱이 쓰지 않는 권한을 합친 매니페스트에서 뺀다. 2026-11-27 빌드에서 확인한 출처:
 
-- `com.google.android.gms.permission.AD_ID`: 2026-11-27에는 `expo-tracking-transparency` → `play-services-ads-identifier:18.0.1`이 들고 왔다. 지금은 그 모듈이 기본 빌드에서 제외되므로 이 길로는 오지 않는다. 막는 목록에는 그대로 남겨 두어, 다른 의존이 같은 권한을 끌고 와도 기본 빌드에서 빠지게 한다. 이 변경 뒤의 안드로이드 빌드는 다시 만들어 보지 않았다. 광고 빌드에서는 막지 않는다(광고 플러그인이 더한다).
+- `com.google.android.gms.permission.AD_ID`: 막지 않는다. 광고가 늘 들어가고 광고 SDK가 이 권한으로 광고 ID를 읽는다(광고 플러그인이 더한다). 광고가 늘 들어간 뒤의 안드로이드 빌드는 아직 만들어 보지 않았다.
 - `READ_EXTERNAL_STORAGE` · `WRITE_EXTERNAL_STORAGE` · `SYSTEM_ALERT_WINDOW`: `expo prebuild` 템플릿의 앱 매니페스트. `SYSTEM_ALERT_WINDOW`는 릴리스에서 빠지지만 디버그 빌드에는 React Native의 디버그 매니페스트가 다시 넣는다.
 - `com.google.android.c2dm.permission.RECEIVE`(와 `WAKE_LOCK` 일부): `expo-notifications` → `firebase-messaging:25.0.1`. `WAKE_LOCK`은 남긴다.
 - `BIND_GET_INSTALL_REFERRER_SERVICE`: `expo-notifications`의 의존 `expo-application` → `installreferrer:2.2`.
 - 런처 배지 권한 열여섯 개(`READ_APP_BADGE`, 삼성 · HTC · 소니 · 화웨이 · OPPO 등): `expo-notifications` → `ShortcutBadger:1.1.22`.
 - 디버그에만 있는 `ACCESS_LOCAL_NETWORK` · `CHANGE_WIFI_MULTICAST_STATE`는 건드리지 않는다.
 
-릴리스 합친 매니페스트 권한: 전 29개 → 후 7개(`INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `WAKE_LOCK`, 앱 내부 수신기 권한). 디버그: 31개 → 10개.
+광고가 기본으로 빠져 있던 때(2026-11-27)의 릴리스 합친 매니페스트 권한: 전 29개 → 후 7개(`INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `WAKE_LOCK`, 앱 내부 수신기 권한). 디버그: 31개 → 10개.
 푸시: 코드는 푸시 토큰을 요청하지 않는다. `FirebaseMessagingService` · `FirebaseInstanceIdReceiver` · `FirebaseInitProvider`는 라이브러리 때문에 매니페스트에 남지만, 앱을 켜면 「FirebaseApp initialization unsuccessful」(설정 파일 없음)로 시작하지 못한다. 앱을 켰을 때 구글 · 파이어베이스로 가는 네트워크 요청이 있는지는 목적지까지 확인하지 못했다(앱 UID가 와이파이로 보낸 양이 설치 뒤 556바이트 · 4패킷이었고 열린 소켓은 모두 로컬 주소였다. 에뮬레이터 `-tcpdump` 파일이 쓸 만하지 않았다).
 
-## 광고 (안드로이드 확인)
+## 광고 (안드로이드 확인, 웹이 배너를 켜던 때)
 
-시험용 앱 아이디와 `expo.autolinking.exclude`를 비운 빌드에서 구글 시험 배너가 웹뷰 아래에 떴고, 오프라인 화면에서 사라졌다가 돌아오면 다시 떴고, 동의 창은 뜨지 않았다(한국 같은 곳 기대와 같다). 다만 첫 빌드는 「`RNGoogleMobileAdsModule` could not be found」로 광고가 안 켜졌다. 라이브러리 17.4.0은 안드로이드 모듈을 옛 모듈(`isTurboModule=false`)로 등록하고 React Native 0.88은 `useTurboModuleInterop`을 기본으로 끄므로 이것이 원인이라고 짐작했지만, `reactNativeReleaseLevel`을 `canary` · `stable` · 없음으로 바꿔 새로 빌드해도 모두 뜨고 앱 안에서 읽은 그 플래그도 모두 참이어서 짐작이 틀렸다. 같은 설정의 새 빌드에서 재현하지 못했고 원인은 모른다(처음 빌드의 부분 증분 빌드 상태일 수 있다. 증거 없음). 그래서 빌드 설정은 바꾸지 않았다. 대신 `src/nativeAds.ts`가 광고 라이브러리를 가져오기 전에 네이티브 모듈이 등록돼 있는지 보고(`adsModuleAvailable`), 없으면 그냥 광고를 끈다. 개발 빌드에서 가져오기가 던지면 try/catch로 잡아도 「Uncaught Error」 상자가 뜨기 때문이다.
+광고가 아직 빌드 선택 사항이고 웹이 브릿지로 배너를 켜던 때(2026-11-27)의 기록이다. 광고가 늘 들어간 지금의 안드로이드 빌드는 아직 만들어 보지 않았다. 시험용 앱 아이디와 `expo.autolinking.exclude`를 비운 빌드에서 구글 시험 배너가 웹뷰 아래에 떴고, 오프라인 화면에서 사라졌다가 돌아오면 다시 떴고, 동의 창은 뜨지 않았다(한국 같은 곳 기대와 같다). 다만 첫 빌드는 「`RNGoogleMobileAdsModule` could not be found」로 광고가 안 켜졌다. 라이브러리 17.4.0은 안드로이드 모듈을 옛 모듈(`isTurboModule=false`)로 등록하고 React Native 0.88은 `useTurboModuleInterop`을 기본으로 끄므로 이것이 원인이라고 짐작했지만, `reactNativeReleaseLevel`을 `canary` · `stable` · 없음으로 바꿔 새로 빌드해도 모두 뜨고 앱 안에서 읽은 그 플래그도 모두 참이어서 짐작이 틀렸다. 같은 설정의 새 빌드에서 재현하지 못했고 원인은 모른다(처음 빌드의 부분 증분 빌드 상태일 수 있다. 증거 없음). 그래서 빌드 설정은 바꾸지 않았다. 그때는 광고 라이브러리를 가져오기 전에 네이티브 모듈이 등록돼 있는지 보고 없으면 광고를 껐다. 광고가 늘 들어가는 지금은 그 검사를 두지 않는다(모듈은 늘 링크된다). 안드로이드에서 같은 오류가 다시 나면 앱이 시작할 때 죽을 수 있으니, 안드로이드를 낼 때 먼저 확인한다.
 
 ## 광고 (iOS 확인)
 
-구글 시험용 앱 아이디와 시험 배너 단위 아이디로 만든 iOS 릴리스 빌드(시뮬레이터, 2026-11-28)에서 홈이 뜬 뒤 영어 동의 안내 창(「Our app wants to stay free for you」 · 「Continue」)이 먼저 떴고, 「Continue」를 누르자 추적 허용 시스템 창이 떴다(앱이 정한 한국어 이유 문장이 붙는다). 「Allow」 뒤 구글 시험 배너(「AdMob Adaptive Banner」 · 「Test mode」)가 웹뷰 아래, 홈 표시줄 위에 떴다. 앞 창은 구글 동의 도구가 띄우는 것으로 보이며 이 저장소 코드가 만든 창이 아니다. 광고 빌드의 `Info.plist`에는 `GADApplicationIdentifier`, 추적 문구, `SKAdNetworkItems`(구글 식별자 하나)가 들어 있고 AdSupport · AppTrackingTransparency를 링크한다. 기본 빌드의 바이너리에는 이 둘이 없다. 「Ask App Not to Track」 뒤에도 배너가 떴다(이전 점검, 디버그 빌드). 비맞춤 요청으로 갔는지는 네이티브 로그로 보지 못했다.
+결과 화면 배너의 확인은 이 작업의 시뮬레이터 기록(`../docs/device-checklist.md`의 D27 · D28 · D29 · D30)에 있다. 아래는 웹이 배너를 켜던 때(2026-11-28)의 기록이다. 구글 시험용 앱 아이디와 시험 배너 단위 아이디로 만든 iOS 릴리스 빌드(시뮬레이터, 2026-11-28)에서 홈이 뜬 뒤 영어 동의 안내 창(「Our app wants to stay free for you」 · 「Continue」)이 먼저 떴고, 「Continue」를 누르자 추적 허용 시스템 창이 떴다(앱이 정한 한국어 이유 문장이 붙는다). 「Allow」 뒤 구글 시험 배너(「AdMob Adaptive Banner」 · 「Test mode」)가 웹뷰 아래, 홈 표시줄 위에 떴다. 앞 창은 구글 동의 도구가 띄우는 것으로 보이며 이 저장소 코드가 만든 창이 아니다. 광고 빌드의 `Info.plist`에는 `GADApplicationIdentifier`, 추적 문구, `SKAdNetworkItems`(구글 식별자 하나)가 들어 있고 AdSupport · AppTrackingTransparency를 링크한다. 기본 빌드의 바이너리에는 이 둘이 없다. 「Ask App Not to Track」 뒤에도 배너가 떴다(이전 점검, 디버그 빌드). 비맞춤 요청으로 갔는지는 네이티브 로그로 보지 못했다.
 
 ## 확인하지 못한 것
 
