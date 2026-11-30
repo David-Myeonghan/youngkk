@@ -4,8 +4,13 @@
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/wordbook.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 appId: app.example.yeongkk
 ---
+# Maestro 는 따로 적지 않으면 추적 허용까지 미리 허용한다. 새로 깐 앱처럼 추적 창이 뜨게 그 값을 비우고, 창에 먼저 답한다.
+# 사용 기록 카드는 그 뒤에 나타난다.
 - launchApp:
     clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
 # 새로 깐 앱의 홈에는 사용 기록 동의 카드가 있다. 이 흐름은 기록을 보지 않으므로 「안 보내기」로 닫는다(consent.yaml 이 카드를 본다).
 - tapOn:
     id: "consent-no"

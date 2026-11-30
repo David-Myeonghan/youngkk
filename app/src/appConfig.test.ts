@@ -1,28 +1,42 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ExpoConfig } from "expo/config";
+import { ADS_TRACKING_TEXT, GOOGLE_TEST_IDS } from "./adsConfig";
+import { SKAD_NETWORK_ITEMS } from "./ads/skAdNetworks";
 
 const VALID = {
   EAS_BUILD_PROFILE: "production",
   APP_IDENTIFIER: "kr.mynmal.app",
   EXPO_PUBLIC_WEB_URL: "https://quiz.example.com",
   EAS_PROJECT_ID: "11111111-2222-3333-4444-555555555555",
+  ADMOB_IOS_APP_ID: "ca-app-pub-1111111111111111~2222222222",
+  EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: "ca-app-pub-1111111111111111/3333333333",
 };
 
+const ENV_KEYS = [
+  "EAS_BUILD_PROFILE",
+  "EAS_BUILD_PLATFORM",
+  "APP_PROFILE",
+  "APP_IDENTIFIER",
+  "EXPO_PUBLIC_WEB_URL",
+  "EAS_PROJECT_ID",
+  "ADMOB_IOS_APP_ID",
+  "ADMOB_ANDROID_APP_ID",
+  "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID",
+  "EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID",
+];
+
+const pluginOptions = (plugins: ExpoConfig["plugins"]) =>
+  new Map((plugins ?? []).flatMap((plugin) => (Array.isArray(plugin) ? [[plugin[0], plugin[1]] as const] : [[plugin, undefined] as const])));
+
 // 꾸러미 단어 파일은 만들어 쓰는 파일이라 이 시험은 실제 파일에 기대지 않는다. 기본은 스토어 기준을 넘는 수.
-async function load(env: Record<string, string>, contact?: string, exclude?: string[], words: number | null = 100) {
+async function load(env: Record<string, string>, contact?: string, words: number | null = 100) {
   vi.resetModules();
   vi.doMock("./words/countFile", async (importOriginal) => ({ ...(await importOriginal<object>()), readBundledWordCount: () => words }));
-  vi.doUnmock("../package.json");
-  if (exclude !== undefined) {
-    vi.doMock("../package.json", async (importOriginal) => {
-      const original = await importOriginal<{ default: { expo: object } }>();
-      return { default: { ...original.default, expo: { ...original.default.expo, autolinking: { exclude } } } };
-    });
-  }
   vi.doUnmock("../../tools/privacy/contact");
   if (contact !== undefined) {
     vi.doMock("../../tools/privacy/contact", async (importOriginal) => ({ ...(await importOriginal<object>()), PRIVACY_CONTACT: contact }));
   }
-  for (const key of ["EAS_BUILD_PROFILE", "APP_PROFILE", "APP_IDENTIFIER", "EXPO_PUBLIC_WEB_URL", "EAS_PROJECT_ID"]) vi.stubEnv(key, "");
+  for (const key of ENV_KEYS) vi.stubEnv(key, "");
   for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
   return (await import("../app.config.ts")).default;
 }
@@ -37,25 +51,44 @@ describe("app.config.ts", () => {
     expect(config.extra).not.toHaveProperty("eas");
   });
 
-  it("광고 없는 기본 빌드는 광고 식별자 · 저장소 권한을 막는다", async () => {
+  it("광고 식별자 권한은 막지 않고 저장소 권한은 막는다", async () => {
     const config = await load({});
-    expect(config.android?.blockedPermissions).toEqual(
-      expect.arrayContaining(["com.google.android.gms.permission.AD_ID", "android.permission.READ_EXTERNAL_STORAGE"]),
-    );
+    expect(config.android?.blockedPermissions).toContain("android.permission.READ_EXTERNAL_STORAGE");
+    expect(config.android?.blockedPermissions).not.toContain("com.google.android.gms.permission.AD_ID");
   });
 
-  it("기본 빌드는 광고 · 추적 투명성 플러그인을 넣지 않는다", async () => {
+  it("광고 · 추적 플러그인은 늘 들어가고, 아이디를 안 주면 Google 시험용 아이디다 (뜻: 개발 빌드가 앱 아이디 없이 죽으면 잡힘)", async () => {
     const config = await load({});
-    const names = (config.plugins ?? []).map((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin));
-    expect(names).not.toContain("react-native-google-mobile-ads");
-    expect(names).not.toContain("expo-tracking-transparency");
-  });
-
-  it("광고 빌드는 두 플러그인을 넣고 구글의 SKAdNetwork 식별자를 준다 (뜻: 식별자를 빼면 잡힘)", async () => {
-    const config = await load({ ADMOB_IOS_APP_ID: "ca-app-pub-3940256099942544~1458002511", ADMOB_ANDROID_APP_ID: "ca-app-pub-3940256099942544~3347511713" }, undefined, []);
-    const plugins = new Map((config.plugins ?? []).flatMap((plugin) => (Array.isArray(plugin) ? [[plugin[0], plugin[1]] as const] : [])));
-    expect(plugins.get("react-native-google-mobile-ads")).toMatchObject({ skAdNetworkItems: ["cstr6suwn9.skadnetwork"] });
+    const plugins = pluginOptions(config.plugins);
+    expect(plugins.get("react-native-google-mobile-ads")).toMatchObject({ iosAppId: GOOGLE_TEST_IDS.iosApp, androidAppId: GOOGLE_TEST_IDS.androidApp });
     expect(plugins.has("expo-tracking-transparency")).toBe(true);
+    expect(config.extra?.ads).toEqual({
+      ios: { appId: GOOGLE_TEST_IDS.iosApp, bannerId: GOOGLE_TEST_IDS.iosBanner },
+      android: { appId: GOOGLE_TEST_IDS.androidApp, bannerId: GOOGLE_TEST_IDS.androidBanner },
+    });
+  });
+
+  it("동의 전에는 측정을 미루고, 두 플러그인의 추적 문구가 같다 (뜻: 측정을 바로 시작하거나 문구가 갈리면 잡힘)", async () => {
+    const plugins = pluginOptions((await load({})).plugins);
+    expect(plugins.get("react-native-google-mobile-ads")).toMatchObject({ delayAppMeasurementInit: true, userTrackingUsageDescription: ADS_TRACKING_TEXT });
+    expect(plugins.get("expo-tracking-transparency")).toEqual({ userTrackingPermission: ADS_TRACKING_TEXT });
+  });
+
+  it("SKAdNetwork 식별자는 Google 이 공개한 목록 전체다 (뜻: 하나만 넣거나 목록을 빠뜨리면 잡힘)", async () => {
+    const plugins = pluginOptions((await load({})).plugins);
+    expect(plugins.get("react-native-google-mobile-ads")).toMatchObject({ skAdNetworkItems: [...SKAD_NETWORK_ITEMS] });
+    expect(SKAD_NETWORK_ITEMS).toHaveLength(50);
+    expect(SKAD_NETWORK_ITEMS[0]).toBe("cstr6suwn9.skadnetwork");
+    expect(new Set(SKAD_NETWORK_ITEMS).size).toBe(SKAD_NETWORK_ITEMS.length);
+    for (const id of SKAD_NETWORK_ITEMS) expect(id).toMatch(/^[a-z0-9]{10}\.skadnetwork$/);
+  });
+
+  it("production 은 광고 아이디가 시험용이면 멈춘다 (뜻: 시험 광고로 스토어에 내면 잡힘)", async () => {
+    await expect(load({ ...VALID, ADMOB_IOS_APP_ID: "", EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: "" }, "privacy@example.com")).rejects.toThrow(/ADMOB_IOS_APP_ID[\s\S]*EXPO_PUBLIC_ADMOB_IOS_BANNER_ID/);
+  });
+
+  it("안드로이드 클라우드 빌드는 안드로이드 광고 아이디를 본다", async () => {
+    await expect(load({ ...VALID, EAS_BUILD_PLATFORM: "android" }, "privacy@example.com")).rejects.toThrow(/ADMOB_ANDROID_APP_ID/);
   });
 
   it("안드로이드 자동 백업을 끈다 (뜻: 기기에 둔 기록이 계정 백업으로 나가지 않는다)", async () => {
@@ -81,15 +114,15 @@ describe("app.config.ts", () => {
   });
 
   it("production 은 다른 값이 다 맞아도 꾸러미 단어 파일이 없으면 멈춘다", async () => {
-    await expect(load(VALID, "privacy@example.com", undefined, null)).rejects.toThrow(/npm run words/);
+    await expect(load(VALID, "privacy@example.com", null)).rejects.toThrow(/npm run words/);
   });
 
   it("production 은 꾸러미 단어가 100개 미만이면 멈춘다", async () => {
-    await expect(load(VALID, "privacy@example.com", undefined, 99)).rejects.toThrow(/99개/);
+    await expect(load(VALID, "privacy@example.com", 99)).rejects.toThrow(/99개/);
   });
 
   it("preview 는 꾸러미 단어 파일이 없어도 열린다", async () => {
-    const config = await load({ ...VALID, EAS_BUILD_PROFILE: "preview" }, undefined, undefined, null);
+    const config = await load({ ...VALID, EAS_BUILD_PROFILE: "preview" }, undefined, null);
     expect(config.name).toBe("뭔말이야");
   });
 

@@ -39,12 +39,6 @@
       "exclude": [
         "react"
       ]
-    },
-    "autolinking": {
-      "exclude": [
-        "react-native-google-mobile-ads",
-        "expo-tracking-transparency"
-      ]
     }
   }
 }

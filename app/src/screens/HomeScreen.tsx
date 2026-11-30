@@ -1,4 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { match } from "ts-pattern";
 import { roundStartProps } from "../../../telemetry/props";
@@ -6,6 +7,7 @@ import { loadHistory } from "../history/history";
 import { useRoundStarter } from "../navigation/actions";
 import type { TabScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
+import { markHomeShown } from "../nativeAds";
 import { HOME_COPY, NOTICE, homeModel, showConsentCard } from "../quiz/homeModel";
 import { beginReview, beginRound, checkResume, roundState } from "../quiz/roundFlow";
 import { SETTINGS_COPY } from "../settings/model";
@@ -24,6 +26,8 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   const palette = usePalette();
   // 판을 끝내고 돌아오면 기록 줄이 바뀌어야 하므로, 화면에 다시 올 때마다 저장소에서 읽는다.
   useIsFocused();
+  // 광고 쪽 순서(동의 정보 → 추적 허용 창 → 초기화)는 홈이 처음 그려진 뒤에 시작한다. 추적 창이 홈 위에 뜨게.
+  useEffect(markHomeShown, []);
   const model = homeModel({
     words: session.words,
     round: roundState(session.store, session.progress),

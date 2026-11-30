@@ -30,9 +30,15 @@ export type ScreenBody =
   | { list: (contentContainerStyle: StyleProp<ViewStyle>) => ReactElement; children?: never; fill?: never }
   | { fill: ReactNode; children?: never; list?: never };
 
-export type ScreenProps = ScreenBody & {
-  /** 화면 아래에 붙는 버튼 자리. 내용이 길어도 스크롤되지 않고 홈 표시줄(탭 안이면 탭 막대) 위에 남는다. */
-  footer?: ReactNode;
+/**
+ * 화면 아래 자리. footer 는 버튼 자리로, 내용이 길어도 스크롤되지 않고 홈 표시줄(탭 안이면 탭 막대) 위에 남는다.
+ * anchored 는 맨 아래 붙박이 자리(결과 화면의 광고)로, 좌우 여백 없이 홈 표시줄 바로 위에 놓이고 안이 비면 높이가 0 이다.
+ * 둘을 함께 두지 않는다: 붙박이 자리가 나타나고 사라질 때 버튼이 그만큼 오르내리기 때문이다.
+ */
+type ScreenBottom = { footer?: ReactNode; anchored?: never } | { anchored: ReactNode; footer?: never };
+
+export type ScreenProps = ScreenBody &
+  ScreenBottom & {
   /** 없으면 맨 위 여백을 크게 둔다(웹의 rootPage). */
   topBar?: TopBar;
   /** 위쪽 막대가 없는 화면의 오른쪽 위 자리(홈의 설정 버튼). */
@@ -85,7 +91,7 @@ export function BarButton(props: { testID: string; label: string; hint?: string;
  * 탭 안의 화면은 탭 막대가 홈 표시줄 자리를 이미 차지하므로 아래 안전 영역을 더하지 않는다.
  */
 export function Screen(props: ScreenProps) {
-  const { footer, topBar, corner } = props;
+  const { footer, anchored, topBar, corner } = props;
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const inTabs = useContext(BottomTabBarHeightContext) !== undefined;
@@ -95,7 +101,8 @@ export function Screen(props: ScreenProps) {
     {
       flexGrow: 1,
       paddingTop: topBar === undefined && corner === undefined ? SPACE.xxl : SPACE.md,
-      paddingBottom: footer === undefined ? bottom + SPACE.lg : SPACE.lg,
+      // 아래 자리가 홈 표시줄 여백을 맡으면 내용은 제 여백만 둔다.
+      paddingBottom: footer === undefined && anchored === undefined ? bottom + SPACE.lg : SPACE.lg,
     },
     side,
   ];
@@ -148,6 +155,9 @@ export function Screen(props: ScreenProps) {
       )}
       {footer !== undefined && (
         <View style={[{ gap: SPACE.sm, paddingTop: SPACE.md, paddingBottom: bottom + SPACE.lg, backgroundColor: palette.background }, side]}>{footer}</View>
+      )}
+      {anchored !== undefined && (
+        <View style={{ alignItems: "center", paddingBottom: bottom, paddingLeft: insets.left, paddingRight: insets.right, backgroundColor: palette.background }}>{anchored}</View>
       )}
     </View>
   );

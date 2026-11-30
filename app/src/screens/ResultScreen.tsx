@@ -16,6 +16,7 @@ import { reviewEntry } from "../quiz/review";
 import { beginReview, beginRound, finish } from "../quiz/roundFlow";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
+import { ResultBanner } from "../ui/ResultBanner";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
@@ -66,22 +67,10 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
     navigation.replace("Question", { index: 0 });
   };
 
+  // 버튼은 점수 바로 아래에 둔다. 맨 아래의 광고 자리가 나타나고 사라져도 손가락 밑의 버튼이 움직이지 않게,
+  // 그리고 버튼이 광고 바로 옆에 붙지 않게 한다.
   return (
-    <Screen
-      footer={
-        <>
-          {share !== null && <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={() => onShare(share)} disabled={sharing} />}
-          {/* 공유할 수 없는 작은 판에서는 「한 판 더」가 첫 버튼이 된다 */}
-          <Button
-            testID="result-again"
-            kind={share === null ? "primary" : "secondary"}
-            label={RESULT_ACTIONS.again}
-            onPress={() => replaceRound(beginRound(store, words, Date.now()))}
-          />
-          <Button testID="result-home" kind="secondary" label={RESULT_ACTIONS.home} onPress={() => goHome(navigation)} />
-        </>
-      }
-    >
+    <Screen anchored={<ResultBanner />}>
       <View accessible accessibilityRole="header" accessibilityLabel={`${model.scoreLabel} ${model.copy}`} style={{ gap: SPACE.md }}>
         <Bubble kind="brand">
           <Text
@@ -97,8 +86,20 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
         </Bubble>
       </View>
 
+      <View style={{ marginTop: SPACE.lg, gap: SPACE.sm }}>
+        {share !== null && <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={() => onShare(share)} disabled={sharing} />}
+        {/* 공유할 수 없는 작은 판에서는 「한 판 더」가 첫 버튼이 된다 */}
+        <Button
+          testID="result-again"
+          kind={share === null ? "primary" : "secondary"}
+          label={RESULT_ACTIONS.again}
+          onPress={() => replaceRound(beginRound(store, words, Date.now()))}
+        />
+        <Button testID="result-home" kind="secondary" label={RESULT_ACTIONS.home} onPress={() => goHome(navigation)} />
+      </View>
+
       {review !== null && (
-        <View style={{ marginTop: SPACE.lg }}>
+        <View style={{ marginTop: SPACE.sm }}>
           <Button testID="result-review" kind="secondary" label={review.label} onPress={() => replaceRound(beginReview(store, review.wordIds, Date.now()))} />
         </View>
       )}

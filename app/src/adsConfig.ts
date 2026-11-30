@@ -1,116 +1,102 @@
+// Google 이 개발 · 시험용으로 공개한 아이디. 주인의 진짜 아이디가 아니다.
+// 앱 아이디: https://developers.google.com/admob/ios/quick-start · https://developers.google.com/admob/android/quick-start (「Sample AdMob app ID」)
+// 배너 단위: https://developers.google.com/admob/ios/banner · https://developers.google.com/admob/android/banner (「dedicated test ad unit ID」)
 export const GOOGLE_TEST_IDS = {
+  iosApp: "ca-app-pub-3940256099942544~1458002511",
   iosBanner: "ca-app-pub-3940256099942544/2435281174",
+  androidApp: "ca-app-pub-3940256099942544~3347511713",
   androidBanner: "ca-app-pub-3940256099942544/9214589741",
 } as const;
 
-export type AdsConfig =
-  | { enabled: false }
-  | { enabled: true; iosAppId: string; androidAppId: string; iosBannerId?: string; androidBannerId?: string };
+// 시험용 아이디는 모두 이 게시자 아래에 있다. 다른 형식의 시험 단위를 붙여도 스토어 지킴이 잡게 게시자로 본다.
+const GOOGLE_TEST_PUBLISHER = "ca-app-pub-3940256099942544";
+
+export const isGoogleTestId = (id: string): boolean => id.startsWith(`${GOOGLE_TEST_PUBLISHER}~`) || id.startsWith(`${GOOGLE_TEST_PUBLISHER}/`);
+
+/** iOS 추적 허용 창에 붙는 이유 문장. 광고 플러그인과 추적 플러그인이 같은 글을 쓴다. */
+export const ADS_TRACKING_TEXT = "맞는 광고를 보여 주려고 이 기기의 광고 식별자를 사용해요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.";
+
+export interface PlatformAds {
+  appId: string;
+  bannerId: string;
+}
+
+export interface AdsConfig {
+  ios: PlatformAds;
+  android: PlatformAds;
+}
 
 export type AdsEnv = Record<string, string | undefined>;
 
-const APP_ID = /^ca-app-pub-\d{16}~\d{10}$/;
-const UNIT_ID = /^ca-app-pub-\d{16}\/\d{10}$/;
+/** 아이디를 주는 환경 변수 이름. 값이 없으면 그 자리는 Google 시험용 아이디다. */
+export const ADS_ENV = {
+  ios: { appId: "ADMOB_IOS_APP_ID", bannerId: "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID" },
+  android: { appId: "ADMOB_ANDROID_APP_ID", bannerId: "EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID" },
+} as const;
 
-const checked = (raw: unknown, shape: RegExp): string | undefined => {
-  if (typeof raw !== "string") return undefined;
-  const value = raw.trim();
-  return shape.test(value) ? value : undefined;
+const SAMPLES: AdsConfig = {
+  ios: { appId: GOOGLE_TEST_IDS.iosApp, bannerId: GOOGLE_TEST_IDS.iosBanner },
+  android: { appId: GOOGLE_TEST_IDS.androidApp, bannerId: GOOGLE_TEST_IDS.androidBanner },
 };
 
-function build(src: Record<string, unknown>): AdsConfig {
-  const iosAppId = checked(src.iosAppId, APP_ID);
-  const androidAppId = checked(src.androidAppId, APP_ID);
-  if (iosAppId === undefined || androidAppId === undefined) return { enabled: false };
-  const iosBannerId = checked(src.iosBannerId, UNIT_ID);
-  const androidBannerId = checked(src.androidBannerId, UNIT_ID);
-  return {
-    enabled: true,
-    iosAppId,
-    androidAppId,
-    ...(iosBannerId === undefined ? {} : { iosBannerId }),
-    ...(androidBannerId === undefined ? {} : { androidBannerId }),
-  };
-}
+const SHAPE = {
+  appId: { pattern: /^ca-app-pub-\d{16}~\d{10}$/, hint: "앱 아이디는 ca-app-pub-숫자16자리~숫자10자리" },
+  bannerId: { pattern: /^ca-app-pub-\d{16}\/\d{10}$/, hint: "배너 단위 아이디는 ca-app-pub-숫자16자리/숫자10자리(앱 아이디의 ~ 가 아니라 /)" },
+} as const;
 
-export const ADS_MODULE = "react-native-google-mobile-ads";
+export type AdsPlatform = keyof AdsConfig;
+type Kind = keyof PlatformAds;
 
-export const TRACKING_MODULE = "expo-tracking-transparency";
-
-// 광고 스위치는 두 네이티브 모듈을 함께 다룬다. 기본 빌드는 둘 다 제외 목록에 있고, 광고 빌드는 둘 다 뺀다.
-export const ADS_MODULES: readonly string[] = [ADS_MODULE, TRACKING_MODULE];
-const BOTH = `${ADS_MODULE} 와 ${TRACKING_MODULE}`;
-
-export const ADS_NATIVE_MODULE = "RNGoogleMobileAdsModule";
-
-// 라이브러리를 import 하다 던지면 개발 빌드에서 잡아도 "Uncaught Error" 상자가 뜬다. import 전에 등록 여부를 먼저 본다.
-export function adsModuleAvailable(lookup: (name: string) => unknown): boolean {
-  try {
-    return lookup(ADS_NATIVE_MODULE) !== null;
-  } catch {
-    return false;
-  }
-}
+const KINDS: readonly Kind[] = ["appId", "bannerId"];
 
 export class AdsSettingsError extends Error {}
 
 export const present = (raw: string | undefined): string | undefined => (raw === undefined || raw.trim() === "" ? undefined : raw);
 
-export function resolveAdsConfig(env: AdsEnv, opts: { excludedModules: readonly string[] }): AdsConfig {
-  const rawIos = present(env.ADMOB_IOS_APP_ID);
-  const rawAndroid = present(env.ADMOB_ANDROID_APP_ID);
-  const iosAppId = checked(rawIos, APP_ID);
-  const androidAppId = checked(rawAndroid, APP_ID);
-  if ((rawIos !== undefined && iosAppId === undefined) || (rawAndroid !== undefined && androidAppId === undefined)) {
-    throw new AdsSettingsError(
-      "ADMOB_IOS_APP_ID / ADMOB_ANDROID_APP_ID 모양이 틀려요. ca-app-pub-숫자16자리~숫자10자리 여야 해요.",
-    );
+function resolveOne(env: AdsEnv, platform: AdsPlatform, kind: Kind): string {
+  const name = ADS_ENV[platform][kind];
+  const value = present(env[name])?.trim();
+  if (value === undefined) return SAMPLES[platform][kind];
+  if (!SHAPE[kind].pattern.test(value)) {
+    throw new AdsSettingsError(`${name} 모양이 틀려요. ${SHAPE[kind].hint} 여야 해요. 받은 값: ${JSON.stringify(env[name])}`);
   }
-  const left = ADS_MODULES.filter((name) => !opts.excludedModules.includes(name));
-  const nativeModuleExcluded = left.length === 0;
-  if (!nativeModuleExcluded && left.length < ADS_MODULES.length) {
-    throw new AdsSettingsError(
-      `app/package.json 의 expo.autolinking.exclude 에서 ${BOTH} 는 함께 넣거나 함께 빼야 해요. 지금 ${left.join(", ")} 만 빠져 있어요. 기본 빌드에 추적 라이브러리가 링크되거나, 광고 빌드에서 iOS 추적 허용 창이 뜨지 않고 늘 비맞춤 광고만 요청해요.`,
-    );
-  }
-  const both = iosAppId !== undefined && androidAppId !== undefined;
-  const none = iosAppId === undefined && androidAppId === undefined;
-  if (!both && !none) {
-    throw new AdsSettingsError("ADMOB_IOS_APP_ID 와 ADMOB_ANDROID_APP_ID 는 둘 다 주거나 둘 다 비워야 해요.");
-  }
-  if (none) {
-    if (nativeModuleExcluded) return { enabled: false };
-    throw new AdsSettingsError(
-      `app/package.json 의 expo.autolinking.exclude 에서 ${BOTH} 를 뺐는데 AdMob 앱 아이디가 없어요. 이대로 만들면 앱이 시작하자마자 죽어요. 아이디 둘을 주거나 제외 목록에 둘 다 다시 넣으세요.`,
-    );
-  }
-  if (nativeModuleExcluded) {
-    throw new AdsSettingsError(
-      `AdMob 앱 아이디를 줬지만 app/package.json 의 expo.autolinking.exclude 에 ${BOTH} 가 남아 있어요. 이대로면 광고 코드가 빌드에 없어요. 광고를 켜려면 제외 목록에서 빼세요.`,
-    );
-  }
-  const bannerIds = {
-    iosBannerId: present(env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID),
-    androidBannerId: present(env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID),
-  };
-  if (Object.values(bannerIds).some((raw) => raw !== undefined && checked(raw, UNIT_ID) === undefined)) {
-    throw new AdsSettingsError(
-      "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID / EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID 모양이 틀려요. 배너 단위 아이디는 ca-app-pub-숫자16자리/숫자10자리 여야 해요 (앱 아이디의 ~ 가 아니라 /).",
-    );
-  }
-  return build({ iosAppId, androidAppId, ...bannerIds });
+  return value;
 }
 
-export function adsFromExtra(extra: unknown): AdsConfig {
-  if (typeof extra !== "object" || extra === null || !("ads" in extra)) return { enabled: false };
+/**
+ * 빌드 설정의 광고 아이디. 광고는 늘 빌드에 들어 있어서 앱 아이디가 없으면 SDK 가 시작하자마자 죽는다.
+ * 그래서 비운 자리는 Google 시험용 아이디로 채우고, 스토어 빌드에 시험용이 남으면 releaseCheck 가 멈춘다.
+ */
+export function resolveAdsConfig(env: AdsEnv): AdsConfig {
+  const platformAds = (platform: AdsPlatform): PlatformAds => ({ appId: resolveOne(env, platform, "appId"), bannerId: resolveOne(env, platform, "bannerId") });
+  return { ios: platformAds("ios"), android: platformAds("android") };
+}
+
+function readPlatform(raw: unknown): PlatformAds | null {
+  if (typeof raw !== "object" || raw === null || !("appId" in raw) || !("bannerId" in raw)) return null;
+  const { appId, bannerId } = raw;
+  if (typeof appId !== "string" || !SHAPE.appId.pattern.test(appId)) return null;
+  if (typeof bannerId !== "string" || !SHAPE.bannerId.pattern.test(bannerId)) return null;
+  return { appId, bannerId };
+}
+
+/** 앱 안에서 설정의 extra.ads 를 다시 검증해 읽는다. 모양이 틀리면 null 이고 광고를 요청하지 않는다. */
+export function adsFromExtra(extra: unknown): AdsConfig | null {
+  if (typeof extra !== "object" || extra === null || !("ads" in extra)) return null;
   const ads: unknown = extra.ads;
-  if (typeof ads !== "object" || ads === null || !("enabled" in ads) || ads.enabled !== true) return { enabled: false };
-  return build({ ...ads });
+  if (typeof ads !== "object" || ads === null || !("ios" in ads) || !("android" in ads)) return null;
+  const ios = readPlatform(ads.ios);
+  const android = readPlatform(ads.android);
+  return ios === null || android === null ? null : { ios, android };
 }
 
-export function bannerUnitId(config: AdsConfig, os: string, dev: boolean): string | null {
-  if (!config.enabled) return null;
-  if (os === "ios") return config.iosBannerId ?? (dev ? GOOGLE_TEST_IDS.iosBanner : null);
-  if (os === "android") return config.androidBannerId ?? (dev ? GOOGLE_TEST_IDS.androidBanner : null);
+export function bannerUnitId(config: AdsConfig, os: string): string | null {
+  if (os === "ios") return config.ios.bannerId;
+  if (os === "android") return config.android.bannerId;
   return null;
+}
+
+/** 스토어 빌드에서 시험용(또는 비운) 아이디로 남은 자리의 환경 변수 이름. */
+export function testIdsLeft(config: AdsConfig, platform: AdsPlatform): string[] {
+  return KINDS.filter((kind) => isGoogleTestId(config[platform][kind])).map((kind) => ADS_ENV[platform][kind]);
 }

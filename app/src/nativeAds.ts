@@ -1,54 +1,64 @@
 import Constants from "expo-constants";
-import { Platform, TurboModuleRegistry } from "react-native";
-import { adsFromExtra, adsModuleAvailable, bannerUnitId } from "./adsConfig";
-import { createConsentGate, type ConsentOutcome } from "./adsConsent";
-import { createBannerStore } from "./bannerState";
+import { getTrackingPermissionsAsync, PermissionStatus, requestTrackingPermissionsAsync } from "expo-tracking-transparency";
+import { AppState, Platform } from "react-native";
+import mobileAds, { AdsConsent } from "react-native-google-mobile-ads";
+import { createAdsLaunch, waitUntilActive } from "./ads/launch";
+import { createSignal } from "./ads/signal";
+import { adsFromExtra, bannerUnitId } from "./adsConfig";
+import { createConsentGate, type ConsentFacts, type ConsentGate } from "./adsConsent";
 
-/** 광고를 켠 빌드에서 배너를 보이고 숨기는 기기 호출. 동의는 처음 보일 때 한 번 돈다. */
-interface AdsDeps {
-  consent(): Promise<ConsentOutcome>;
-  show(nonPersonalized: boolean): boolean;
-  hide(): void;
-}
+const config = adsFromExtra(Constants.expoConfig?.extra);
 
-export const adsConfig = adsFromExtra(Constants.expoConfig?.extra);
-export const bannerStore = createBannerStore();
+/** 결과 화면 배너의 단위 아이디. 설정을 못 읽었거나 두 OS 가 아니면 null 이고 배너가 없다. */
+export const resultBannerUnitId = config === null ? null : bannerUnitId(config, Platform.OS);
 
-async function library() {
-  if (!adsModuleAvailable((name) => TurboModuleRegistry.get(name))) {
-    console.warn("광고 네이티브 모듈이 이 빌드에 없어요. 광고를 켠 개발 빌드는 새로 만들어야 해요.");
-    throw new Error("광고 네이티브 모듈이 이 빌드에 없어요");
+async function gather(): Promise<ConsentFacts> {
+  // 켤 때마다 동의 정보를 새로 받고, 필요한 지역이면 동의 창을 띄운다. 이 단계가 실패해도 라이브러리 문서대로
+  // 지난 실행의 동의 상태(getConsentInfo)로 광고를 요청할 수 있는지 본다.
+  try {
+    await AdsConsent.gatherConsent();
+  } catch (error) {
+    console.warn("[ads] 동의 정보를 새로 받지 못해 지난 동의 상태로 판단해요", error);
   }
-  return import("react-native-google-mobile-ads");
-}
-
-async function gather() {
-  const { AdsConsent } = await library();
-  const info = await AdsConsent.gatherConsent();
+  const { canRequestAds } = await AdsConsent.getConsentInfo();
   const gdprApplies = await AdsConsent.getGdprApplies();
+  const purposeOneConsented = gdprApplies && (await AdsConsent.getPurposeConsents()).startsWith("1");
   const choices = await AdsConsent.getUserChoices();
-  return { canRequestAds: info.canRequestAds, gdprApplies, selectedPersonalised: choices.selectPersonalisedAds };
+  return { canRequestAds, gdprApplies, purposeOneConsented, selectedPersonalised: choices.selectPersonalisedAds };
 }
 
-async function initialize() {
-  const { default: mobileAds } = await library();
-  await mobileAds().initialize();
-}
+const appActivity = {
+  current: () => AppState.currentState,
+  onChange: (listener: (state: string) => void) => {
+    const subscription = AppState.addEventListener("change", listener);
+    return () => subscription.remove();
+  },
+};
 
-async function requestTracking() {
-  const { requestTrackingPermissionsAsync } = await import("expo-tracking-transparency");
+// 이미 답한 사람에게는 다시 묻지 않는다. 아직 안 정해졌을 때만, 앱이 앞에 있을 때 시스템 창을 청한다.
+async function requestTracking(): Promise<boolean> {
+  const current = await getTrackingPermissionsAsync();
+  if (current.status !== PermissionStatus.UNDETERMINED) return current.granted;
+  await waitUntilActive(appActivity);
   return (await requestTrackingPermissionsAsync()).granted;
 }
 
-export const nativeAds: AdsDeps | undefined = adsConfig.enabled
-  ? {
-      consent: createConsentGate({ gather, initialize, requestTracking: Platform.OS === "ios" ? requestTracking : undefined }),
-      show(nonPersonalized) {
-        const unitId = bannerUnitId(adsConfig, Platform.OS, __DEV__);
-        if (unitId === null) return false;
-        bannerStore.set({ visible: true, unitId, nonPersonalized });
-        return true;
-      },
-      hide: () => bannerStore.set({ visible: false }),
-    }
-  : undefined;
+async function initialize(): Promise<void> {
+  await mobileAds().initialize();
+}
+
+// 설정을 못 읽은 빌드는 광고를 요청하지 않는다. 추적 창도 묻지 않고 바로 끝내서 사용 기록 카드가 막히지 않게 한다.
+const gate: ConsentGate =
+  config === null
+    ? async () => {
+        console.error("[ads] 앱 설정의 광고 아이디를 읽지 못해 광고를 요청하지 않아요");
+        return { ok: false };
+      }
+    : createConsentGate({ gather, initialize, requestTracking: Platform.OS === "ios" ? requestTracking : undefined });
+
+const homeShown = createSignal();
+
+/** 홈 화면이 처음 그려졌을 때 부른다. 광고 쪽 순서는 이 뒤에만 돈다. 두 번째부터는 아무 일도 없다. */
+export const markHomeShown = homeShown.fire;
+
+export const adsLaunch = createAdsLaunch({ gate, whenHomeShown: homeShown.done });

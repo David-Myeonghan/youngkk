@@ -3,8 +3,13 @@
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/consent.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 appId: app.example.yeongkk
 ---
+# Maestro 는 따로 적지 않으면 추적 허용까지 미리 허용한다. 새로 깐 앱처럼 추적 창이 뜨게 그 값을 비우고, 창에 먼저 답한다.
+# 사용 기록 카드는 그 뒤에 나타난다.
 - launchApp:
     clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
 - assertVisible:
     id: "consent-card"
 - assertVisible: "사용 기록을 보내서 문제를 고르는 데 써도 될까요?"

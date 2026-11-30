@@ -1,5 +1,3 @@
-export const AD_ID = "com.google.android.gms.permission.AD_ID";
-
 // 앱이 실제로 쓰는 권한. 막는 목록과 겹치면 시험이 깨진다.
 export const KEPT_PERMISSIONS: readonly string[] = [
   "android.permission.INTERNET",
@@ -8,10 +6,12 @@ export const KEPT_PERMISSIONS: readonly string[] = [
   "android.permission.RECEIVE_BOOT_COMPLETED",
   "android.permission.WAKE_LOCK",
   "android.permission.VIBRATE",
+  // 광고 SDK 가 광고 ID 를 읽는 권한. 광고 플러그인이 넣는다.
+  "com.google.android.gms.permission.AD_ID",
 ];
 
 // 앱 코드는 이 권한들을 쓰지 않는다. 템플릿(저장소 · 오버레이)이나 라이브러리(푸시 · 설치 경로 · 아이콘 배지)가 들고 온다.
-const UNUSED: readonly string[] = [
+export const BLOCKED_PERMISSIONS: readonly string[] = [
   "android.permission.READ_EXTERNAL_STORAGE",
   "android.permission.WRITE_EXTERNAL_STORAGE",
   "android.permission.SYSTEM_ALERT_WINDOW",
@@ -34,5 +34,3 @@ const UNUSED: readonly string[] = [
   "me.everything.badger.permission.BADGE_COUNT_READ",
   "me.everything.badger.permission.BADGE_COUNT_WRITE",
 ];
-
-export const blockedPermissions = (adsEnabled: boolean): string[] => (adsEnabled ? [...UNUSED] : [...UNUSED, AD_ID]);
