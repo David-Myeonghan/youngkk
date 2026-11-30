@@ -1,0 +1,81 @@
+# 광고 흐름: 새로 깐 앱 → 홈이 먼저 뜬다 → 홈 위에 추적 허용 창(사용 기록 카드는 아직 없다) → 「Allow」 → 카드가 나타난다
+# → 「안 보내기」 → 한 판 → 결과 맨 아래에 Google 시험 배너가 뜨거나 자리가 접혀 있다(빈 상자 · 오류 글 없음) → 「한 판 더」를 누를 수 있다.
+# Google 시험용 앱 아이디에는 추적 창 앞에 Google 설명 화면(「Continue」)이 붙어 있어서 그것도 누른다.
+# 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/ads.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+appId: app.example.yeongkk
+---
+# Maestro 는 launchApp 때 기본으로 모든 권한(추적 허용 포함)을 미리 허용한다. 이 흐름은 추적 창 자체를 보므로 그 값을 비운다.
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+# 홈 화면이 먼저 그려진다(그 전에는 광고 쪽이 아무것도 하지 않는다).
+- extendedWaitUntil:
+    visible:
+      id: "home-start"
+    timeout: 60000
+# 사용 기록 카드가 추적 창보다 늦게 나오는지는 여기서 보지 않는다. Google 설명 화면과 추적 창이 떠 있는 동안 Maestro 는
+# 그 밑의 앱 화면을 읽지 못해서, 카드가 먼저 떠 있어도 「안 보임」으로 통과한다. 그 순서는 ads/launch.test.ts 가 본다.
+- extendedWaitUntil:
+    visible: "Continue|Allow"
+    timeout: 60000
+# 설명 화면이 떠오르는 동안 누르면 먹지 않을 때가 있어서, 추적 창이 보일 때까지 다시 누른다.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            visible: "Continue"
+          commands:
+            - waitForAnimationToEnd
+            - tapOn: "Continue"
+      - extendedWaitUntil:
+          visible: "Allow"
+          timeout: 15000
+- assertVisible: "Ask App Not to Track"
+- takeScreenshot: ads-01-tracking-prompt
+- tapOn: "Allow"
+- extendedWaitUntil:
+    visible:
+      id: "consent-card"
+    timeout: 15000
+- takeScreenshot: ads-02-card-after-prompt
+- tapOn:
+    id: "consent-no"
+- assertNotVisible:
+    id: "consent-card"
+- tapOn:
+    id: "home-start"
+- repeat:
+    times: 9
+    commands:
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- tapOn:
+    id: "choice-0"
+- tapOn:
+    id: "card-next"
+    text: "결과 보기"
+- assertVisible:
+    id: "result-score"
+    text: "\\d+ / 10"
+# 시험 배너를 받을 시간을 준다. 받으면 배너 자리(result-banner)가 보이고, 못 받으면 자리가 접혀 아무것도 없다.
+- extendedWaitUntil:
+    visible:
+      id: "result-banner"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "result-banner"
+    commands:
+      - assertVisible: "Test mode|.*Test Ad.*|.*AdMob.*"
+- takeScreenshot: ads-03-result
+# 버튼은 광고와 떨어진 위쪽에 있어 그대로 누를 수 있다.
+- tapOn:
+    id: "result-again"
+- assertVisible:
+    id: "question-prompt"

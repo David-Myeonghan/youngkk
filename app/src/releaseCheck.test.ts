@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRIVACY_CONTACT_PLACEHOLDER } from "../../tools/privacy/contact";
+import { ADS_ENV, GOOGLE_TEST_IDS, resolveAdsConfig } from "./adsConfig";
 import { parseWebUrl } from "./config";
 import {
   MIN_STORE_WORDS,
@@ -11,8 +12,19 @@ import {
   type ReleaseInput,
 } from "./releaseCheck";
 
+// 주인이 AdMob 에서 만든 아이디 모양(시험용 게시자가 아님).
+const OWN_ADS = resolveAdsConfig({
+  [ADS_ENV.ios.appId]: "ca-app-pub-1111111111111111~2222222222",
+  [ADS_ENV.ios.bannerId]: "ca-app-pub-1111111111111111/3333333333",
+  [ADS_ENV.android.appId]: "ca-app-pub-1111111111111111~4444444444",
+  [ADS_ENV.android.bannerId]: "ca-app-pub-1111111111111111/5555555555",
+});
+const SAMPLE_ADS = resolveAdsConfig({});
+
 const valid: ReleaseInput = {
   profile: "production",
+  platform: undefined,
+  ads: OWN_ADS,
   identifier: "kr.mynmal.app",
   webUrl: "https://quiz.example.com",
   projectId: "11111111-2222-3333-4444-555555555555",
@@ -133,9 +145,51 @@ describe("production: 꾸러미 단어", () => {
   });
 });
 
+describe("production: 광고 아이디", () => {
+  it("iOS 앱 · 배너 아이디가 없으면(시험용으로 남으면) 둘 다 막고 어느 변수인지 알려 준다 (뜻: 시험용 아이디로 스토어에 내면 잡힘)", () => {
+    const found = problems({ ads: SAMPLE_ADS });
+    expect(found).toHaveLength(2);
+    expect(found[0]).toContain(ADS_ENV.ios.appId);
+    expect(found[1]).toContain(ADS_ENV.ios.bannerId);
+  });
+
+  it("Google 시험용 아이디를 직접 줘도 막는다 (뜻: 없을 때만 보면 잡힘)", () => {
+    const ads = resolveAdsConfig({ [ADS_ENV.ios.appId]: "ca-app-pub-1111111111111111~2222222222", [ADS_ENV.ios.bannerId]: GOOGLE_TEST_IDS.iosBanner });
+    const found = problems({ ads });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain(ADS_ENV.ios.bannerId);
+  });
+
+  it("스토어 대상은 iOS 다: 안드로이드 아이디가 없어도 막지 않는다 (뜻: iOS 빌드가 안드로이드 아이디를 요구하면 잡힘)", () => {
+    const iosOnly = resolveAdsConfig({
+      [ADS_ENV.ios.appId]: "ca-app-pub-1111111111111111~2222222222",
+      [ADS_ENV.ios.bannerId]: "ca-app-pub-1111111111111111/3333333333",
+    });
+    expect(problems({ ads: iosOnly })).toEqual([]);
+    expect(problems({ ads: iosOnly, platform: "ios" })).toEqual([]);
+  });
+
+  it("빌드가 안드로이드라고 하면 안드로이드 아이디를 본다 (뜻: 안드로이드 스토어 빌드가 시험 광고로 나가면 잡힘)", () => {
+    const iosOnly = resolveAdsConfig({
+      [ADS_ENV.ios.appId]: "ca-app-pub-1111111111111111~2222222222",
+      [ADS_ENV.ios.bannerId]: "ca-app-pub-1111111111111111/3333333333",
+    });
+    const found = problems({ ads: iosOnly, platform: "android" });
+    expect(found).toHaveLength(2);
+    expect(found.join("\n")).toContain(ADS_ENV.android.appId);
+    expect(problems({ ads: OWN_ADS, platform: "android" })).toEqual([]);
+  });
+
+  it.each(["preview", "development", undefined])("프로필 %j 은 시험용 아이디를 막지 않는다 (시험 광고로 돌려 본다)", (profile) => {
+    expect(releaseProblems({ ...valid, profile, ads: SAMPLE_ADS })).toEqual([]);
+  });
+});
+
 describe("production: 문제를 한꺼번에 보고한다", () => {
   const all: ReleaseInput = {
     profile: "production",
+    platform: undefined,
+    ads: SAMPLE_ADS,
     identifier: PLACEHOLDER_IDENTIFIER,
     webUrl: "https://x.workers.dev",
     projectId: undefined,
@@ -143,8 +197,8 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
     bundledWordCount: null,
   };
 
-  it("다섯 가지를 모두 센다 (첫 문제에서 멈추면 빨개진다)", () => {
-    expect(releaseProblems(all)).toHaveLength(5);
+  it("일곱 가지를 모두 센다 (첫 문제에서 멈추면 빨개진다)", () => {
+    expect(releaseProblems(all)).toHaveLength(7);
   });
 
   it("오류 하나에 번호 붙은 문제가 전부 들어 있다", () => {
@@ -156,12 +210,13 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
     }
     expect(thrown).toBeInstanceOf(ReleaseSettingsError);
     const message = (thrown as Error).message;
-    for (const n of ["1.", "2.", "3.", "4.", "5."]) expect(message).toContain(n);
+    for (const n of ["1.", "2.", "3.", "4.", "5.", "6.", "7."]) expect(message).toContain(n);
     expect(message).toContain("APP_IDENTIFIER");
     expect(message).toContain("EXPO_PUBLIC_WEB_URL");
     expect(message).toContain("EAS_PROJECT_ID");
     expect(message).toContain("tools/privacy/contact.ts");
     expect(message).toContain("npm run words");
+    expect(message).toContain(ADS_ENV.ios.appId);
   });
 
   it("문제가 없으면 던지지 않는다", () => {
@@ -172,6 +227,8 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
 describe("프로필별 차이", () => {
   const placeholders: ReleaseInput = {
     profile: undefined,
+    platform: undefined,
+    ads: SAMPLE_ADS,
     identifier: PLACEHOLDER_IDENTIFIER,
     webUrl: undefined,
     projectId: undefined,
@@ -195,6 +252,8 @@ describe("프로필별 차이", () => {
     expect(
       releaseProblems({
         profile: "preview",
+        platform: undefined,
+        ads: SAMPLE_ADS,
         identifier: "kr.mynmal.app",
         webUrl: "https://yeongkk.me.workers.dev",
         projectId: undefined,

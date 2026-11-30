@@ -1,5 +1,5 @@
 import { PRIVACY_CONTACT_PLACEHOLDER, isPlaceholderContact } from "../../tools/privacy/contact.ts";
-import { present } from "./adsConfig.ts";
+import { present, testIdsLeft, type AdsConfig, type AdsPlatform } from "./adsConfig.ts";
 import { originOf } from "./navigation.ts";
 
 export const PLACEHOLDER_IDENTIFIER = "app.example.yeongkk";
@@ -9,6 +9,10 @@ export const MIN_STORE_WORDS = 100;
 
 export interface ReleaseInput {
   profile: string | undefined;
+  /** 클라우드 빌드가 알려 주는 OS(EAS_BUILD_PLATFORM). 없으면 스토어 대상인 iOS 로 본다. */
+  platform: string | undefined;
+  /** 빌드 설정에 들어갈 광고 아이디(비운 자리는 Google 시험용). */
+  ads: AdsConfig;
   identifier: string;
   webUrl: string | undefined;
   projectId: string | undefined;
@@ -79,6 +83,14 @@ function identifierProblems(id: string, level: Level): string[] {
   return [];
 }
 
+// 스토어에 내는 것은 iOS 다. 안드로이드 아이디는 빌드가 안드로이드라고 할 때만 본다(iOS 빌드가 안드로이드 아이디를 요구하지 않게).
+function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
+  const target: AdsPlatform = platform?.trim() === "android" ? "android" : "ios";
+  return testIdsLeft(ads, target).map(
+    (name) => `${name} 가 없거나 Google 시험용 아이디예요. 스토어 빌드는 AdMob 에서 만든 진짜 아이디로 만들어야 해요(시험 광고는 수익이 없고, 시험용 아이디로 낸 앱은 진짜 광고를 받지 못해요).`,
+  );
+}
+
 export function releaseProblems(input: ReleaseInput): string[] {
   const level = levelOf(input.profile);
   if (level === "none") return [];
@@ -90,6 +102,7 @@ export function releaseProblems(input: ReleaseInput): string[] {
     }
     const words = bundledWordsProblem(input.bundledWordCount);
     if (words !== null) found.push(words);
+    found.push(...adsProblems(input.ads, input.platform));
   }
   return found;
 }
