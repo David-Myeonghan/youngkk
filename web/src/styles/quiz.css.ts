@@ -38,10 +38,7 @@ export const newBadge = style({
   letterSpacing: "0.04em",
 });
 
-export const promptText = styleVariants({
-  meaning: { fontSize: vars.fontSize.display, fontWeight: 900, lineHeight: vars.lineHeight.tight, letterSpacing: "-0.03em" },
-  word: { fontSize: vars.fontSize.prompt, fontWeight: 800, lineHeight: vars.lineHeight.snug, letterSpacing: "-0.01em" },
-});
+export const promptText = style({ fontSize: vars.fontSize.display, fontWeight: 900, lineHeight: vars.lineHeight.tight, letterSpacing: "-0.03em" });
 
 export const choices = style({
   display: "flex",
@@ -65,6 +62,8 @@ const choiceBase = style({
   background: vars.color.surface,
   color: vars.color.text,
   fontFamily: "inherit",
+  fontSize: vars.fontSize.md,
+  fontWeight: 600,
   textAlign: "start",
   lineHeight: vars.lineHeight.snug,
   cursor: "pointer",
@@ -75,11 +74,6 @@ const choiceBase = style({
     '&:active:not([aria-disabled="true"])': { transform: "scale(0.98)", borderColor: vars.color.text },
     '&[aria-disabled="true"]': { cursor: "default" },
   },
-});
-
-export const choiceSize = styleVariants({
-  meaning: { fontSize: vars.fontSize.md, fontWeight: 600 },
-  word: { fontSize: vars.fontSize.lg, fontWeight: 800 },
 });
 
 export const choice = styleVariants({

@@ -11,7 +11,6 @@ export const CARD_COPY = { examples: "예문", origin: "유래", next: "다음",
 export type ChoiceState = "idle" | "correct" | "picked-wrong" | "muted";
 
 export interface QuestionModel {
-  ask: string;
   /** 하나를 고르면 더 고를 수 없다. */
   locked: boolean;
   choices: { text: string; state: ChoiceState; label: string }[];
@@ -28,10 +27,6 @@ function stateOf(question: Question, picked: number | null, i: number): ChoiceSt
 export function questionModel(question: Question, picked: number | null): QuestionModel {
   const answerText = question.choices[question.answerIndex];
   return {
-    ask: match(question.kind)
-      .with("meaning", () => "이 말, 무슨 뜻일까요?")
-      .with("word", () => "이 뜻, 무슨 말일까요?")
-      .exhaustive(),
     locked: picked !== null,
     choices: question.choices.map((text, i) => {
       const state = stateOf(question, picked, i);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
+import { QUESTION_ASK } from "../../../quiz-core/question";
 import { isNew } from "../../../quiz-core/round";
 import { roundDay } from "../../../quiz-state/session";
 import { answeredProps } from "../../../telemetry/props";
@@ -70,18 +71,14 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
           </View>
         )}
         <Text accessibilityRole="header" style={{ flex: 1, color: palette.muted, fontWeight: "600" }}>
-          {model.ask}
+          {QUESTION_ASK}
         </Text>
       </View>
       <Bubble kind="said">
         <Text
           testID="question-prompt"
-          maxFontSizeMultiplier={question.kind === "meaning" ? DISPLAY_FONT_SCALE : undefined}
-          style={
-            question.kind === "meaning"
-              ? { fontSize: FONT.display * 0.8, fontWeight: "900", letterSpacing: -1 }
-              : { fontSize: FONT.prompt, fontWeight: "800", letterSpacing: -0.3 }
-          }
+          maxFontSizeMultiplier={DISPLAY_FONT_SCALE}
+          style={{ fontSize: FONT.display * 0.8, fontWeight: "900", letterSpacing: -1 }}
         >
           {question.prompt}
         </Text>
@@ -95,7 +92,6 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
             text={choice.text}
             label={choice.label}
             state={choice.state}
-            kind={question.kind}
             locked={model.locked}
             onPress={() => choose(i)}
           />

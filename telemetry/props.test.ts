@@ -31,13 +31,12 @@ describe("round_start 속성", () => {
 });
 
 describe("question_answered 속성", () => {
-  const question: Question = { wordId: "fresh", kind: "meaning", prompt: "말fresh", choices: ["a", "b", "c", "d"], answerIndex: 2, hasFunnyWrong: true };
+  const question: Question = { wordId: "fresh", prompt: "말fresh", choices: ["a", "b", "c", "d"], answerIndex: 2, hasFunnyWrong: true };
 
-  it("번호, 단어, 문제 종류, 맞았는지, 새 말인지, 웃긴 오답이 있었는지", () => {
-    expect(answeredProps({ progress: progress(["fresh"]), index: 0, question, word: FRESH, correct: true })).toEqual({
+  it("번호, 단어, 맞았는지, 새 말인지, 웃긴 오답이 있었는지", () => {
+    expect(answeredProps({ progress: progress(["fresh"]), index: 0, question, word: FRESH, correct: true })).toStrictEqual({
       index: 0,
       wordId: "fresh",
-      kind: "meaning",
       correct: true,
       isNew: true,
       funny: true,
@@ -45,11 +44,10 @@ describe("question_answered 속성", () => {
   });
 
   it("오래된 말 · 틀린 답 · 웃긴 오답 없음", () => {
-    const plain: Question = { ...question, wordId: "old", kind: "word", hasFunnyWrong: false };
-    expect(answeredProps({ progress: progress(["fresh", "old"]), index: 1, question: plain, word: OLD, correct: false })).toEqual({
+    const plain: Question = { ...question, wordId: "old", prompt: "말old", hasFunnyWrong: false };
+    expect(answeredProps({ progress: progress(["fresh", "old"]), index: 1, question: plain, word: OLD, correct: false })).toStrictEqual({
       index: 1,
       wordId: "old",
-      kind: "word",
       correct: false,
       isNew: false,
       funny: false,

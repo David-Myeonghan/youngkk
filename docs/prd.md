@@ -42,7 +42,7 @@
 ## 만드는 것
 
 - 한 판 10문제. 이번 주 새 단어 3개와 무작위 7개.
-- 문제 유형 둘. 뜻 고르기와 단어 고르기. 보기는 넷.
+- 문제는 단어를 보여 주고 뜻을 고르게 한다. 보기는 넷.
 - 답을 고르면 단어 카드를 보여 준다. 뜻, 예문 둘, 유래 한 줄.
 - 결과 화면에 점수와 점수대별 한 줄 문구, 공유 버튼.
 - 로그인 없음. 열면 바로 푼다.
@@ -60,7 +60,7 @@
 - 10개 단어, 이번 주 새 단어(NEW) 정확히 3개, 중복 없음, 내린 단어(`retired`) 없음. `quiz-core/round.test.ts`
 - NEW는 오늘 포함 7일 이내 추가. 8일 전 · 미래 · 잘못된 날짜는 NEW가 아니다. `quiz-core/round.test.ts`
 - 단어가 모자라면 있는 만큼의 짧은 판이고, 0개면 빈 판이다. 던지지 않는다. `quiz-core/round.test.ts`
-- 같은 판 id면 같은 단어 · 문제 유형 · 보기다. 저장했다가 이어 풀어도 같다. `quiz-state/session.test.ts`
+- 같은 판 id면 같은 단어 · 보기다. 저장했다가 이어 풀어도 같다. `quiz-state/session.test.ts`
 - 「오늘」은 기기의 달력 날짜다. 자정을 넘겨 이어 풀어도 시작한 날이 바뀌지 않는다. `quiz-state/today.test.ts`, `quiz-state/session.test.ts`
 
 ### 홈
@@ -81,9 +81,9 @@
 
 규칙: 보기는 넷이고 정답은 하나다. 답은 한 번만 기록된다.
 
-- 유형은 뜻 고르기와 단어 고르기. 한 판에 둘 다 나온다. `quiz-core/question.test.ts`, `quiz-state/session.test.ts`
+- 모든 문제가 단어를 보여 주고 「이 말, 무슨 뜻일까요?」라고 묻는다. 보기는 모두 뜻이다. `quiz-core/question.test.ts`, `quiz-state/session.test.ts`, `web/e2e/round.spec.ts`
 - 보기는 서로 다르고 정답은 한 번만 나온다. 같은 뜻을 가진 다른 단어가 있어도 정답이 둘 되지 않는다. 다른 단어가 모자라면 던지지 않고 보기를 줄인다. `quiz-core/question.test.ts`
-- 웃긴 오답이 켜진 판의 뜻 고르기에서 오답 하나는 그 단어의 웃긴 오답이다. 정답과 같으면 쓰지 않는다. 단어 고르기에서는 쓰지 않는다. `quiz-core/question.test.ts`
+- 웃긴 오답이 켜진 판에서는 문제마다 오답 하나가 그 단어의 웃긴 오답이다. 하나만 넣고, 정답과 같으면 쓰지 않는다. `quiz-core/question.test.ts`, `quiz-state/session.test.ts`
 - 웃긴 오답을 켤지는 판을 시작할 때 한 번 정한다. `off` 변형이면 꺼지고, 도중에 설정이 바뀌어도 이어 풀어도 그 판의 값이 유지된다. `web/src/state/variants.test.ts`, `quiz-core/experiment.test.ts`
 - 두 번 누르기 · 지난 칸 · 건너뛴 칸의 답은 무시한다. 끝난 판에는 더 붙지 않는다. `quiz-state/session.test.ts`
 - 저장된 판과 맞지 않는 주소(이미 답한 문제, 끝난 판)로 오면 맞는 화면으로 보낸다. `quiz-state/session.test.ts`

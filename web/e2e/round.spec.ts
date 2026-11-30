@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { PROTOCOL_VERSION } from "../../bridge/protocol";
+import { QUESTION_ASK } from "../../quiz-core/question";
 import { RESULT_COPY } from "../../quiz-core/score";
 import { stubNetwork, type StubNetworkOptions } from "./support";
 
@@ -34,7 +35,7 @@ const liveHeadings = (page: Page) => page.locator("h1:not([inert] *, [inert])");
 const settled = (page: Page) => expect(heading(page)).toHaveCount(1);
 
 async function onQuestion(page: Page, number: number) {
-  await expect(heading(page).filter({ hasText: /일까요\?/ })).toHaveCount(1);
+  await expect(heading(page).filter({ hasText: QUESTION_ASK })).toHaveCount(1);
   await settled(page);
   await expect(page.getByText(`${number} / ${TOTAL}`, { exact: true })).toBeVisible();
 }
