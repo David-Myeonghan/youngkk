@@ -27,7 +27,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const usage = useUsage();
   const palette = usePalette();
   const { words, store } = session;
-  const { track } = usage;
+  const { trackRound } = usage;
   // 들어올 때의 판을 붙잡아 둔다: 「한 판 더」가 새 판을 세운 뒤 이 화면이 사라지기 전에 새 판으로 다시 그려지지 않게.
   const [progress] = useState(() => (session.progress !== null && isFinished(session.progress) ? session.progress : null));
   const [sharing, setSharing] = useState(false);
@@ -39,8 +39,8 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
     }
     // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. round_complete 도 그 처음 한 번에만 부른다.
     const { firstTime } = finish(store, progress);
-    if (firstTime) track("round_complete", score(progress.answers));
-  }, [progress, store, navigation, track]);
+    if (firstTime) trackRound(progress.startedAt, "round_complete", score(progress.answers));
+  }, [progress, store, navigation, trackRound]);
 
   if (progress === null) return null;
   const model = resultModel(progress, words, WEB_ORIGIN);
@@ -51,16 +51,17 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const onShare = (content: SharePieces) => {
     if (sharing) return;
     setSharing(true);
-    track("share_click");
+    // 공유도 이 판에 묶인다. 「보내기」 전에 시작한 판의 결과에서 공유하면 보내지 않는다.
+    trackRound(progress.startedAt, "share_click");
     void shareResult(content).then(({ completed }) => {
-      track("share_done", { via: "native", completed });
+      trackRound(progress.startedAt, "share_done", { via: "native", completed });
       setSharing(false);
     });
   };
 
   // 「한 판 더」 · 「틀린 단어 다시 풀기」: 결과 화면 자리에 새 판의 첫 문제가 온다(뒤로 밀어도 결과로 돌아오지 않는다).
   const replaceRound = (next: Progress) => {
-    track("round_start", roundStartProps(next, words, false));
+    trackRound(next.startedAt, "round_start", roundStartProps(next, words, false));
     session.setProgress(next);
     navigation.replace("Question", { index: 0 });
   };

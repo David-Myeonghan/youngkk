@@ -3,7 +3,7 @@ import type { KeyValue } from "../../../quiz-state/progress";
 import { ANON_KEY, getAnonId } from "../../../telemetry/anonId";
 import { createTelemetry, type Telemetry } from "../../../telemetry/events";
 import { QUEUE_KEY, type PropValue } from "../../../telemetry/queue";
-import { loadUsageConsent, saveUsageConsent, type UsageConsent } from "../consent/usage";
+import { loadUsageConsent, loadUsageGrantedAt, roundTrackable, saveUsageConsent, type UsageConsent } from "../consent/usage";
 
 interface UsageDeps<Timer> {
   store: KeyValue;
@@ -18,13 +18,18 @@ interface UsageDeps<Timer> {
   clearTimer: (id: Timer) => void;
 }
 
+/** 한 판에 묶인 이벤트. 그 판이 「보내기」 뒤에 시작했을 때만 나간다. */
+type RoundEvent = "round_start" | "question_answered" | "round_complete" | "share_click" | "share_done";
+
 export interface Usage {
-  track(name: EventName, props?: Record<string, PropValue>): void;
+  /** 판에 묶이지 않은 이벤트(app_open). */
+  track(name: Exclude<EventName, RoundEvent>, props?: Record<string, PropValue>): void;
+  /** 판에 묶인 이벤트. roundStartedAt 은 그 판의 startedAt 이다. */
+  trackRound(roundStartedAt: number, name: RoundEvent, props?: Record<string, PropValue>): void;
   setConsent(value: "granted" | "denied"): void;
   consent(): UsageConsent;
   /** 앱이 뒤로 갈 때. 쌓인 것을 기다리지 않고 바로 보낸다. */
   leave(): void;
-  resume(): void;
 }
 
 /** 동의한 동안만 사는 보내기 한 벌. 닫으면 저장소 · 망 · 타이머에 더는 손대지 않는다. */
@@ -35,7 +40,8 @@ interface Session {
 
 /**
  * 웹과 같은 대기열 · 보내기(createTelemetry)를 동의로 감싼다. 동의(granted)가 아니면 track 은 아무것도 하지 않는다:
- * 대기열에 넣지도, 익명 번호를 만들지도, 타이머를 걸지도 않는다.
+ * 대기열에 넣지도, 익명 번호를 만들지도, 타이머를 걸지도 않는다. 판에 묶인 이벤트는 그 판이 「보내기」를 고른 뒤에
+ * 시작했을 때만 보낸다(roundTrackable). 고르기 전에 시작한 판은 끝까지 한 건도 나가지 않는다.
  *
  * 공용 대기열은 읽은 이벤트를 메모리에도 들고 있고, 날아가던 묶음이 끝나면 남은 것을 저장소에 다시 적고 다음 묶음을 보낸다.
  * 그래서 「안 보내기」로 바꿀 때는 그 한 벌을 통째로 닫는다(저장소 · fetch · 타이머를 막는다). 다음 「보내기」는 빈 대기열과
@@ -91,13 +97,17 @@ export function createUsage<Timer>(deps: UsageDeps<Timer>): Usage {
   };
 
   let consent = loadUsageConsent(deps.store);
+  let grantedAt = loadUsageGrantedAt(deps.store);
   let session: Session | null = consent === "granted" ? open() : null;
 
-  const forget = (key: string) => {
-    try {
-      deps.store.remove(key);
-    } catch {
-      // 지우기가 막힌 저장소. 이 한 벌은 이미 닫혀서 더 쌓이지도 나가지도 않는다.
+  /** 대기열과 익명 번호를 지운다. 거절할 때도, 새로 「보내기」를 고를 때도(전에 지우다 실패했거나 앱이 중간에 꺼졌어도 빈 대기열 · 새 번호로) 부른다. */
+  const forgetQueueAndId = () => {
+    for (const key of [QUEUE_KEY, ANON_KEY]) {
+      try {
+        deps.store.remove(key);
+      } catch {
+        // 지우기가 막힌 저장소. 거절이면 한 벌이 이미 닫혀서 더 쌓이지도 나가지도 않는다.
+      }
     }
   };
 
@@ -105,24 +115,32 @@ export function createUsage<Timer>(deps: UsageDeps<Timer>): Usage {
     track(name, props) {
       session?.telemetry.track(name, props);
     },
+    trackRound(roundStartedAt, name, props) {
+      if (!roundTrackable(roundStartedAt, grantedAt)) return;
+      session?.telemetry.track(name, props);
+    },
     setConsent(value) {
-      saveUsageConsent(deps.store, value);
-      consent = value;
+      // 이미 granted 면 고른 시각을 옮기지 않는다(옮기면 진행 중인 판이 중간부터 조용해진다).
+      if (value === "granted" && consent === "granted") return;
       if (value === "granted") {
-        session ??= open();
+        const now = deps.now();
+        forgetQueueAndId();
+        saveUsageConsent(deps.store, value, now);
+        consent = value;
+        grantedAt = now;
+        session = open();
         return;
       }
+      saveUsageConsent(deps.store, value, deps.now());
+      consent = value;
+      grantedAt = null;
       session?.close();
       session = null;
-      forget(QUEUE_KEY);
-      forget(ANON_KEY);
+      forgetQueueAndId();
     },
     consent: () => consent,
     leave() {
       session?.telemetry.leave();
-    },
-    resume() {
-      session?.telemetry.resume();
     },
   };
 }

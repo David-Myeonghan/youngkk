@@ -41,7 +41,7 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
     match(checkResume(session.store, session.words, Date.now()))
       .with({ kind: "resume" }, ({ progress }) =>
         once(() => {
-          usage.track("round_start", roundStartProps(progress, session.words, true));
+          usage.trackRound(progress.startedAt, "round_start", roundStartProps(progress, session.words, true));
           session.setProgress(progress);
           session.setNotice(null);
           navigation.navigate("Question", { index: progress.answers.length });

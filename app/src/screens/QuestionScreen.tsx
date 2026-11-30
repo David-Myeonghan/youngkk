@@ -51,7 +51,9 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
     setPicked(choice);
     const result = pick(session.store, progress, words, index, choice, Date.now());
     // 이미 답한 번호면 pick 이 판을 그대로 돌려준다. 그때는 한 번 더 세지 않는다.
-    if (result.progress !== progress) usage.track("question_answered", answeredProps({ progress, index, question, word, correct: result.correct }));
+    if (result.progress !== progress) {
+      usage.trackRound(progress.startedAt, "question_answered", answeredProps({ progress, index, question, word, correct: result.correct }));
+    }
     session.setProgress(result.progress);
     answerHaptic(result.correct);
     const announcement = questionModel(question, choice).announcement;
