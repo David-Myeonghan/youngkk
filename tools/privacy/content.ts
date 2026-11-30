@@ -18,7 +18,7 @@ const EVENT_DESCRIPTIONS: Record<(typeof EVENT_NAMES)[number], string> = {
   bridge_hello: "웹이 앱과 연결됐는지(앱/없음)와 걸린 시간(밀리초)을 담는다.",
   experiment_exposure: "어떤 실험의 어느 쪽 묶음을 봤는지(실험 이름과 묶음 이름)를 담는다.",
   round_start: "한 판을 시작했다. 문제 수, 새 말 수, 이어 푼 판인지를 담는다.",
-  question_answered: "한 문제에 답했다. 몇 번째 문제인지, 단어 번호, 문제 종류, 맞았는지, 새 말인지, 웃긴 오답이 있었는지를 담는다.",
+  question_answered: "한 문제에 답했다. 몇 번째 문제인지, 단어 번호, 맞았는지, 새 말인지, 웃긴 오답이 있었는지를 담는다.",
   round_complete: "한 판을 끝냈다. 맞힌 수와 전체 수, 실험 묶음을 담는다.",
   share_click: "공유 버튼을 눌렀다. 담는 값은 없다.",
   share_done: "공유가 끝났다. 어떤 방법으로(앱 공유창, 웹 공유창, 복사, 못 함) 했는지, 끝까지 했는지, 실험 묶음을 담는다.",
