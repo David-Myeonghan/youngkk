@@ -5,7 +5,7 @@
 웹뷰는 「단어 이야기」 화면 하나뿐이다. 단어 카드 · 단어 상세의 「더 보기」가 웹이 서버에서 그린 그 단어의 페이지(`/w/<아이디>`)를 앱이 그린 머리줄 아래에 연다.
 퀴즈 로직(판 고르기 · 문제 만들기 · 채점)과 진행 저장은 웹과 같은 공용 폴더(`../quiz-core`, `../quiz-state`)를 쓴다.
 
-광고는 결과 화면 맨 아래의 배너 하나다(아래 「광고」 절). 지금 화면에 붙어 있지 않은 것: 월요일 알림. 그 코드(`notify.ts` · `nativeNotify.ts`)는 남아 있고 다음 작업에서 앱 화면이 직접 부르도록 잇는다. 아래 「월요일 알림」 절은 웹 퀴즈가 웹뷰 안에서 돌고 브릿지로 `notify`를 부르던 때의 동작이다. 지금 앱의 브릿지는 `ads` · `notify`를 받지 않는다(부르면 `UNSUPPORTED`). 메시지 규약은 `../bridge/README.md`에 있다.
+광고는 결과 화면 맨 아래의 배너 하나다(아래 「광고」 절). 월요일 알림은 결과 화면과 설정의 알림 줄이 기기 모듈을 직접 부른다(아래 「월요일 알림」 절). 앱의 브릿지는 `ads` · `notify`를 받지 않는다(부르면 `UNSUPPORTED`). 메시지 규약은 `../bridge/README.md`에 있다.
 
 ## 켤 때
 
@@ -72,6 +72,8 @@ maestro --device <시뮬레이터 UDID> test app/e2e/wordbook.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/word-story.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/ads.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/reminder.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/reminder-denied.yaml
 ```
 
 ## 폰 · 시뮬레이터에서 돌려 보기
@@ -113,11 +115,13 @@ AdMob 계정에서 할 것(주인): 앱과 배너 단위를 만들고, 개인정
 
 ## 월요일 알림
 
-웹의 결과 화면에서 「월요일에 알려 줄까요?」를 누르면 `notify`(`schedule-weekly`)가 온다. 앱은 매주 월요일 오전 9시쯤(기기 현지 시각. 안드로이드는 한 시간까지 늦을 수 있다)에 「뭔말이야 / 이번 주 새 말이 올라왔어요.」를 알리는 알림을 하나 건다. 정확한 알람 권한(`SCHEDULE_EXACT_ALARM` · `USE_EXACT_ALARM`)은 일부러 요청하지 않는다. 주간 알림에는 과하고, 안드로이드 14부터 앱 설치 직후에는 기본으로 거부되며, `USE_EXACT_ALARM`은 알람 · 일정 앱용이라 스토어 정책 부담이 있다. 문구와 시각은 `src/notify.ts` 한 곳에 있다. 알림을 누르면 앱만 열린다.
+결과 화면(점수 · 버튼 아래)이나 설정에서 「월요일에 알려 줄까요?」를 누르면, 앱은 매주 월요일 오전 9시쯤(기기 현지 시각. 안드로이드는 한 시간까지 늦을 수 있다)에 「뭔말이야 / 이번 주 요즘 말 한 판 어때요?」를 알리는 알림을 하나 건다. 정확한 알람 권한(`SCHEDULE_EXACT_ALARM` · `USE_EXACT_ALARM`)은 일부러 요청하지 않는다. 주간 알림에는 과하고, 안드로이드 14부터 앱 설치 직후에는 기본으로 거부되며, `USE_EXACT_ALARM`은 알람 · 일정 앱용이라 스토어 정책 부담이 있다. 문구와 시각은 `src/notify.ts` 한 곳에 있다. 알림을 누르면 앱만 열린다.
 
 이것은 기기 안에서 예약하는 로컬 알림이다. 서버 푸시가 아니고, 푸시 토큰을 받거나 보내지 않는다. 그래서 `app.config.ts`는 `expo-notifications` 플러그인을 `enableRemoteNotifications: false`로 건다. 이 값이 기본(`true`)이면 플러그인이 iOS 푸시 권한(`aps-environment`)을 더하고, 스토어 설정에 푸시가 들어간다. 안드로이드 쪽은 라이브러리가 `POST_NOTIFICATIONS`(안드로이드 13 이상)와 `RECEIVE_BOOT_COMPLETED`를 매니페스트에 더한다.
 
-앱을 켤 때는 알림과 관련된 어떤 것도 돌지 않는다. 권한 창과 안드로이드 알림 채널은 처음 `request`나 `schedule-weekly`가 올 때 만든다. 네이티브 모듈은 그때 늦게 불러오고, 못 불러오면 `FAILED`로 답한다.
+앱을 켤 때는 알림 권한을 묻지 않는다. 권한 창과 안드로이드 알림 채널은 사람이 「월요일에 알려 줄까요?」를 누를 때만 만든다(`src/reminder/model.ts`의 `turnOn`). 결과 화면 · 설정이 열릴 때는 지금 권한과 예약 목록을 읽기만 한다. 네이티브 모듈은 처음 부를 때 늦게 불러온다.
+
+알림 줄의 모양(`ReminderView`)은 다섯이다. 예약이 실제로 걸려 있으면 「월요일에 알려 줄게요」와 「알림 끄기」, 없으면 「월요일에 알려 줄까요?」다. 권한을 거절하면 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」 한 줄이고 다시 묻지 않는다(설정으로 보내는 버튼은 없다). 예약이 실패하면 「지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.」와 함께 버튼이 남고, 누르면 다시 시도한다. 처음 상태 읽기가 실패하면 줄을 그리지 않는다. 켜기는 있던 예약을 지우고 하나만 건 뒤, 기기의 예약 목록을 다시 읽어 「켜짐」을 정한다. 화면에 돌아올 때와 앱이 뒤에서 앞으로 올 때 다시 읽으므로, 기기 설정에서 알림을 켜고 돌아오면 안내 글이 「월요일에 알려 줄까요?」로 바뀐다(`src/reminder/useReminder.ts`).
 
 Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는다(알림만의 문제는 아니다). 원격 푸시는 쓰지 않는다. 이 알림은 안드로이드 에뮬레이터에서 돌려 봤고(권한 창 · 예약 · 시각 · 누르기 · 재부팅), iOS 시뮬레이터에서도 권한 창 · 예약 · 끄기 · 설정에서 끈 경우를 봤다(시각과 실제로 오는 것은 못 봤다). 진짜 폰에서는 아직이다.
 
@@ -149,7 +153,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - `src/navigation.ts` 주소의 출처(`originOf`)와 같은 출처인지(`isSameOrigin`). 사용자 정보가 든 주소 · 깨진 주소는 출처가 없다.
 - `src/story/gate.ts` 단어 이야기 주소(`storyUrl`)와 웹뷰가 가려는 주소의 처리(`decideStoryNavigation`: `load` · `close` · `open-external` · `ignore`). `src/story/model.ts` 그 화면의 상태(뜨는 중 · 보임 · 실패)와 실패 안내 글, 받기 제한 8초, 「더 보기」 글.
 - `src/host.ts` 단어 이야기 웹뷰가 부르는 `share`, `haptics` 처리기. 기기 호출은 밖에서 받는다.
-- `src/notify.ts` 알림 문구 · 시각과 옛 `notify` 처리기(지금 브릿지에는 없다). `src/nativeNotify.ts` 그 기기 호출을 `expo-notifications`에 늦게 불러 잇는다.
+- `src/notify.ts` 알림 문구 · 시각과 상태 읽기 · 예약 · 지우기 함수. `src/nativeNotify.ts` 그 기기 호출을 `expo-notifications`에 늦게 불러 잇는다. `src/reminder/model.ts` 알림 줄의 모양과 켜기 · 끄기, `src/reminder/useReminder.ts` 그 상태를 화면에 잇고 다시 읽는 때, `src/reminder/ReminderControl.tsx` 결과 화면 · 설정이 함께 쓰는 알림 줄.
 - `src/nativeHost.ts` 그 기기 호출을 실제 `Share`, `src/native/haptics.ts`에 잇는다.
 - `src/reply.ts` 앱의 답을 웹에 주입할 스크립트로 만든다. `src/recovery.ts` 웹뷰 프로세스가 죽었을 때 할 일. `src/Offline.tsx` 웹 페이지를 열지 못했을 때의 안내(제목 · 설명은 부르는 화면이 정하고 버튼은 「다시」).
 - `src/adsConfig.ts` 환경 변수를 광고 아이디로(비우면 Google 시험용), 추적 문구. `src/adsConsent.ts` 동의 순서(동의 정보 → 추적 허용 → 초기화, 실행마다 한 번). `src/ads/launch.ts` 홈이 뜬 뒤에 그 순서를 돌리고, 결과(`ready`)와 추적 창이 끝났다는 신호(`trackingAnswered`)를 준다. `src/ads/skAdNetworks.ts` SKAdNetwork 식별자. `src/nativeAds.ts` 그것을 광고 SDK · 추적 허용 모듈 · `AppState`에 잇는다. `src/ui/ResultBanner.tsx` 결과 화면의 배너 자리.
@@ -159,10 +163,10 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`)와 「보내기」를 고른 시각, 판을 기록해도 되는지(`roundTrackable`).
 - `src/usage/telemetry.ts` 동의로 감싼 사용 기록(`createUsage`). `src/usage/UsageContext.tsx` 그것을 화면들에 나눠 주고 앱을 켤 때 · 뒤로 갈 때를 잇는다. `src/native/usage.ts` 기기 저장소 · `fetch` · `expo-crypto`에 잇는다. `src/ui/ConsentCard.tsx` 홈의 동의 카드.
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
-- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름, 광고 흐름(Maestro). 모두 처음에 추적 허용 창(과 시험용 앱 아이디에 붙은 Google 설명 화면)이 뜨면 답하고, 뜨지 않으면 그냥 지나간다. 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
+- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름, 광고 흐름, 월요일 알림 켜기 · 끄기 흐름과 거절 흐름(Maestro). 모두 처음에 추적 허용 창(과 시험용 앱 아이디에 붙은 Google 설명 화면)이 뜨면 답하고, 뜨지 않으면 그냥 지나간다. 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
 
-순수 모듈(`config`, `navigation`, `host`, `notify`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `ads/launch`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`)로 한다.
-화면(`screens/`, `ui/`, `navigation/`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml`)과 스크린샷으로 확인한다.
+순수 모듈(`config`, `navigation`, `host`, `notify`, `reminder/model`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `ads/launch`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`), 알림 시험은 가짜 기기 알림(`src/testing/fakeNotify.ts`)으로 한다.
+화면(`screens/`, `ui/`, `navigation/`, `reminder/useReminder.ts` · `reminder/ReminderControl.tsx`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml`)과 스크린샷으로 확인한다.
 
 ## 빌드 프로필과 출시 설정
 
