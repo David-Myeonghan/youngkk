@@ -145,9 +145,11 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 
 - 홈에 카드 하나로 묻는다: 「사용 기록을 보내서 문제를 고르는 데 써도 될까요?」, 무엇을 보내는지 한 줄, 「개인정보 처리방침」(기기 브라우저), 같은 모양의 「보내기」 · 「안 보내기」. 창이 아니라 홈 안에 놓이고, 하나를 고르면 사라져 다시 나오지 않는다. 광고의 추적 허용 창이 끝난 뒤에만 보인다(`App.tsx`의 `TRACKING_PROMPT_SETTLED`, 광고 동의 흐름이 없는 지금은 늘 `true`).
 - 설정의 「사용 기록 보내기」 스위치가 같은 값을 켜고 끈다.
-- 고르기 전과 「안 보내기」 뒤에는 `track`이 아무것도 하지 않는다: 대기열에 넣지 않고, 익명 번호를 만들지 않고, 요청도 타이머도 없다. 끄면 쌓여 있던 대기열(`yk.events.v1`)과 익명 번호(`yk.anon.v1`)를 지우고 걸린 보내기를 멈춘다. 다시 켜면 빈 대기열과 새 익명 번호로 시작한다. 고르기 전에 일어난 일은 나중에도 나가지 않는다.
+- 고르기 전과 「안 보내기」 뒤에는 `track`이 아무것도 하지 않는다: 대기열에 넣지 않고, 익명 번호를 만들지 않고, 요청도 타이머도 없다. 끄면 쌓여 있던 대기열(`yk.events.v1`)과 익명 번호(`yk.anon.v1`)를 지우고 걸린 보내기를 멈춘다. 「보내기」로 바꿀 때도 남은 대기열 · 익명 번호를 먼저 지워 빈 대기열과 새 익명 번호로 시작한다. 고르기 전에 일어난 일은 나중에도 나가지 않는다.
+- 판에 묶인 이벤트(`round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`)는 `trackRound(판의 startedAt, …)`로 부른다. 「보내기」를 고른 시각(`yk.consent.usage-granted-at.v1`) 이후에 시작한 판만 나간다(`roundTrackable`). 고르기 전에 시작한 판은 고른 뒤에 끝내거나 결과에서 공유해도 한 건도 나가지 않는다. 끄고 다시 켜면 새로 고른 시각부터다.
 - 보내는 것은 웹과 같은 대기열 · 보내기(`telemetry/events.ts`)이고, 주소는 `{웹 출처}/api/events`, 본문은 `host: "app"`과 앱 버전을 싣는다. 이벤트는 `app_open`(`fromShare: false`), `round_start`, `question_answered`, `round_complete`(판마다 한 번), `share_click`, `share_done`(`via: "native"`)이고 속성은 웹과 같은 함수(`telemetry/props.ts`)로 만든다. 실험 속성은 없다.
 - 앱이 뒤로 가면(`AppState`가 `active`가 아니게 되면) 웹이 페이지를 가릴 때처럼 쌓인 것을 바로 보낸다.
+- `app_open`은 앱을 새로 켤 때(콜드 스타트) 한 번만 보내고, 뒤에 있다가 돌아올 때는 보내지 않는다. 그래서 서버 통계에서 앱의 날마다 「연 수」는 앱을 켠 횟수다.
 - 익명 번호의 무작위 값은 `expo-crypto`의 `randomUUID`다. 이 Hermes에는 `globalThis.crypto`가 없다(2026-11-30 시뮬레이터 Release 빌드에서 확인).
 
 ## 코드 지도
@@ -172,7 +174,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 - `src/releaseCheck.ts` 스토어 빌드 설정 검사. `scripts/` 아이콘 만들기와 PNG 읽기.
 - `src/native/storage.ts` 기기 저장소 `deviceStore`. `expo-sqlite/kv-store`의 동기 API를 공용 `../quiz-state/fallbackStore.ts`(던지면 그 키만 메모리에 둔다. 웹의 localStorage도 같은 것을 쓴다)에 잇는다.
 - `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
-- `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`).
+- `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`)와 「보내기」를 고른 시각, 판을 기록해도 되는지(`roundTrackable`).
 - `src/usage/telemetry.ts` 동의로 감싼 사용 기록(`createUsage`). `src/usage/UsageContext.tsx` 그것을 화면들에 나눠 주고 앱을 켤 때 · 뒤로 갈 때를 잇는다. `src/native/usage.ts` 기기 저장소 · `fetch` · `expo-crypto`에 잇는다. `src/ui/ConsentCard.tsx` 홈의 동의 카드.
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
 - `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름(Maestro). 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.

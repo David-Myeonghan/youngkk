@@ -13,7 +13,7 @@
 
 ## 코드가 실제로 보내는 것 (두 빌드 공통)
 
-앱은 퀴즈를 앱 화면으로 그리고, 서버에서 단어 목록을 받는다(`app/src/words/refresh.ts`). 사용 기록(익명 번호와 행동 기록)은 홈 화면의 카드에서 「보내기」를 고른 경우에만 보낸다. 고르기 전과 「안 보내기」 뒤에는 보내지도 기기에 쌓지도 않고, 설정의 스위치로 끄면 쌓인 것과 익명 번호를 지운다(`app/src/usage/telemetry.ts`, `docs/privacy.md`의 「앱의 사용 기록」). 앱이 보내는 행동은 `app_open` · `round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`이고 실험 묶음은 싣지 않는다. 앱이 기기에 두는 값은 `docs/privacy.md`의 「기기에 저장하는 것」에 있다.
+앱은 퀴즈를 앱 화면으로 그리고, 서버에서 단어 목록을 받는다(`app/src/words/refresh.ts`). 사용 기록(익명 번호와 행동 기록)은 홈 화면의 카드에서 「보내기」를 고른 경우에만 보낸다. 고르기 전과 「안 보내기」 뒤에는 보내지도 기기에 쌓지도 않고, 고르기 전에 시작한 판은 고른 뒤에 끝내도 그 판의 기록을 보내지 않는다. 설정의 스위치로 끄면 쌓인 것과 익명 번호를 지운다(`app/src/usage/telemetry.ts`, `docs/privacy.md`의 「앱의 사용 기록」). 앱이 보내는 행동은 `app_open` · `round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`이고 실험 묶음은 싣지 않는다. 앱이 기기에 두는 값은 `docs/privacy.md`의 「기기에 저장하는 것」에 있다.
 
 - 익명 번호(기기에서 만든 무작위 값), 언어(ko-KR), 열린 곳(앱/브라우저), 앱 버전, 받은 시각.
 - 행동 이름 여덟 가지와 딸린 값(`quiz-core/events.ts`, 값은 `docs/privacy.md`에 모두 적었다).

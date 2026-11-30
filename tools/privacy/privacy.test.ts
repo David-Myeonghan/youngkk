@@ -74,6 +74,7 @@ describe("방침이 코드와 맞는다", () => {
     expect([...inCode].sort()).toEqual([
       "yk.anon.v1",
       "yk.completed.v1",
+      "yk.consent.usage-granted-at.v1",
       "yk.consent.usage.v1",
       "yk.events.v1",
       "yk.history.v1",
