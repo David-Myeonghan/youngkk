@@ -71,23 +71,14 @@ maestro --device <시뮬레이터 UDID> test app/e2e/round.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/wordbook.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/word-story.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/ads.yaml
 ```
 
-## 폰에서 돌려 보기 (Expo Go)
+## 폰 · 시뮬레이터에서 돌려 보기
 
-폰이 맥에 닿아야 한다. 맥과 폰을 같은 와이파이에 둔다. 퀴즈는 꾸러미 단어로 돌아서 웹 서버가 필요 없다.
+앱은 Expo Go에서 돌지 않는다. 켜자마자 광고 라이브러리를 불러오고, 라이브러리는 불러올 때 네이티브 모듈(`RNGoogleMobileAdsModule`)을 강제로 찾는다. 그래서 광고 · 추적 허용 네이티브 모듈이 든 빌드로 연다.
 
-1. 꾸러미 단어 파일을 만든다: `npm run words -w app -- --fixture`(시험용 가짜 단어) 또는 「빌드 프로필과 출시 설정」의 진짜 단어.
-2. 앱을 띄운다.
-
-   ```
-   cd app
-   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npx expo start --go
-   ```
-
-   `--go`는 Expo Go로 연다. `expo-dev-client`를 깔아 두었기 때문에, 이 옵션이 없으면 개발 빌드를 기다릴 수 있다(`expo start --help`에서 `--go`와 `--dev-client`를 확인했다. 기본값이 바뀌는지는 돌려 보지 않았다). 퀴즈 화면으로 바꾼 뒤 Expo Go로는 돌려 보지 않았다.
-
-3. 폰의 Expo Go로 QR 코드를 읽는다.
+이 저장소에서 실제로 돌려 본 길은 위 「시뮬레이터에서 돌려 보기 (Release 빌드)」 하나다(iOS 시뮬레이터, 2026-11-30). 진짜 폰에 까는 개발 빌드(`expo run:ios --device`, EAS `development` · `preview` 프로필)는 돌려 보지 않았다. 폰에서 보는 순서는 `../docs/release.md` 6단계의 `preview` 빌드이고, 그것도 아직 돌려 보지 않았다.
 
 `EXPO_PUBLIC_WEB_URL`은 결과 공유 주소와 새 단어를 받을 곳의 출처다. 비우면 `http://localhost:8787`이다(받기는 조용히 실패하고 꾸러미 단어로 돈다).
 주소가 `http://` 또는 `https://`로 시작하지 않으면 앱이 시작할 때 오류를 낸다.
@@ -103,7 +94,7 @@ maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
 3. iOS 추적 허용 창: 상태가 아직 정해지지 않았을 때만, 앱이 앞에 있을 때(`AppState`가 `active`) 시스템 창을 청한다. 사전 안내 화면은 없다. GDPR 대상인데 목적 1(기기에 저장 · 접근)에 동의하지 않은 사람에게는 묻지 않는다(라이브러리 문서의 예시와 같다).
 4. 광고 SDK 초기화(`mobileAds().initialize()`).
 
-이 순서는 실행마다 한 번이다(`src/adsConsent.ts`의 `createConsentGate`). 결과 화면은 그 결과(`ready()`)를 기다린다. 「요청 불가」면 배너 자리가 없다. 추적을 허용하지 않았거나, GDPR 지역에서 맞춤을 고르지 않았으면 맞춤이 아닌 광고만 요청한다(`requestNonPersonalizedAdsOnly`). 배너를 못 받으면(연결 없음 포함) 자리를 접는다(높이 0, 빈 상자 · 오류 글 없음). iOS는 앱이 앞으로 돌아오면 배너를 새로 받는다(라이브러리 배너 문서의 권고).
+이 순서는 실행마다 한 번이다(`src/ads/launch.ts`의 `createAdsLaunch`가 홈이 뜬 뒤 동의 흐름을 한 번만 부르고 그 결과를 계속 돌려준다). 결과 화면은 그 결과(`ready()`)를 기다린다. 「요청 불가」면 배너 자리가 없다. 추적을 허용하지 않았거나, GDPR 지역에서 맞춤을 고르지 않았으면 맞춤이 아닌 광고만 요청한다(`requestNonPersonalizedAdsOnly`). 배너를 못 받으면(연결 없음 포함) 자리를 접는다(높이 0, 빈 상자 · 오류 글 없음). iOS는 앱이 앞으로 돌아오면 배너를 새로 받는다(라이브러리 배너 문서의 권고).
 
 사용 기록 동의 카드는 추적 허용 창에 답했거나 물을 수 없다고 정해진 뒤(`trackingAnswered()`)에만 홈에 보인다. 추적 창이 떠 있는 동안 카드가 그 밑에 깔리지 않고, 카드가 추적 창 앞의 사전 안내처럼 읽히지 않게 한다.
 
@@ -114,7 +105,7 @@ maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
 
 iOS `Info.plist`에는 `GADApplicationIdentifier`, `GADDelayAppMeasurementInit`, 추적 문구(`NSUserTrackingUsageDescription`, `src/adsConfig.ts`의 `ADS_TRACKING_TEXT`), Google이 공개한 SKAdNetwork 식별자 전체(`src/ads/skAdNetworks.ts`, 50개)가 들어간다. 목록이 바뀌면 그 파일을 Google 페이지와 같게 고친다.
 
-광고 모듈은 네이티브 코드라 Expo Go에서는 앱이 돌지 않는다. 개발 빌드나 배포 빌드로 돌린다.
+광고 모듈은 네이티브 코드라 Expo Go에서는 앱이 돌지 않는다. 네이티브 모듈이 든 빌드로 돌린다(위 「폰 · 시뮬레이터에서 돌려 보기」).
 
 AdMob 계정에서 할 것(주인): 앱과 배너 단위를 만들고, 개인정보 및 메시지에서 GDPR 메시지를 켠다. 추적 허용 창 앞에 Google의 IDFA 설명 화면을 붙이는 메시지는 켜지 않는다(사전 안내 화면을 두지 않기로 했다). Google의 시험용 앱 아이디에는 그 설명 화면(「Continue」)이 붙어 있어 시뮬레이터에서는 추적 창 앞에 뜬다.
 
@@ -128,7 +119,7 @@ AdMob 계정에서 할 것(주인): 앱과 배너 단위를 만들고, 개인정
 
 앱을 켤 때는 알림과 관련된 어떤 것도 돌지 않는다. 권한 창과 안드로이드 알림 채널은 처음 `request`나 `schedule-weekly`가 올 때 만든다. 네이티브 모듈은 그때 늦게 불러오고, 못 불러오면 `FAILED`로 답한다.
 
-Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸시는 안드로이드 Expo Go에서 SDK 53부터 안 된다(쓰지 않는다). 이 알림은 안드로이드 에뮬레이터에서 돌려 봤고(권한 창 · 예약 · 시각 · 누르기 · 재부팅), iOS 시뮬레이터에서도 권한 창 · 예약 · 끄기 · 설정에서 끈 경우를 봤다(시각과 실제로 오는 것은 못 봤다). 진짜 폰에서는 아직이다.
+Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는다(알림만의 문제는 아니다). 원격 푸시는 쓰지 않는다. 이 알림은 안드로이드 에뮬레이터에서 돌려 봤고(권한 창 · 예약 · 시각 · 누르기 · 재부팅), iOS 시뮬레이터에서도 권한 창 · 예약 · 끄기 · 설정에서 끈 경우를 봤다(시각과 실제로 오는 것은 못 봤다). 진짜 폰에서는 아직이다.
 
 ## 사용 기록
 
@@ -196,7 +187,7 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 - 개인정보 문의처(`../tools/privacy/contact.ts`)가 자리표시 `PRIVACY_CONTACT_PLACEHOLDER`이거나 비어 있다. 지금 저장소의 값은 `privacy@mydav.dev`라서 이 검사는 통과한다.
 - 꾸러미 단어 파일(`assets/words.ko-KR.json`)이 없거나, 읽을 수 없거나, `count`가 `words` 길이와 다르거나, 100개 미만이다. 빌드 전에 `npm run words -w app -- --min 100`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 이 검사는 낱개 단어 모양은 보지 않는다. 그건 파일을 쓰는 스크립트가 `parseWords`로 거른다.
 
-`development`와 프로필 없음(`expo start`, Expo Go)은 검사하지 않는다. 오류 표는 `../docs/release.md`.
+`development`와 프로필 없음(시뮬레이터용 `expo prebuild` · `xcodebuild`)은 검사하지 않는다. 오류 표는 `../docs/release.md`.
 
 `ios.config.usesNonExemptEncryption: false`로 수출 규정 질문을 바이너리에서 답한다. 이 앱이 쓰는 암호화는 OS의 HTTPS뿐이다. 코드에 직접 만든 암호는 없다(웹의 `crypto.randomUUID`는 무작위 번호 만들기이고, 서버의 SHA-256은 Worker 안에서만 돈다). `ios.supportsTablet`은 `false`다.
 
@@ -258,4 +249,4 @@ Expo Go: 문서에 따르면 로컬 알림은 Expo Go에서 된다. 원격 푸�
 - 알림 누르면 특정 화면 열기(딥링크), 알림 문구 바꾸기, 요일 · 시각 고르기. 서버 푸시.
 - OTA 업데이트. (EAS 빌드와 스토어 제출은 설정만 있고 돌려 본 적이 없다.)
 - 진짜 아이콘과 스플래시(지금은 자리표시).
-- 배포 빌드에서 `http://` 주소 열기. iOS와 안드로이드는 기본으로 평문 http를 막는다. 개발은 Expo Go로만 한다.
+- 배포 빌드에서 `http://` 주소 열기. iOS와 안드로이드는 기본으로 평문 http를 막는다. 개발 · 시뮬레이터 빌드는 `http://localhost`만 연다(iOS 템플릿의 `NSAllowsLocalNetworking`. 시뮬레이터 Release 빌드에서 로컬 서버를 연 것을 확인했다).

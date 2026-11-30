@@ -56,6 +56,14 @@ describe("createAdsLaunch — 홈이 뜬 뒤에 한 번", () => {
     expect(deps.initialize).toHaveBeenCalledTimes(1);
   });
 
+  it("동의 흐름이 「요청 불가」로 끝나도 ready 를 다시 불러 흐름을 또 돌리지 않는다 (뜻: 결과 화면을 열 때마다 동의 정보 · 추적 창이 다시 돌면 잡힘)", async () => {
+    const gate = vi.fn<ConsentGate>(async () => ({ ok: false }));
+    const launch = createAdsLaunch({ gate, whenHomeShown: Promise.resolve() });
+    expect(await launch.ready()).toEqual({ ok: false });
+    expect(await launch.ready()).toEqual({ ok: false });
+    expect(gate).toHaveBeenCalledTimes(1);
+  });
+
   it("추적을 거절하면 맞춤 아닌 광고만 요청한다 (뜻: 거절을 무시하고 맞춤으로 요청하면 잡힘)", async () => {
     const { gate } = gateFrom({ requestTracking: async () => false });
     const launch = createAdsLaunch({ gate, whenHomeShown: Promise.resolve() });
