@@ -1,5 +1,6 @@
 import type { Word } from "../../../quiz-core/types";
 import { match } from "ts-pattern";
+import type { UsageConsent } from "../consent/usage";
 import { summary, type History } from "../history/history";
 import { CARD_COPY } from "./questionModel";
 import { reviewEntry, type ReviewEntry } from "./review";
@@ -10,6 +11,20 @@ export const HOME_COPY = { title: "뭔말이야", reply: "요즘 말, 얼마나 
 
 // 웹(web/src/app/screen.tsx)과 같은 글. 판을 버리고 홈으로 돌아온 이유를 한 줄로 알린다.
 export const NOTICE = { wordsChanged: "단어가 바뀌어서 새로 시작해요.", expired: "시간이 지나서 새로 시작해요." } as const;
+
+// 홈의 사용 기록 동의 카드. 「추적」이라는 말은 쓰지 않는다(광고의 추적 허용 창과 다른 일이다).
+export const CONSENT_COPY = {
+  question: "사용 기록을 보내서 문제를 고르는 데 써도 될까요?",
+  detail: "어느 화면을 열었는지와 문제를 맞혔는지만 보내요. 이름 · 연락처 · 위치는 없어요.",
+  yes: "보내기",
+  no: "안 보내기",
+} as const;
+
+/**
+ * 동의 카드를 보일지. 한 번 고르면(granted · denied) 다시 묻지 않는다.
+ * 광고의 추적 허용 창과 한꺼번에 묻지 않으려고, 그 창이 끝난 뒤(답했거나 물을 수 없을 때)에만 보인다.
+ */
+export const showConsentCard = (consent: UsageConsent, trackingPromptSettled: boolean): boolean => consent === "unasked" && trackingPromptSettled;
 
 export interface HomeInput {
   words: Word[];

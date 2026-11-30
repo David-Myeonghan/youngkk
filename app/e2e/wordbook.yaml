@@ -6,6 +6,9 @@ appId: app.example.yeongkk
 ---
 - launchApp:
     clearState: true
+# 새로 깐 앱의 홈에는 사용 기록 동의 카드가 있다. 이 흐름은 기록을 보지 않으므로 「안 보내기」로 닫는다(consent.yaml 이 카드를 본다).
+- tapOn:
+    id: "consent-no"
 - tapOn:
     id: "tab-wordbook"
 - assertVisible: "한 판을 풀면 여기에 모여요"

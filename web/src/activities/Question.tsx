@@ -8,6 +8,7 @@ import { track } from "../app/services";
 import { getBridge } from "../platform/bridge";
 import { hapticForAnswer } from "../platform/haptics";
 import { saveProgress } from "@yk/quiz-state/progress";
+import { answeredProps } from "@yk/telemetry/props";
 import { answer, roundDay } from "@yk/quiz-state/session";
 import * as q from "../styles/quiz.css";
 import * as ui from "../styles/screen.css";
@@ -63,14 +64,7 @@ function QuestionBody(props: { view: QuizView; index: number; restart(): void; l
     setPicked(choice);
     const correct = choice === question.answerIndex;
     saveProgress(app.store, answer(view.progress, index, choice, correct));
-    track("question_answered", {
-      index,
-      wordId: question.wordId,
-      kind: question.kind,
-      correct,
-      isNew: isNew(word, roundDay(view.progress)),
-      funny: question.hasFunnyWrong,
-    });
+    track("question_answered", answeredProps({ progress: view.progress, index, question, word, correct }));
     hapticForAnswer(getBridge(), correct);
     app.announce(correct ? "맞았어요." : `아쉬워요. 정답은 ${answerText}.`);
   };

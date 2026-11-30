@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
 import { isNew } from "../../../quiz-core/round";
 import { roundDay } from "../../../quiz-state/session";
+import { answeredProps } from "../../../telemetry/props";
 import { answerHaptic } from "../native/haptics";
 import { goHome } from "../navigation/actions";
 import type { StackScreenProps } from "../navigation/types";
@@ -14,10 +15,12 @@ import { Screen } from "../ui/Screen";
 import { Segments } from "../ui/Segments";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
+import { useUsage } from "../usage/UsageContext";
 
 export function QuestionScreen({ navigation, route }: StackScreenProps<"Question">) {
   const { index } = route.params;
   const session = useQuizSession();
+  const usage = useUsage();
   const palette = usePalette();
   const { progress, words } = session;
   const question = progress === null ? null : questionFor(progress, words, index);
@@ -47,6 +50,10 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
     if (picked !== null) return;
     setPicked(choice);
     const result = pick(session.store, progress, words, index, choice, Date.now());
+    // 이미 답한 번호면 pick 이 판을 그대로 돌려준다. 그때는 한 번 더 세지 않는다.
+    if (result.progress !== progress) {
+      usage.trackRound(progress.startedAt, "question_answered", answeredProps({ progress, index, question, word, correct: result.correct }));
+    }
     session.setProgress(result.progress);
     answerHaptic(result.correct);
     const announcement = questionModel(question, choice).announcement;

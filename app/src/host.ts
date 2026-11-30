@@ -38,6 +38,12 @@ export function shareContentFor(pieces: SharePieces, platform: string): ShareCon
   return { ...head, message: text, ...(url === undefined ? {} : { url }) };
 }
 
+/**
+ * 공유 창의 결과가 「보냈다」인지. iOS 는 닫으면 dismissedAction 을 준다. Android 는 닫아도 sharedAction 만 와서
+ * 늘 true 다(React Native 가 닫음을 알려 주지 않는다). 웹뷰의 공유와 결과 화면의 공유가 이 한 곳을 쓴다.
+ */
+export const shareCompleted = (action: string, dismissedAction: string): boolean => action !== dismissedAction;
+
 function shareContent(payload: unknown, platform: string): ShareContent {
   if (!isObj(payload)) throw new BridgeError("BAD_REQUEST", "share payload must be an object");
   const title = optionalText(payload, "title");
@@ -62,7 +68,7 @@ export function createAppHost(deps: HostDeps): NativeHost {
         version: 1,
         async handle(payload) {
           const result = await deps.share(shareContent(payload, deps.platform));
-          return { completed: result.action !== deps.dismissedAction };
+          return { completed: shareCompleted(result.action, deps.dismissedAction) };
         },
       },
       haptics: {

@@ -1,22 +1,26 @@
 import { useIsFocused } from "@react-navigation/native";
 import { View } from "react-native";
 import { match } from "ts-pattern";
+import { roundStartProps } from "../../../telemetry/props";
 import { loadHistory } from "../history/history";
 import { useRoundStarter } from "../navigation/actions";
 import type { TabScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
-import { HOME_COPY, NOTICE, homeModel } from "../quiz/homeModel";
+import { HOME_COPY, NOTICE, homeModel, showConsentCard } from "../quiz/homeModel";
 import { beginReview, beginRound, checkResume, roundState } from "../quiz/roundFlow";
 import { SETTINGS_COPY } from "../settings/model";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
+import { ConsentCard } from "../ui/ConsentCard";
 import { GearMark } from "../ui/Marks";
 import { BarButton, Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
+import { useUsage } from "../usage/UsageContext";
 
 export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   const session = useQuizSession();
+  const usage = useUsage();
   const palette = usePalette();
   // 판을 끝내고 돌아오면 기록 줄이 바뀌어야 하므로, 화면에 다시 올 때마다 저장소에서 읽는다.
   useIsFocused();
@@ -37,6 +41,7 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
     match(checkResume(session.store, session.words, Date.now()))
       .with({ kind: "resume" }, ({ progress }) =>
         once(() => {
+          usage.trackRound(progress.startedAt, "round_start", roundStartProps(progress, session.words, true));
           session.setProgress(progress);
           session.setNotice(null);
           navigation.navigate("Question", { index: progress.answers.length });
@@ -102,6 +107,11 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           <Text style={{ fontSize: FONT.lg, fontWeight: "700" }}>{HOME_COPY.reply}</Text>
         </Bubble>
       </View>
+      {showConsentCard(usage.consent, usage.trackingPromptSettled) && (
+        <View style={{ marginTop: SPACE.lg }}>
+          <ConsentCard onAnswer={usage.setConsent} />
+        </View>
+      )}
       {model.notice !== null && (
         <Text testID="home-notice" accessibilityLiveRegion="polite" style={{ marginTop: SPACE.lg, fontWeight: "600" }}>
           {model.notice}

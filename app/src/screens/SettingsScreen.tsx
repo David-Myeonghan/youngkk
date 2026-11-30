@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Switch, View } from "react-native";
 import pkg from "../../package.json";
 import { PRIVACY_CONTACT } from "../../../tools/privacy/contact";
 import { WEB_ORIGIN } from "../config";
@@ -9,6 +9,7 @@ import { SETTINGS_COPY, mailtoUrl, privacyUrl } from "../settings/model";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { FONT, RADIUS, SPACE, TAP, usePalette } from "../ui/tokens";
+import { useUsage } from "../usage/UsageContext";
 
 function Row({ children }: { children: ReactNode }) {
   // 큰 글자에서는 이름과 값이 두 줄로 나뉜다(flexWrap). 줄이 하나든 둘이든 위아래 가운데에 둔다.
@@ -21,6 +22,7 @@ function Row({ children }: { children: ReactNode }) {
 
 export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
   const palette = usePalette();
+  const usage = useUsage();
   const divider = <View style={{ height: 1, marginLeft: SPACE.md, backgroundColor: palette.line }} />;
   return (
     <Screen topBar={{ kind: "back", title: SETTINGS_COPY.title, onBack: () => navigation.goBack() }}>
@@ -54,6 +56,18 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
           >
             {PRIVACY_CONTACT}
           </Text>
+        </Row>
+        {divider}
+        <Row>
+          <Text style={{ flex: 1, fontWeight: "600" }}>{SETTINGS_COPY.usage}</Text>
+          {/* 켜면 홈의 카드에서 「보내기」를 고른 것과 같고, 끄면 「안 보내기」와 같다(쌓인 것과 익명 번호를 지운다). */}
+          <Switch
+            testID="settings-usage-switch"
+            accessibilityLabel={SETTINGS_COPY.usage}
+            value={usage.consent === "granted"}
+            onValueChange={(on) => usage.setConsent(on ? "granted" : "denied")}
+            trackColor={{ true: palette.accent }}
+          />
         </Row>
         {divider}
         <Row>

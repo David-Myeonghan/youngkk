@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import type { Progress } from "../../../quiz-state/progress";
+import { score } from "../../../quiz-core/score";
 import { isFinished } from "../../../quiz-state/session";
+import { roundStartProps } from "../../../telemetry/props";
 import { WEB_ORIGIN } from "../config";
 import type { SharePieces } from "../host";
 import { shareResult } from "../native/share";
@@ -17,12 +19,15 @@ import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
+import { useUsage } from "../usage/UsageContext";
 import { WordRow } from "../ui/WordRow";
 
 export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const session = useQuizSession();
+  const usage = useUsage();
   const palette = usePalette();
   const { words, store } = session;
+  const { trackRound } = usage;
   // 들어올 때의 판을 붙잡아 둔다: 「한 판 더」가 새 판을 세운 뒤 이 화면이 사라지기 전에 새 판으로 다시 그려지지 않게.
   const [progress] = useState(() => (session.progress !== null && isFinished(session.progress) ? session.progress : null));
   const [sharing, setSharing] = useState(false);
@@ -32,9 +37,10 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
       goHome(navigation);
       return;
     }
-    // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. 처음인지(firstTime)는 아직 쓰는 곳이 없다.
-    finish(store, progress);
-  }, [progress, store, navigation]);
+    // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. round_complete 도 그 처음 한 번에만 부른다.
+    const { firstTime } = finish(store, progress);
+    if (firstTime) trackRound(progress.startedAt, "round_complete", score(progress.answers));
+  }, [progress, store, navigation, trackRound]);
 
   if (progress === null) return null;
   const model = resultModel(progress, words, WEB_ORIGIN);
@@ -45,11 +51,17 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const onShare = (content: SharePieces) => {
     if (sharing) return;
     setSharing(true);
-    void shareResult(content).then(() => setSharing(false));
+    // 공유도 이 판에 묶인다. 「보내기」 전에 시작한 판의 결과에서 공유하면 보내지 않는다.
+    trackRound(progress.startedAt, "share_click");
+    void shareResult(content).then(({ completed }) => {
+      trackRound(progress.startedAt, "share_done", { via: "native", completed });
+      setSharing(false);
+    });
   };
 
   // 「한 판 더」 · 「틀린 단어 다시 풀기」: 결과 화면 자리에 새 판의 첫 문제가 온다(뒤로 밀어도 결과로 돌아오지 않는다).
   const replaceRound = (next: Progress) => {
+    trackRound(next.startedAt, "round_start", roundStartProps(next, words, false));
     session.setProgress(next);
     navigation.replace("Question", { index: 0 });
   };
