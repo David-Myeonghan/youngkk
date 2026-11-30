@@ -21,13 +21,17 @@ export function baseUrlOf(routes: Unstable_Config["routes"], target: Target): st
   return `https://${domains[0]}`;
 }
 
-/** 설정 파일에서 그 환경의 주소를 읽는다. 실서버는 맨 위 설정이라 env 를 주지 않는다. routes 는 환경으로 이어지지 않는다. */
-export function readBaseUrl(target: Target, config: string = CONFIG): string {
-  const env = match(target)
+/** 그 환경을 wrangler 설정에서 고르는 env 인자. 실서버는 맨 위 설정이라 env 가 없다. */
+export function wranglerEnvOf(target: Target): string | undefined {
+  return match(target)
     .with("production", () => undefined)
     .with("staging", () => "staging")
     .exhaustive();
-  return baseUrlOf(unstable_readConfig({ config, env }, { hideWarnings: true }).routes, target);
+}
+
+/** 설정 파일에서 그 환경의 주소를 읽는다. routes 는 환경으로 이어지지 않는다. */
+export function readBaseUrl(target: Target, config: string = CONFIG): string {
+  return baseUrlOf(unstable_readConfig({ config, env: wranglerEnvOf(target) }, { hideWarnings: true }).routes, target);
 }
 
 const isTarget = (value: string): value is Target => TARGETS.some((t) => t === value);

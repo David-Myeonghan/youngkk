@@ -1,12 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
+import { PREVIEW_ADMIN_TOKEN, PREVIEW_STATS_TOKEN, previewCommand } from "./e2e/preview";
 
 const PORT = 4173;
 /** 시험이 여는 로컬 미리 보기 주소. 스크립트(fetch)로 부르는 시험도 이 값을 쓴다. */
 export const BASE_URL = `http://localhost:${PORT}`;
-/** 로컬 미리 보기의 통계 토큰. 배포용 값이 아니다(package.json 의 preview 와 같은 값). */
-export const E2E_STATS_TOKEN = "e2e-token";
-/** 로컬 미리 보기의 관리 토큰. 배포용 값이 아니다(package.json 의 preview 와 같은 값). */
-export const E2E_ADMIN_TOKEN = "e2e-admin";
+/** 로컬 미리 보기의 통계 토큰. 배포용 값이 아니다. */
+export const E2E_STATS_TOKEN = PREVIEW_STATS_TOKEN;
+/** 로컬 미리 보기의 관리 토큰. 배포용 값이 아니다. */
+export const E2E_ADMIN_TOKEN = PREVIEW_ADMIN_TOKEN;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -31,20 +32,10 @@ export default defineConfig({
       },
     },
   ],
-  // Next 빌드 → OpenNext 묶기 → workerd 로 띄운다. 실서버와 같은 런타임에서 돌린다(next dev 가 아니다).
-  // 확인 목록(e2e/smoke.spec.ts)이 배포와 같은 모양을 보도록 설정 JSON 을 public/ 에 넣고, 로컬 D1 에 표를 만들고,
-  // 통계 · 관리 토큰을 준다. 배포 워크플로가 하는 순서와 같다. 단어는 정적 파일이 아니라 D1 에서 라우트가 준다.
-  // SITE_ORIGIN 은 실서버 도메인 대신 이 미리 보기 주소로 바꿔, 단어 페이지의 절대 주소가 여기를 가리키게 한다.
-  // 확인 목록이 staging 과 같은 것을 보도록 NOINDEX 를 켜고, 정적 파일에도 staging 처럼 noindex 규칙을 더한다(smoke/noindex-assets.ts).
+  // npm run preview 와 같은 명령(e2e/preview.ts)을 이 포트로 띄운다. 실서버와 같은 런타임(workerd)이고 next dev 가 아니다.
+  // staging 과 같은 모양(NOINDEX · 정적 파일의 noindex 규칙)이라, 이미 떠 있는 npm run preview 를 다시 써도 확인 목록이 같은 것을 본다.
   webServer: {
-    command: [
-      "npm --prefix .. run build",
-      "cp ../dist/config.*.json public/",
-      "npm run cf:build",
-      "npx tsx smoke/noindex-assets.ts .open-next/assets/_headers",
-      "npx wrangler d1 migrations apply yeongkk --local",
-      `npx opennextjs-cloudflare preview --port ${PORT} --var STATS_TOKEN:${E2E_STATS_TOKEN} --var ADMIN_TOKEN:${E2E_ADMIN_TOKEN} --var SITE_ORIGIN:${BASE_URL} --var NOINDEX:1`,
-    ].join(" && "),
+    command: previewCommand(PORT),
     cwd: import.meta.dirname,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,

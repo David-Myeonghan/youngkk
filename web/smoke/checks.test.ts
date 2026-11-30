@@ -264,17 +264,21 @@ describe("검색 막기(X-Robots-Tag)", () => {
 
   it("staging(noindex): 단어 페이지는 처음(MISS)과 캐시에서 꺼낸 것(HIT) 모두에 noindex 가 있어야 한다", async () => {
     expect(failed(await runChecks(noindex(fakeFetch({}, withTag), FAKE_ADMIN_TOKEN), adminChecks))).toEqual([]);
-    // 두 번째(캐시) 응답에서만 머리말이 빠진 Worker.
-    let pageCalls = 0;
-    const tagged = fakeFetch({}, withTag);
-    const cachedWithout: typeof fetch = async (input, init) => {
-      const res = await tagged(input, init);
-      if (!new URL(String(input)).pathname.startsWith("/w/") || ++pageCalls < 2) return res;
-      const headers = new Headers(res.headers);
-      headers.delete("x-robots-tag");
-      return new Response(res.body, { status: res.status, headers });
+    /** 단어 페이지의 n 번째 응답에서만 머리말이 빠진 Worker. */
+    const withoutOnPageCall = (n: number): typeof fetch => {
+      let pageCalls = 0;
+      const tagged = fakeFetch({}, withTag);
+      return async (input, init) => {
+        const res = await tagged(input, init);
+        if (!new URL(String(input)).pathname.startsWith("/w/") || ++pageCalls !== n) return res;
+        const headers = new Headers(res.headers);
+        headers.delete("x-robots-tag");
+        return new Response(res.body, { status: res.status, headers });
+      };
     };
-    expect(errorOf(await runChecks(noindex(cachedWithout, FAKE_ADMIN_TOKEN), adminChecks), "word-page")).toContain("x-robots-tag");
+    const pageError = async (n: number) => errorOf(await runChecks(noindex(withoutOnPageCall(n), FAKE_ADMIN_TOKEN), adminChecks), "word-page");
+    expect(await pageError(1)).toContain("(처음): x-robots-tag null");
+    expect(await pageError(2)).toContain("(두 번째): x-robots-tag null");
   });
 });
 

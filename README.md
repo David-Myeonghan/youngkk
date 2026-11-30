@@ -57,13 +57,11 @@ npm run word -- retire jmt                # 내림(retired)
 ```
 npm ci
 npm run check        # 원격 설정(config/remote/*.json) 검사
-npm run build        # 설정을 dist/config.<로케일>.json 으로
-cp dist/config.*.json web/public/
 cd web
 npm run preview
 ```
 
-`npm run preview`는 Next 빌드 → OpenNext 묶기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 통계 토큰은 시험용 값 `e2e-token`, 관리 토큰은 `e2e-admin`으로 준다(`/api/stats` · `/api/admin/*`에 `Authorization: Bearer <토큰>`). 단어 페이지의 절대 주소(`og:url`)가 실서버 도메인 대신 이 미리 보기를 가리키게 `SITE_ORIGIN`도 `http://localhost:4173`으로 바꿔 준다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 단어는 D1의 `words` 표에서 `/words.ko-KR.json` 라우트(`web/app/words.ko-KR.json/route.ts`)가 읽어 준다(Worker가 60초씩 담아 둔다). 로컬 D1에 게시한 단어가 없으면 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 관리 API로 단어를 게시하면 1분 안에 퀴즈를 풀 수 있다(`YK_ADMIN_TOKEN=e2e-admin npm run word -- add <파일> --base http://localhost:4173` 뒤에 `publish`). `cp`가 필요한 것은 웹이 같은 주소에서 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadConfig.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`). `web/public/`에 `words.*.json`을 두면 그 정적 파일이 라우트를 가리니 넣지 않는다.
+`npm run preview`(`web/e2e/preview.ts`)는 설정 JSON 만들어 `web/public/`에 넣기(`npm run build`, `cp dist/config.*.json web/public/`) → Next 빌드 → OpenNext 묶기 → 정적 파일에 noindex 규칙 더하기 → 로컬 D1에 표 만들기(`wrangler d1 migrations apply yeongkk --local`) → 로컬 Workers 런타임(workerd)으로 띄우기를 한 번에 한다. 화면 테스트(Playwright)도 같은 명령을 자기 포트로 띄운다. staging과 같은 모양이라 `NOINDEX`를 켜고, Worker 응답과 정적 파일 모두 `X-Robots-Tag: noindex, nofollow`를 단다. 통계 토큰은 시험용 값 `e2e-token`, 관리 토큰은 `e2e-admin`으로 준다(`/api/stats` · `/api/admin/*`에 `Authorization: Bearer <토큰>`). 단어 페이지의 절대 주소(`og:url`)가 실서버 도메인 대신 이 미리 보기를 가리키게 `SITE_ORIGIN`도 `http://localhost:4173`으로 바꿔 준다. 브라우저에서 `http://localhost:4173`을 열면 홈 화면이 뜬다. 단어는 D1의 `words` 표에서 `/words.ko-KR.json` 라우트(`web/app/words.ko-KR.json/route.ts`)가 읽어 준다(Worker가 60초씩 담아 둔다). 로컬 D1에 게시한 단어가 없으면 「아직 단어가 없어요. 곧 채울게요.」 안내가 보인다. 관리 API로 단어를 게시하면 1분 안에 퀴즈를 풀 수 있다(`YK_ADMIN_TOKEN=e2e-admin npm run word -- add <파일> --base http://localhost:4173` 뒤에 `publish`). 설정 JSON을 복사하는 것은 웹이 같은 주소에서 `/config.ko-KR.json`을 받기 때문이다(`web/src/data/loadConfig.ts`). 복사한 JSON은 git에 올라가지 않는다(`.gitignore`). `web/public/`에 `words.*.json`을 두면 그 정적 파일이 라우트를 가리니 넣지 않는다.
 
 화면을 고치는 동안에는 `npm run dev -w web`(`next dev`, `http://localhost:3000`)이 빠르다. 같은 `web/wrangler.jsonc`의 로컬 D1을 쓴다. 배포와 같은 런타임에서 확인하는 것은 `npm run preview`다.
 
@@ -81,7 +79,7 @@ npm run typecheck -w app
 npx playwright test -c web
 ```
 
-화면 테스트(`npx playwright test -c web`)는 설정 JSON을 만들어 `web/public/`에 넣고, `web/`를 빌드하고, 로컬 D1에 표를 만든 뒤 workerd 미리 보기(`http://localhost:4173`)에 띄우고 돈다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
+화면 테스트(`npx playwright test -c web`)는 `npm run preview`와 같은 명령(`web/e2e/preview.ts`)으로 workerd 미리 보기(`http://localhost:4173`)를 띄우고 돈다. 로컬(`CI` 없음)에서는 4173에 이미 떠 있는 미리 보기를 그대로 쓴다. `next dev`가 아니다. 배포 관문의 확인 목록(`web/smoke/checks.ts`)도 여기서 같이 돈다(`web/e2e/smoke.spec.ts`).
 
 ## 배포
 

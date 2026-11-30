@@ -121,7 +121,7 @@ jobs:
         working-directory: web
         run: npx tsx smoke/base-url.ts staging > "$RUNNER_TEMP/base-url"
       # 두 번째 실행부터는 예전 판이 /api/health 에 바로 200 을 준다. 그래서 이번 실행에서 새로 만든 토큰으로 /api/stats 를 묻는다.
-      # 그 토큰을 아는 것은 방금 올린 판뿐이라, 200 이 오면 새 판이 뜬 것이다. 기다림은 모두 합쳐 180초를 넘지 않는다.
+      # 그 토큰을 아는 것은 방금 올린 판뿐이라, 200 이 오면 새 판이 뜬 것이다. 기다림은 모두 합쳐 180초를 넘지 않는다(scripts/ci/wait-until.sh).
       - name: 새로 올린 staging 이 뜰 때까지 기다리기 (최대 180초)
         run: |
           umask 077
@@ -132,21 +132,8 @@ jobs:
           printf 'Authorization: Bearer %s\n' "$(cat "$RUNNER_TEMP/stats-token")" > "$header"
           # 서버는 날짜를 한국 시간으로 센다. 범위가 맞기만 하면 되므로 오늘 하루를 묻는다.
           day="$(TZ=Asia/Seoul date +%F)"
-          limit=180
-          start=$(date +%s)
-          code=""
-          tries=0
-          while :; do
-            left=$(( limit - ($(date +%s) - start) ))
-            [ "$left" -gt 0 ] || break
-            tries=$(( tries + 1 ))
-            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time $(( left < 5 ? left : 5 )) -H @"$header" "$base/api/stats?from=$day&to=$day" || true)"
-            [ "$code" = "200" ] && { echo "새 판이 뜸: $(( $(date +%s) - start ))초 ($tries 번째)"; exit 0; }
-            left=$(( limit - ($(date +%s) - start) ))
-            [ "$left" -gt 2 ] || break
-            sleep 2
-          done
-          echo "::error::${limit}초 안에 새로 올린 staging 이 이번 실행의 토큰을 받지 않았습니다(마지막 상태 $code, $tries 번 시도)."
+          scripts/ci/wait-until.sh 180 "$base/api/stats?from=$day&to=$day" --header-file "$header" && exit 0
+          echo "::error::180초 안에 새로 올린 staging 이 이번 실행의 토큰을 받지 않았습니다(위 마지막 상태)."
           exit 1
       # 관리 토큰을 주므로 시험 단어(smoke-fixture)를 넣고 게시해 단어 목록 · 단어 페이지에서 보고, 같은 말이 막히는지 본 뒤 내린다.
       # 단어 목록은 가장자리 캐시가 60초 동안 다시 읽지 않아 최대 75초를 기다린다. x-yk-cache 값은 기록(SMOKE info)으로만 남는다.
@@ -219,27 +206,18 @@ jobs:
             ../scripts/ci/wrangler-quiet.sh deploy
           fi
       # 여기부터는 이미 올린 뒤다. 실패하면 잡을 빨갛게 해 사람이 보게 하고, 되돌리기(wrangler rollback)는 사람이 정한다.
-      # 도메인을 처음 붙일 때는 DNS · 인증서가 생기기까지 걸려 /api/health 가 200 을 줄 때까지 기다린다. 모두 합쳐 300초를 넘지 않는다.
-      - name: 실서버가 답할 때까지 기다리기 (최대 300초)
+      # 옛 판도 / 에 200 을 주므로 200 만으로는 새 판인지 모른다. Next 는 빌드마다 다른 빌드 아이디를 화면 HTML 에 싣는다.
+      # 받은 빌드(.open-next/assets/BUILD_ID)의 아이디가 실서버 / 의 응답에 나올 때까지 기다려, 읽기만 확인이 새 판을 보게 한다.
+      # 도메인을 처음 붙일 때는 DNS · 인증서가 생기기까지도 걸린다. 모두 합쳐 300초를 넘지 않는다(scripts/ci/wait-until.sh).
+      - name: 실서버에 새 판이 뜰 때까지 기다리기 (최대 300초)
         working-directory: web
         run: |
           base="$(npx tsx smoke/base-url.ts production)"
           printf '%s' "$base" > "$RUNNER_TEMP/base-url"
-          limit=300
-          start=$(date +%s)
-          code=""
-          tries=0
-          while :; do
-            left=$(( limit - ($(date +%s) - start) ))
-            [ "$left" -gt 0 ] || break
-            tries=$(( tries + 1 ))
-            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time $(( left < 5 ? left : 5 )) "$base/api/health" || true)"
-            [ "$code" = "200" ] && { echo "실서버가 답함: $(( $(date +%s) - start ))초 ($tries 번째)"; exit 0; }
-            left=$(( limit - ($(date +%s) - start) ))
-            [ "$left" -gt 5 ] || break
-            sleep 5
-          done
-          echo "::error::올리기는 끝났지만 ${limit}초 안에 $base/api/health 가 200 을 주지 않았습니다(마지막 상태 $code, $tries 번 시도). 새 판은 이미 나가 있습니다. 도메인 · DNS · 인증서를 보고, 되돌리려면 사람이 web/ 에서 npx wrangler rollback 을 돌리세요(docs/release.md)."
+          build_id="$(cat .open-next/assets/BUILD_ID)"
+          [ -n "$build_id" ] || { echo "::error::받은 빌드에 .open-next/assets/BUILD_ID 가 비어 있습니다. 새 판을 가려낼 수 없습니다."; exit 1; }
+          ../scripts/ci/wait-until.sh 300 "$base/" --body-contains "$build_id" && exit 0
+          echo "::error::올리기는 끝났지만 300초 안에 $base/ 가 이번 빌드($build_id)를 주지 않았습니다(위 마지막 상태). 새 판은 이미 나가 있을 수 있습니다. 도메인 · DNS · 인증서를 보고, 되돌리려면 사람이 web/ 에서 npx wrangler rollback 을 돌리세요(docs/release.md)."
           exit 1
       # 쓰는 확인(이벤트 · 통계 · 관리 흐름)은 돌리지 않는다. 실서버에 시험 기록을 남기지 않는다. noindex 가 새어 나오지 않았는지도 본다.
       - name: 실서버 확인 목록 (읽기만)
