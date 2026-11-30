@@ -4,7 +4,10 @@ import pkg from "../../package.json";
 import { PRIVACY_CONTACT } from "../../../tools/privacy/contact";
 import { WEB_ORIGIN } from "../config";
 import { openExternal } from "../native/links";
+import { nativeNotify } from "../nativeNotify";
 import type { StackScreenProps } from "../navigation/types";
+import { ReminderControl } from "../reminder/ReminderControl";
+import { useReminder } from "../reminder/useReminder";
 import { SETTINGS_COPY, mailtoUrl, privacyUrl } from "../settings/model";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
@@ -23,6 +26,7 @@ function Row({ children }: { children: ReactNode }) {
 export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
   const palette = usePalette();
   const usage = useUsage();
+  const reminder = useReminder(nativeNotify);
   const divider = <View style={{ height: 1, marginLeft: SPACE.md, backgroundColor: palette.line }} />;
   return (
     <Screen topBar={{ kind: "back", title: SETTINGS_COPY.title, onBack: () => navigation.goBack() }}>
@@ -69,6 +73,15 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
             trackColor={{ true: palette.accent }}
           />
         </Row>
+        {/* 월요일 알림: 결과 화면과 같은 줄. 처음 상태를 못 읽으면 줄째 없다. */}
+        {reminder.view.kind !== "hidden" && (
+          <>
+            {divider}
+            <View style={{ padding: SPACE.md }}>
+              <ReminderControl id="settings" reminder={reminder} />
+            </View>
+          </>
+        )}
         {divider}
         <Row>
           <Text style={{ flex: 1, fontWeight: "600" }}>{SETTINGS_COPY.version}</Text>

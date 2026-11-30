@@ -7,6 +7,7 @@ import { roundStartProps } from "../../../telemetry/props";
 import { WEB_ORIGIN } from "../config";
 import type { SharePieces } from "../host";
 import { shareResult } from "../native/share";
+import { nativeNotify } from "../nativeNotify";
 import { loadHistory } from "../history/history";
 import { goHome } from "../navigation/actions";
 import type { StackScreenProps } from "../navigation/types";
@@ -14,6 +15,8 @@ import { useQuizSession } from "../navigation/QuizSession";
 import { RESULT_ACTIONS, resultModel } from "../quiz/resultModel";
 import { reviewEntry } from "../quiz/review";
 import { beginReview, beginRound, finish } from "../quiz/roundFlow";
+import { ReminderControl } from "../reminder/ReminderControl";
+import { useReminder } from "../reminder/useReminder";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
 import { ResultBanner } from "../ui/ResultBanner";
@@ -32,6 +35,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   // 들어올 때의 판을 붙잡아 둔다: 「한 판 더」가 새 판을 세운 뒤 이 화면이 사라지기 전에 새 판으로 다시 그려지지 않게.
   const [progress] = useState(() => (session.progress !== null && isFinished(session.progress) ? session.progress : null));
   const [sharing, setSharing] = useState(false);
+  const reminder = useReminder(nativeNotify);
 
   useEffect(() => {
     if (progress === null) {
@@ -68,7 +72,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   };
 
   // 버튼은 점수 바로 아래에 둔다. 맨 아래의 광고 자리가 나타나고 사라져도 손가락 밑의 버튼이 움직이지 않게,
-  // 그리고 버튼이 광고 바로 옆에 붙지 않게 한다.
+  // 그리고 버튼이 광고 바로 옆에 붙지 않게 한다. 월요일 알림 줄도 그 버튼들 밑, 단어 줄 위에 둔다.
   return (
     <Screen anchored={<ResultBanner />}>
       <View accessible accessibilityRole="header" accessibilityLabel={`${model.scoreLabel} ${model.copy}`} style={{ gap: SPACE.md }}>
@@ -101,6 +105,12 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
       {review !== null && (
         <View style={{ marginTop: SPACE.sm }}>
           <Button testID="result-review" kind="secondary" label={review.label} onPress={() => replaceRound(beginReview(store, review.wordIds, Date.now()))} />
+        </View>
+      )}
+
+      {reminder.view.kind !== "hidden" && (
+        <View style={{ marginTop: SPACE.sm }}>
+          <ReminderControl id="result" reminder={reminder} />
         </View>
       )}
 
