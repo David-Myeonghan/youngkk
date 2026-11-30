@@ -12,7 +12,7 @@
 
 - 진짜 폰에서 앱을 연 적이 없다. 안드로이드 에뮬레이터(안드로이드 13)에서는 디버그 빌드로 돌려 봤고(2026-11-27), iOS는 iPhone 18 Pro 시뮬레이터(iOS 27.2, Xcode 27.2)에서 디버그와 릴리스 빌드로 돌려 봤다(2026-11-28, AI가 화면을 조작했다). `docs/device-checklist.md`의 두 칸이 그 결과다. 시뮬레이터는 진동 · 알림이 실제로 오는 것 · 망 변화 · 메일 · 전화 넘기기 · 회전 · 실제 서명 · 실제 광고를 보여 주지 못한다.
 - `eas build`, `eas submit`을 돌린 적이 없다. Expo 계정, Apple Developer 계정, Google Play 계정으로 로그인한 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). EAS 클라우드 빌드와 스토어 서명 빌드는 돌려 본 적이 없다. iOS는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 시뮬레이터용 디버그와 릴리스(서명 없음)를 만들었다(2026-11-28). 서명한 아카이브 · TestFlight 처리는 하지 않았다.
-- 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). Worker에는 아직 공개 주소가 없다. 도메인을 붙여야 열린다(아래 2단계). `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
+- 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). staging Worker는 배포가 붙인 커스텀 도메인 `https://mwonmal-staging.mydav.dev`로 열린다(2026-11-30). 실서버 도메인 `mwonmal.mydav.dev`는 `main`에서 배포가 돌 때 붙는다(아래 2단계 7번). 그 전까지 실서버 Worker에는 공개 주소가 없다. `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
 - 스토어 양식(`docs/store/`)은 코드에서 뽑은 초안이고 어느 스토어 화면에도 넣어 본 적이 없다.
 - 게시된 단어가 0개다.
 - 아이콘과 스플래시는 자리표시다(`app/scripts/generate-assets.ts`가 글자 「뭔말」을 그린 것).
@@ -39,14 +39,16 @@
 
 순서는 `.github/workflows/deploy.yml`이 정한다. 잡이 둘이다.
 
-- `staging`(어느 브랜치든): `npm ci` → 문의처 확인 → `npm run check` → 빌드(한 번) → 빌드 결과를 워크플로 아티팩트로 넘김 → staging D1(`yeongkk-staging`) 찾기, 없으면 만들기(`--location apac`) → 마이그레이션 → staging Worker(`yeongkk-staging`)에 올리기(통계 토큰은 실행마다 새로 만든다. 관리 토큰은 저장소 비밀값 `STAGING_ADMIN_TOKEN`이 있으면 그것, 없으면 실행마다 새로 만든다) → 이번 실행의 토큰으로 `/api/stats`가 200을 줄 때까지(새로 올린 판만 그 토큰을 안다) 모두 합쳐 최대 180초 → 확인 목록(`web/smoke/run.ts`). 확인 목록은 관리 토큰으로 시험 단어 `smoke-fixture`를 넣고 게시해 `/words.ko-KR.json`(캐시 때문에 최대 75초 기다린다)과 `/w/smoke-fixture`에서 본 뒤, 같은 말이 `409 DUPLICATE`로 막히는지 보고 내린다. 단어 페이지를 두 번 불러 받은 `x-yk-cache` 값을 `SMOKE info edge-cache <첫째>/<둘째>`로 적는다(판정에는 쓰지 않는다).
-- `production`(`main`에서만, `staging`이 통과해야): `npm ci` → D1 확인 → `staging`이 넘긴 빌드 받기 → 마이그레이션 → 올리기. 다시 빌드하지 않는다.
+- `staging`(어느 브랜치든): `npm ci` → 문의처 확인 → `npm run check` → 빌드(한 번) → 빌드 결과를 워크플로 아티팩트로 넘김 → staging에 올릴 작업 폴더의 정적 파일 규칙(`.open-next/assets/_headers`)에만 `X-Robots-Tag: noindex, nofollow` 더하기(`web/smoke/noindex-assets.ts`) → staging D1(`yeongkk-staging`) 찾기, 없으면 만들기(`--location apac`) → 마이그레이션 → staging Worker(`yeongkk-staging`)에 올리기(도메인 `mwonmal-staging.mydav.dev`도 이때 붙는다. 통계 토큰은 실행마다 새로 만든다. 관리 토큰은 저장소 비밀값 `STAGING_ADMIN_TOKEN`이 있으면 그것, 없으면 실행마다 새로 만든다) → 이번 실행의 토큰으로 `/api/stats`가 200을 줄 때까지(새로 올린 판만 그 토큰을 안다) 모두 합쳐 최대 180초 → 확인 목록(`web/smoke/run.ts --noindex`). 확인 목록은 관리 토큰으로 시험 단어 `smoke-fixture`를 넣고 게시해 `/words.ko-KR.json`(캐시 때문에 최대 75초 기다린다)과 `/w/smoke-fixture`에서 본 뒤, 같은 말이 `409 DUPLICATE`로 막히는지 보고 내린다. 단어 페이지를 두 번 불러 받은 `x-yk-cache` 값을 `SMOKE info edge-cache <첫째>/<둘째>`로 적는다(판정에는 쓰지 않는다). `--noindex`이므로 `/`, 정적 파일 `/config.ko-KR.json`, 단어 페이지의 두 응답에 `X-Robots-Tag: noindex, nofollow`가 있어야 통과한다.
+- `production`(`main`에서만, `staging`이 통과해야): `npm ci` → D1 확인 → `staging`이 넘긴 빌드 받기 → 마이그레이션 → 올리기(도메인 `mwonmal.mydav.dev`도 이때 붙는다) → 실서버 `/`의 응답에 받은 빌드의 빌드 아이디(`.open-next/assets/BUILD_ID`, Next가 빌드마다 새로 만들어 화면 HTML에 싣는다)가 나올 때까지 기다리기(`scripts/ci/wait-until.sh`, 요청마다 5초, 모두 합쳐 최대 300초. 옛 판도 200을 주므로 200만으로는 새 판인지 모른다. 도메인을 처음 붙일 때는 DNS와 인증서가 생기는 시간도 여기 든다) → 읽기만 하는 확인 목록(`web/smoke/run.ts --read-only`). 다시 빌드하지 않는다. 읽기만 하는 확인 목록은 쓰는 확인(이벤트 보내기, 그것을 세는 통계, 관리 흐름 전부)을 돌리지 않고 나머지(health, `/`와 캐시 머리말, 설정, 단어 응답 모양, 개인정보 · 지원 페이지, 없는 주소 · 없는 정적 파일 · 없는 API · 없는 단어의 404, 깨진 주소의 400)를 본다. `/`와 정적 파일에 `noindex`가 없는 것도 본다.
 
-staging의 `workers.dev` 주소에는 계정의 하위 도메인이 들어 있다. 워크플로는 올리기 출력에서 주소를 뽑자마자 `::add-mask::`로 가리고, 확인 스크립트에는 파일로만 넘긴다. 확인 스크립트는 주소를 찍지 않는다. staging의 DB 아이디는 저장소에 넣지 않는다(`web/wrangler.jsonc`의 `env.staging`은 자리 표시이고 실행 때만 바꾼다). 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
+두 Worker의 주소는 `web/wrangler.jsonc`의 `routes`에 적은 커스텀 도메인(`custom_domain: true`) 하나씩이다. 워크플로는 주소를 따로 적지 않고 `web/smoke/base-url.ts`로 거기서 읽는다. 두 Worker 모두 `workers.dev` 주소를 꺼 두었다. 그래도 wrangler 출력에 `workers.dev` 주소가 나오면 `scripts/ci/wrangler-quiet.sh`가 하위 도메인 칸을 가린다. staging은 검색에 잡히지 않게 `NOINDEX: "1"`(`env.staging.vars`)로 Worker의 모든 응답에, 위의 `_headers` 규칙으로 정적 파일에 `X-Robots-Tag: noindex, nofollow`를 단다. 실서버로 넘기는 빌드는 그 규칙을 더하기 전에 아티팩트로 올리므로 실서버에는 실리지 않는다.
+
+실서버 확인(기다리기 또는 읽기만 하는 확인 목록)이 실패하면 잡이 빨갛게 끝난다. 이때 새 판은 이미 올라가 있다. 로그의 `::error::` 줄과 `SMOKE FAIL` 줄이 무엇이 틀렸는지 말한다. 되돌릴지는 사람이 정한다. 되돌리려면 `web/`에서 `npx wrangler rollback`을 돌린다(바로 앞 판으로 돌아간다). D1 마이그레이션은 되돌리지 않는다. staging의 DB 아이디는 저장소에 넣지 않는다(`web/wrangler.jsonc`의 `env.staging`은 자리 표시이고 실행 때만 바꾼다). 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
 
 1. 개인정보 문의처는 `privacy@mydav.dev`로 정해져 `tools/privacy/contact.ts`의 `PRIVACY_CONTACT`에 들어 있다. `docs/privacy.md`와 `web/public/privacy/index.html`도 이 값으로 다시 만들었다(`npm run privacy`). 값을 바꿀 때는 `contact.ts`를 고치고 `npm run privacy`, `npm test`를 돌린 뒤 PR로 합친다. 둘이 어긋나면 `tools/privacy/privacy.test.ts`가 실패한다. 개인 이메일이나 전화번호를 넣지 않는다.
    「사람」 이 주소는 도메인에 Email Routing을 켜야 메일을 받는다. Cloudflare 대시보드의 `mydav.dev` > Email > Email Routing에서 `privacy@mydav.dev`와 `support@mydav.dev`(지원 페이지 `/support/`가 안내하는 문의처) 두 주소와 받을 곳(destination)을 추가한다. 코드로 할 수 없어서 직접 한다. 켜기 전에는 두 주소로 온 메일이 닿지 않는다.
-2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), 실서버 Worker의 `workers.dev` 주소는 꺼 두었다(`web/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). staging Worker(`yeongkk-staging`)만 `workers.dev` 주소를 켠다. 그 주소는 확인 단계가 쓰고, 로그에서는 가린다. 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
+2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), 실서버 Worker의 `workers.dev` 주소는 꺼 두었다(`web/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). staging Worker(`yeongkk-staging`)도 `workers.dev` 주소를 끄고 커스텀 도메인만 쓴다. 확인 단계도 그 도메인을 쓴다. 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
 3. 「사람」 저장소 비밀값을 확인한다: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`(배포와 D1 만들기가 쓴다).
    ```
    gh secret list
@@ -67,8 +69,8 @@ staging의 `workers.dev` 주소에는 계정의 하위 도메인이 들어 있�
 6. 「사람」 그 UUID를 `web/wrangler.jsonc`의 `database_id`에 넣고 PR로 합친다(자리표시 `00000000-0000-0000-0000-000000000000` 대신).
    성공하면: `deploy`가 합친 직후 자동으로 돌고 끝까지 초록이다(`web/**`가 바뀌면 돈다).
    2026-11-29에 넣었다. 이 단계는 끝났다.
-7. 「사람」 도메인을 Worker에 붙인다. 첫 배포가 성공한 뒤 한 번만 한다. Cloudflare 대시보드 → Workers & Pages → `yeongkk` → Settings → Domains & Routes → Add → Custom domain → `mwonmal.mydav.dev`. 이 도메인은 `web/wrangler.jsonc`의 `routes`에 적지 않는다. 배포용 API 토큰에 존(zone) 단위 Workers Routes 권한이 없다고 보기 때문이다. 이걸 붙이기 전에는 Worker에 공개 주소가 없다(`workers.dev`를 꺼 두었다).
-   성공하면: 대시보드에 커스텀 도메인이 활성으로 보인다. 인증서가 붙는 데 몇 분 걸릴 수 있다.
+7. 도메인은 배포가 붙인다. 대시보드에서 손으로 붙이지 않는다. `web/wrangler.jsonc`의 `routes`에 커스텀 도메인(`custom_domain: true`)을 적어 두었고, `wrangler deploy`가 그것을 Worker에 붙이고 DNS 레코드와 인증서를 만든다. 배포용 API 토큰으로 붙일 수 있는 것은 2026-11-30에 staging(`mwonmal-staging.mydav.dev`)으로 확인했다. 올리기 출력에 `(custom domain)` 줄이 나왔고, DNS와 인증서는 몇 초 만에 준비됐다. 실서버 도메인은 이 설정이 `main`에서 처음 돌 때 붙는다. 그 실행의 「실서버에 새 판이 뜰 때까지 기다리기」가 최대 300초 기다린다.
+   성공하면: 그 실행의 `production` 잡이 끝까지 초록이다. 대시보드의 `yeongkk` → Settings → Domains & Routes에 `mwonmal.mydav.dev`가 보인다.
 8. 「명령」 배포가 됐는지 본다.
    ```
    curl -s https://mwonmal.mydav.dev/api/health
@@ -203,11 +205,12 @@ iOS 광고 빌드의 `Info.plist`에는 `SKAdNetworkItems`로 구글의 식별�
 | `APP_IDENTIFIER 모양이 틀려요` | 대문자 · `_` · `-` · 한 마디짜리 · 숫자로 시작하는 마디는 두 OS에서 문제가 된다 | 소문자와 숫자 마디를 점으로 이은 두 마디 이상으로 바꾼다 |
 | `EXPO_PUBLIC_WEB_URL 가 비어 있어요` | 값이 없으면 앱이 `http://localhost:8787`을 연다 | 도메인 주소를 `env`에 적는다 |
 | `EXPO_PUBLIC_WEB_URL 는 https:// 로 시작하고 앱이 읽을 수 있는 주소여야 해요` | 평문 http는 OS가 막고, 한글 도메인 · `_`는 앱이 못 읽어 켜자마자 죽는다 | `https://`로 시작하는 영문 소문자 · 숫자 · `-` · `.` 주소로. 한글 도메인은 `xn--` |
-| `… 주인의 도메인이 아니에요(localhost / IP / workers.dev / 도메인이 아니에요)` | 설치된 앱 안의 주소는 바꿀 수 없다. 내 도메인이어야 서버를 옮길 수 있다 | `https://mwonmal.mydav.dev`를 쓴다(2단계 7번에서 붙인다). `preview` 검사는 workers.dev를 막지 않지만 Worker의 workers.dev 주소는 꺼 두었다 |
+| `… 주인의 도메인이 아니에요(localhost / IP / workers.dev / 도메인이 아니에요)` | 설치된 앱 안의 주소는 바꿀 수 없다. 내 도메인이어야 서버를 옮길 수 있다 | `https://mwonmal.mydav.dev`를 쓴다(배포가 붙인다, 2단계 7번). `preview` 검사는 workers.dev를 막지 않지만 Worker의 workers.dev 주소는 꺼 두었다 |
 | `EAS_PROJECT_ID 가 없어요` | EAS가 이 빌드를 어느 프로젝트에 넣을지 모른다 | 5단계 2번의 UUID를 `env`에 적는다 |
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
 | `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 100개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100`. 게시된 단어가 100개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
 | 위가 아닌 광고 관련 오류(`AdMob …`, `autolinking.exclude …`) | `app/README.md`의 광고 스위치가 어긋났다 | `app/README.md`의 「광고」 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
 | `eas submit`이나 `eas device:create`가 프로젝트 아이디가 없다거나 식별자가 `app.example.yeongkk`라고 함 | 두 명령은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 8단계 3번) |
+| 웹 배포(`deploy`)의 `production` 잡이 `올리기는 끝났지만 …`으로 빨갛게 끝남 | 올린 뒤의 확인(새 판의 빌드 아이디가 `/`에 나오기를 기다리기 또는 읽기만 하는 확인 목록)이 실패했다. 새 판은 이미 나가 있을 수 있다 | 위 `SMOKE FAIL` 줄을 읽는다. 사람이 되돌리기로 정하면 `web/`에서 `npx wrangler rollback`. 도메인을 처음 붙인 실행이면 DNS · 인증서가 300초를 넘겼을 수 있으니 `curl -s https://mwonmal.mydav.dev/api/health`로 다시 본다 |
 | 웹 배포(`deploy`)가 `개인정보 문의처가 자리표시 … 그대로예요`로 멈춤 | 공개 방침 페이지에 자리표시가 보이는 것을 막는다 | 2단계 1번: `tools/privacy/contact.ts`가 자리표시나 빈 값이 됐다. 실제 문의처로 고치고 `npm run privacy`, 합친다 |

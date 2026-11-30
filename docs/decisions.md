@@ -39,6 +39,7 @@
 | 11-25 | 정적 페이지는 `web/public/privacy/index.html`로 둔다. `/privacy/`는 Worker를 거치지 않고 자산에서 바로 나간다 | 앱 안 화면(라우트)으로 만들기 | 스토어 양식이 처리방침을 주소로 받는다. 앱 화면은 자바스크립트가 돌아야 보이지만, 정적 파일은 그냥 읽힌다. `run_worker_first`가 `/api/*` 뿐이라 앱 길과 API는 그대로다 |
 | 11-29 | 웹 주소는 `https://mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`로 정했다. Worker는 `workers_dev: false`, `preview_urls: false`라서 커스텀 도메인으로만 열리고, 도메인은 첫 배포 뒤 대시보드에서 한 번 직접 붙인다 | `workers.dev` 주소를 앱에 쓰기, `routes`에 도메인 적기 | 설치된 앱 안의 주소는 바꿀 수 없어서 내 도메인이어야 한다. `workers.dev` 하위 도메인은 공개 로그에 남을 수 있다. `routes`는 배포 토큰에 존 권한이 있어야 해서 쓰지 않는다. 잃는 것: 첫 배포 뒤 도메인을 붙이기 전까지 Worker에 공개 주소가 없다 |
 | 11-30 | 앱에 「틀린 단어 다시 풀기」를 넣는다: 마지막에 틀린 단어로 한 판을 다시 푼다(홈 · 결과 · 단어장). 11-18 줄의 「복습」만 앱에서 뒤집는다. 웹 퀴즈에는 넣지 않고, 연속 학습일 · 레벨 · 배지는 여전히 없다 | 복습 없이 「한 판 더」만 두기 | 한 판이 끝나면 다음에 할 일이 있어야 한다. 방금 틀린 말이 가장 자연스러운 다음 판이다. 새 규칙 없이 같은 한 판 흐름(문제 → 단어 카드 → 결과)을 그대로 쓴다 |
+| 11-30 | 실서버는 `mwonmal.mydav.dev`, staging은 `mwonmal-staging.mydav.dev`에 둔다. 웹과 API는 각 도메인 한 출처에서 나간다. 바깥 도메인 `mydav.dev` 자체는 쓰지 않고 비워 둔다. 두 Worker 모두 `workers_dev: false`이고 도메인은 `web/wrangler.jsonc`의 `routes`(`custom_domain: true`)로 배포가 붙인다. 11-29 줄의 「도메인은 대시보드에서 직접 붙인다」를 뒤집는다. staging은 모든 응답에 `X-Robots-Tag: noindex, nofollow`를 단다 | staging을 `workers.dev` 주소로 두기, 도메인을 대시보드에서 손으로 붙이기 | 배포용 토큰으로 커스텀 도메인이 붙는 것을 staging 실행으로 확인했다(DNS · 인증서가 몇 초 만에 준비됨). 주소가 설정 한 곳에 있어 확인 단계가 그것을 읽는다. `workers.dev` 주소에는 계정 하위 도메인이 들어 있어 로그에서 뽑아 가리는 단계가 필요했는데, 그 단계가 없어진다 |
 
 ## 아직 안 정한 것
 

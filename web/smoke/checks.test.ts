@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { SMOKE_FIXTURE, adminChecks, checks, runChecks, type Check, type CheckResult, type Clock, type SmokeContext } from "./checks";
-import { FAKE_ADMIN_TOKEN, FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides } from "./fake-site";
+import { FAKE_ADMIN_TOKEN, FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides, type FakeSiteOptions } from "./fake-site";
 
-// 공개 로그에 나가면 안 되는 주소. 결과 어디에도 이 글자가 있으면 안 된다.
+// 공개 로그에 나가면 안 되는 주소(계정 이름이 든 workers.dev). 결과 어디에도 이 글자가 있으면 안 된다.
 const BASE = "https://yeongkk-staging.someone.workers.dev";
 
-function fakeFetch(overrides: FakeOverrides = {}): typeof fetch {
-  const site = createFakeSite(overrides);
+function fakeFetch(overrides: FakeOverrides = {}, options: FakeSiteOptions = { noindex: false }): typeof fetch {
+  const site = createFakeSite(overrides, options);
   return async (input, init) => {
     const url = new URL(String(input));
     if (url.origin !== BASE) throw new Error(`엉뚱한 곳으로 보냈어요: ${url.origin}`);
@@ -33,6 +33,8 @@ const ctx = (fetchFn: typeof fetch, statsToken?: string, adminToken?: string): S
   fetch: fetchFn,
   statsToken,
   adminToken,
+  readOnly: false,
+  noindex: false,
   clock: fakeClock(),
 });
 const failed = (results: { name: string; ok: boolean }[]) => results.filter((r) => !r.ok).map((r) => r.name);
@@ -44,14 +46,20 @@ function errorOf(results: CheckResult[], name: string): string {
 }
 
 describe("확인 목록", () => {
-  it("이름이 겹치지 않고 늘 보는 열세 가지와 관리 토큰이 있을 때만 보는 여섯 가지가 이 순서다", () => {
+  it("이름이 겹치지 않고 늘 보는 열네 가지와 관리 토큰이 있을 때만 보는 여섯 가지가 이 순서다", () => {
     const names = [...checks, ...adminChecks].map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
     expect(checks.map((c) => c.name)).toEqual([
       "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats",
-      "word-missing", "support",
+      "word-missing", "support", "robots",
     ]);
     expect(adminChecks.map((c) => c.name)).toEqual(["word-put", "word-publish", "word-listed", "word-page", "word-duplicate", "word-retire"]);
+  });
+
+  it("쓰는 확인은 이벤트 보내기 · 그것을 읽는 통계 · 관리 흐름 전부다", () => {
+    expect([...checks, ...adminChecks].filter((c) => c.writes).map((c) => c.name)).toEqual([
+      "events", "stats", "word-put", "word-publish", "word-listed", "word-page", "word-duplicate", "word-retire",
+    ]);
   });
 
   it("관리 토큰이 없으면 관리 흐름을 돌리지 않는다(결과에 그 줄이 없다)", async () => {
@@ -191,6 +199,86 @@ describe("확인 목록", () => {
         },
       },
     ]);
+  });
+});
+
+describe("읽기만(실서버 확인)", () => {
+  /** 보낸 요청의 메서드를 전부 적는 fetch. */
+  function recording(options: FakeSiteOptions = { noindex: false }) {
+    const methods: string[] = [];
+    const inner = fakeFetch({}, options);
+    const spy: typeof fetch = async (input, init) => {
+      methods.push(init?.method ?? "GET");
+      return inner(input, init);
+    };
+    return { methods, spy };
+  }
+  const readOnly = (fetchFn: typeof fetch): SmokeContext => ({ ...ctx(fetchFn, FAKE_STATS_TOKEN, FAKE_ADMIN_TOKEN), readOnly: true });
+
+  it("토큰을 다 줘도 쓰는 확인은 돌리지 않고 나머지 열두 가지를 돈다", async () => {
+    const { spy } = recording();
+    const results = await runChecks(readOnly(spy));
+    expect(results.map((r) => r.name)).toEqual([
+      "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "word-missing", "support", "robots",
+    ]);
+    expect(failed(results)).toEqual([]);
+  });
+
+  it("목록 전체(관리 흐름까지)를 줘도 GET · HEAD 말고는 한 번도 보내지 않는다", async () => {
+    const { methods, spy } = recording();
+    await runChecks(readOnly(spy), [...checks, ...adminChecks]);
+    expect(methods.length).toBeGreaterThan(0);
+    expect(methods.filter((m) => m !== "GET" && m !== "HEAD")).toEqual([]);
+  });
+
+  it("읽기만이 아니면 같은 목록이 POST · PUT 을 보낸다(위 시험이 빈 걸음이 아니다)", async () => {
+    const { methods, spy } = recording();
+    await runChecks({ ...readOnly(spy), readOnly: false }, [...checks, ...adminChecks]);
+    expect(new Set(methods.filter((m) => m !== "GET"))).toEqual(new Set(["POST", "PUT"]));
+  });
+});
+
+describe("검색 막기(X-Robots-Tag)", () => {
+  const noindex = (fetchFn: typeof fetch, adminToken?: string): SmokeContext => ({ ...ctx(fetchFn, undefined, adminToken), noindex: true });
+  const withTag = { noindex: true };
+  /** 한 경로만 머리말 없이 답하는 staging. */
+  const missingOn = (path: string): typeof fetch => {
+    const plain = fakeFetch();
+    const tagged = fakeFetch({}, withTag);
+    return async (input, init) => (new URL(String(input)).pathname === path ? plain(input, init) : tagged(input, init));
+  };
+
+  it("staging(noindex): / 와 정적 파일(/config.ko-KR.json)에 noindex 가 있으면 통과", async () => {
+    expect(failed(await runChecks(noindex(fakeFetch({}, withTag)), only("robots")))).toEqual([]);
+  });
+
+  it.each(["/", "/config.ko-KR.json"])("staging(noindex): %s 에 noindex 가 없으면 실패", async (path) => {
+    expect(errorOf(await runChecks(noindex(missingOn(path)), only("robots")), "robots")).toContain(`GET ${path}: x-robots-tag`);
+  });
+
+  it("실서버: / 나 정적 파일에 noindex 가 있으면 실패, 없으면 통과", async () => {
+    expect(failed(await runChecks(ctx(fakeFetch()), only("robots")))).toEqual([]);
+    expect(errorOf(await runChecks(ctx(fakeFetch({}, withTag)), only("robots")), "robots")).toContain("GET /: x-robots-tag");
+    expect(errorOf(await runChecks(ctx(missingOn("/")), only("robots")), "robots")).toContain("GET /config.ko-KR.json: x-robots-tag");
+  });
+
+  it("staging(noindex): 단어 페이지는 처음(MISS)과 캐시에서 꺼낸 것(HIT) 모두에 noindex 가 있어야 한다", async () => {
+    expect(failed(await runChecks(noindex(fakeFetch({}, withTag), FAKE_ADMIN_TOKEN), adminChecks))).toEqual([]);
+    /** 단어 페이지의 n 번째 응답에서만 머리말이 빠진 Worker. */
+    const withoutOnPageCall = (n: number): typeof fetch => {
+      let pageCalls = 0;
+      const tagged = fakeFetch({}, withTag);
+      return async (input, init) => {
+        const res = await tagged(input, init);
+        if (!new URL(String(input)).pathname.startsWith("/w/") || ++pageCalls !== n) return res;
+        const headers = new Headers(res.headers);
+        headers.delete("x-robots-tag");
+        return new Response(res.body, { status: res.status, headers });
+      };
+    };
+    const pageError = async (n: number) => errorOf(await runChecks(noindex(withoutOnPageCall(n), FAKE_ADMIN_TOKEN), adminChecks), "word-page");
+    expect(await pageError(1)).toContain("(처음): x-robots-tag null");
+    expect(await pageError(2)).toContain("(두 번째): x-robots-tag null");
   });
 });
 
