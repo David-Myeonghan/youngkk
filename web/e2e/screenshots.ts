@@ -68,15 +68,14 @@ async function shot(page: Page, name: string) {
   console.log(`saved ${name}.png`);
 }
 
-async function findNewMeaningRound(page: Page, base: string) {
-  for (let k = 0; k < 40; k++) {
-    const value = progress(`shot-${k}`, NEW_FIRST, 0);
-    await withProgress(page, base, value);
-    await resume(page);
-    const heading = await page.locator("h1").last().innerText();
-    if (heading.includes("NEW") && heading.includes("무슨 뜻일까요")) return value;
-  }
-  throw new Error("NEW + 뜻 고르기 문제를 만드는 roundId 를 못 찾았어요");
+/** 첫 단어가 새 말인 판의 첫 문제를 연다. 화면에 NEW 표시가 없으면 찍지 않고 멈춘다. */
+async function openNewWordQuestion(page: Page, base: string) {
+  const value = progress("shot-new", NEW_FIRST, 0);
+  await withProgress(page, base, value);
+  await resume(page);
+  const heading = await page.locator("h1").last().innerText();
+  if (!heading.includes("NEW")) throw new Error("첫 문제에 NEW 표시가 없어요");
+  return value;
 }
 
 async function shootPhone(browser: Browser, base: string, colorScheme: ColorScheme) {
@@ -91,8 +90,8 @@ async function shootPhone(browser: Browser, base: string, colorScheme: ColorSche
     await page.getByRole("button", { name: /이어 풀기/ }).waitFor();
     await shot(page, s("home-resume"));
 
-    const round = await findNewMeaningRound(page, base);
-    await shot(page, s("question-new-meaning"));
+    const round = await openNewWordQuestion(page, base);
+    await shot(page, s("question-new"));
 
     await page.locator('[role="group"] button').first().click();
     await sleep(120);
@@ -167,7 +166,7 @@ async function shootShare(browser: Browser, base: string) {
 async function shootSmall(browser: Browser, base: string) {
   const { context, page } = await openPage(browser, base, { colorScheme: "light", viewport: SMALL });
   await page.getByRole("button", { name: "시작" }).waitFor();
-  await findNewMeaningRound(page, base);
+  await openNewWordQuestion(page, base);
   await shot(page, "question-320-light");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   console.log(`320px horizontal overflow: ${overflow}px`);

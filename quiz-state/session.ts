@@ -30,9 +30,9 @@ export function questionAt(
   if (!Number.isInteger(index) || index < 0 || index >= progress.wordIds.length) return null;
   const target = words.find((w) => w.id === progress.wordIds[index]);
   if (!target) return null;
+  // 보기를 고르고 섞는 무작위 값은 「판 id:번호」로 시드한 rng 에서만 나온다. 그래서 저장했다가 이어 풀어도 같은 문제가 나온다.
   const rng = seededRng(`${progress.roundId}:${index}`);
-  const kind = rng() < 0.5 ? "meaning" : "word";
-  return makeQuestion(target, words, { kind, rng, funnyWrong: opts.funnyWrong });
+  return makeQuestion(target, words, { rng, funnyWrong: opts.funnyWrong });
 }
 
 export function answer(progress: Progress, index: number, choice: number, correct: boolean): Progress {

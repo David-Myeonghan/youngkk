@@ -1,6 +1,5 @@
 import { Pressable, View } from "react-native";
 import { match } from "ts-pattern";
-import type { QuestionKind } from "../../../quiz-core/question";
 import type { ChoiceState } from "../quiz/questionModel";
 import { Text } from "./Text";
 import { FONT, RADIUS, SPACE, TAP, usePalette } from "./tokens";
@@ -9,14 +8,13 @@ export interface ChoiceButtonProps {
   text: string;
   label: string;
   state: ChoiceState;
-  kind: QuestionKind;
   locked: boolean;
   onPress: () => void;
   testID: string;
 }
 
 /** 보기 하나. 고른 뒤에는 정답 · 내 답 표시를 색과 글 둘 다로 보인다(색만으로 구분하지 않는다). */
-export function ChoiceButton({ text, label, state, kind, locked, onPress, testID }: ChoiceButtonProps) {
+export function ChoiceButton({ text, label, state, locked, onPress, testID }: ChoiceButtonProps) {
   const palette = usePalette();
   const look = match(state)
     .with("idle", () => ({ border: palette.line, background: palette.surface, color: palette.text }))
@@ -52,12 +50,7 @@ export function ChoiceButton({ text, label, state, kind, locked, onPress, testID
       })}
     >
       <Text
-        style={{
-          flex: 1,
-          color: look.color,
-          fontSize: kind === "word" ? FONT.lg : FONT.md,
-          fontWeight: kind === "word" ? "800" : "600",
-        }}
+        style={{ flex: 1, color: look.color, fontSize: FONT.md, fontWeight: "600" }}
       >
         {text}
       </Text>

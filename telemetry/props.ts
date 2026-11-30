@@ -27,7 +27,6 @@ export function answeredProps({ progress, index, question, word, correct }: Answ
   return {
     index,
     wordId: question.wordId,
-    kind: question.kind,
     correct,
     isNew: isNew(word, roundDay(progress)),
     funny: question.hasFunnyWrong,

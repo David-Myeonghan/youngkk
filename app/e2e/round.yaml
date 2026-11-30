@@ -14,16 +14,22 @@ appId: app.example.yeongkk
     text: "시작"
 - tapOn:
     id: "home-start"
+# 문제마다 단어를 보여 주고 뜻을 묻는다: 묻는 글을 보고, 말풍선의 글이 카드의 단어와 같은지 본다.
 - repeat:
     times: 9
     commands:
-      - assertVisible:
+      - assertVisible: "이 말, 무슨 뜻일까요?"
+      - copyTextFrom:
           id: "question-prompt"
+      - evalScript: ${output.prompt = maestro.copiedText}
       - tapOn:
           id: "choice-0"
       - assertVisible:
           id: "card-next"
           text: "다음"
+      - assertVisible:
+          id: "word-title"
+          text: ${output.prompt}
       - tapOn:
           id: "card-next"
 - tapOn:

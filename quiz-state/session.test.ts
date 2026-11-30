@@ -103,7 +103,7 @@ describe("questionAt — 같은 판은 같은 문제", () => {
   const list = words(20);
   const p = startRound(list, { today: TODAY, roundId: "det", now: NOW });
 
-  it("여러 번 불러도 종류·보기·정답이 같다", () => {
+  it("여러 번 불러도 보기·정답이 같다", () => {
     for (let i = 0; i < p.wordIds.length; i++) {
       expect(questionAt(p, list, i, OFF)).toEqual(questionAt(p, list, i, OFF));
     }
@@ -121,18 +121,9 @@ describe("questionAt — 같은 판은 같은 문제", () => {
     expect(q?.choices).toHaveLength(4);
   });
 
-  it("두 종류가 모두 나온다(판 하나 안에서)", () => {
-    const kinds = new Set(p.wordIds.map((_, i) => questionAt(p, list, i, OFF)?.kind));
-    expect(kinds).toEqual(new Set(["meaning", "word"]));
-  });
-
   it("roundId 가 다르면 같은 단어라도 보기가 달라질 수 있다", () => {
     const other: Progress = { ...p, roundId: "det-2" };
-    const differs = p.wordIds.some((_, i) => {
-      const a = questionAt(p, list, i, OFF);
-      const b = questionAt(other, list, i, OFF);
-      return a?.kind !== b?.kind || a?.choices.join() !== b?.choices.join();
-    });
+    const differs = p.wordIds.some((_, i) => questionAt(p, list, i, OFF)?.choices.join() !== questionAt(other, list, i, OFF)?.choices.join());
     expect(differs).toBe(true);
   });
 
@@ -153,6 +144,31 @@ describe("questionAt — 같은 판은 같은 문제", () => {
     expect(small.wordIds).toHaveLength(4);
     const q = questionAt(small, four, 0, OFF);
     expect(q?.choices).toHaveLength(4);
+  });
+});
+
+describe("questionAt — 문제는 늘 단어를 보여 주고 뜻을 묻는다", () => {
+  const list = words(20);
+  const meanings = new Set(list.map((w) => w.meaning));
+
+  it.each([{ funnyWrong: false }, { funnyWrong: true }])("판 40개의 모든 칸 (%o)", (opts) => {
+    for (let r = 0; r < 40; r++) {
+      const p = startRound(list, { today: TODAY, roundId: `seed-${r}`, now: NOW });
+      p.wordIds.forEach((id, i) => {
+        const target = list.find((w) => w.id === id);
+        const q = questionAt(p, list, i, opts);
+        if (target === undefined || q === null) throw new Error("문제를 못 만들었다");
+        const funny = q.choices.filter((c) => target.funnyWrong?.includes(c));
+        expect(q.prompt).toBe(target.word);
+        expect(q.choices[q.answerIndex]).toBe(target.meaning);
+        expect(q.choices).toHaveLength(4);
+        expect(new Set(q.choices).size).toBe(4);
+        expect(q.choices.every((c) => meanings.has(c) || funny.includes(c))).toBe(true);
+        expect(funny).toHaveLength(opts.funnyWrong ? 1 : 0);
+        expect(q.hasFunnyWrong).toBe(opts.funnyWrong);
+        expect(questionAt(p, list, i, opts)).toEqual(q);
+      });
+    }
   });
 });
 

@@ -147,9 +147,8 @@ describe("questionFor", () => {
   it("웃긴 오답은 앱에서 늘 켠다", () => {
     expect(FUNNY_WRONG).toBe(true);
     const progress = progressOf(WORDS.slice(0, 10).map((w) => w.id));
-    const kinds = progress.wordIds.map((_, i) => questionFor(progress, WORDS, i));
-    const meaning = kinds.find((q) => q?.kind === "meaning");
-    expect(meaning?.hasFunnyWrong).toBe(true);
+    const questions = progress.wordIds.map((_, i) => questionFor(progress, WORDS, i));
+    expect(questions.map((q) => q?.hasFunnyWrong)).toEqual(progress.wordIds.map(() => true));
   });
 
   it("같은 판 같은 번호면 같은 문제 (이어 풀어도 보기가 같다)", () => {

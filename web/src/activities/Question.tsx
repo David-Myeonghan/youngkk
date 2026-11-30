@@ -1,5 +1,6 @@
 import { AppScreen } from "@stackflow/plugin-basic-ui";
 import { useActivity, useFlow, type ActivityComponentType } from "@stackflow/react";
+import { QUESTION_ASK } from "@yk/quiz-core/question";
 import { isNew } from "@yk/quiz-core/round";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppData } from "../app/AppData";
@@ -86,9 +87,9 @@ function QuestionBody(props: { view: QuizView; index: number; restart(): void; l
       <h1 ref={headingRef} tabIndex={-1} className={ui.heading}>
         <span className={q.askRow}>
           {isNew(word, roundDay(view.progress)) && <span className={q.newBadge}>NEW</span>}
-          <span>{question.kind === "meaning" ? "이 말, 무슨 뜻일까요?" : "이 뜻, 무슨 말일까요?"}</span>
+          <span>{QUESTION_ASK}</span>
         </span>
-        <span className={`${ui.bubble.said} ${q.promptText[question.kind]}`}>{question.prompt}</span>
+        <span className={`${ui.bubble.said} ${q.promptText}`}>{question.prompt}</span>
       </h1>
       <div className={q.choices} role="group" aria-label="보기">
         {question.choices.map((text, i) => {
@@ -97,7 +98,7 @@ function QuestionBody(props: { view: QuizView; index: number; restart(): void; l
             <button
               key={i}
               type="button"
-              className={`${q.choice[state]} ${q.choiceSize[question.kind]}`}
+              className={q.choice[state]}
               aria-disabled={picked !== null}
               onClick={() => choose(i)}
             >

@@ -1,20 +1,20 @@
-import { match } from "ts-pattern";
 import { shuffled, type Rng } from "./rng";
 import type { Word } from "./types";
 
-export type QuestionKind = "meaning" | "word";
+/** 문제는 늘 단어를 보여 주고 뜻을 고르게 한다. 웹과 앱이 이 글로 묻는다. */
+export const QUESTION_ASK = "이 말, 무슨 뜻일까요?";
 
 export interface Question {
   wordId: string;
-  kind: QuestionKind;
+  /** 보여 주는 단어. */
   prompt: string;
+  /** 고를 뜻들. */
   choices: string[];
   answerIndex: number;
   hasFunnyWrong: boolean;
 }
 
 export interface QuestionOptions {
-  kind: QuestionKind;
   rng: Rng;
   funnyWrong: boolean;
 }
@@ -22,21 +22,8 @@ export interface QuestionOptions {
 const CHOICE_COUNT = 4;
 
 export function makeQuestion(target: Word, pool: Word[], opts: QuestionOptions): Question {
-  const { kind, rng } = opts;
-  const { prompt, answer, textOf, promptOf } = match(kind)
-    .with("meaning", () => ({
-      prompt: target.word,
-      answer: target.meaning,
-      textOf: (w: Word) => w.meaning,
-      promptOf: (w: Word) => w.word,
-    }))
-    .with("word", () => ({
-      prompt: target.meaning,
-      answer: target.word,
-      textOf: (w: Word) => w.word,
-      promptOf: (w: Word) => w.meaning,
-    }))
-    .exhaustive();
+  const { rng } = opts;
+  const answer = target.meaning;
 
   const taken = new Set<string>([answer]);
   const wrong: string[] = [];
@@ -48,7 +35,7 @@ export function makeQuestion(target: Word, pool: Word[], opts: QuestionOptions):
   };
 
   let hasFunnyWrong = false;
-  if (opts.funnyWrong && kind === "meaning") {
+  if (opts.funnyWrong) {
     for (const funny of shuffled(target.funnyWrong ?? [], rng)) {
       if (addWrong(funny)) {
         hasFunnyWrong = true;
@@ -58,12 +45,12 @@ export function makeQuestion(target: Word, pool: Word[], opts: QuestionOptions):
   }
 
   for (const other of shuffled(
-    pool.filter((w) => w.id !== target.id && promptOf(w) !== prompt),
+    pool.filter((w) => w.id !== target.id && w.word !== target.word),
     rng,
   )) {
-    addWrong(textOf(other));
+    addWrong(other.meaning);
   }
 
   const choices = shuffled([answer, ...wrong], rng);
-  return { wordId: target.id, kind, prompt, choices, answerIndex: choices.indexOf(answer), hasFunnyWrong };
+  return { wordId: target.id, prompt: target.word, choices, answerIndex: choices.indexOf(answer), hasFunnyWrong };
 }

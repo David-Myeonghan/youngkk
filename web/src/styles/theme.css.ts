@@ -25,7 +25,6 @@ export const vars = createGlobalTheme(":root", {
     md: "16px",
     lg: "20px",
     xl: "28px",
-    prompt: "clamp(24px, 7vw, 30px)",
     display: "clamp(44px, 15vw, 68px)",
   },
   lineHeight: { tight: "1.12", snug: "1.3", body: "1.55" },

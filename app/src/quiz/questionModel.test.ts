@@ -4,7 +4,6 @@ import { CARD_COPY, REVEAL_MS, cardModel, position, questionModel, segments } fr
 
 const question = (over: Partial<Question> = {}): Question => ({
   wordId: "w1",
-  kind: "meaning",
   prompt: "알잘딱깔센",
   choices: ["가", "나", "다", "라"],
   answerIndex: 2,
@@ -13,11 +12,6 @@ const question = (over: Partial<Question> = {}): Question => ({
 });
 
 describe("questionModel", () => {
-  it("묻는 글은 문제 종류를 따른다 (웹과 같은 글)", () => {
-    expect(questionModel(question({ kind: "meaning" }), null).ask).toBe("이 말, 무슨 뜻일까요?");
-    expect(questionModel(question({ kind: "word" }), null).ask).toBe("이 뜻, 무슨 말일까요?");
-  });
-
   it("고르기 전에는 모두 idle 이고 읽어 줄 글이 없다", () => {
     const model = questionModel(question(), null);
     expect(model.locked).toBe(false);
