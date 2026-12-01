@@ -1,57 +1,70 @@
-# App Review 메모 초안
+# App Review notes (draft)
 
-> TL;DR: 로그인이 없고, 단어가 게시돼 있어야 심사에서 쓸 만하다. 단어 0개 상태로 내면 지침 4.2(웹을 감싼 앱) 위험이 매우 크다. 웹 사이트와 다른 점은 공유창, 진동, 월요일 알림, 오프라인 화면 정도이고, 이 정도로 4.2를 넘길 수 있다는 보장은 없다.
+> TL;DR: The text block below goes into App Store Connect → App Review Information → Notes. It says what the app does natively, where the single web view is, when the ads, the tracking prompt and the notification prompt appear, and how usage records are opt-in. Every sentence was checked against the code on 2026-12-02.
 
-상태: 초안(2026-11-25, AI가 씀). David 확인 전. 아직 심사에 낸 적 없다.
+Status: draft (2026-11-25, written by AI; rewritten 2026-12-02 for the native app). Not yet checked by David. Never submitted.
 
-## App Review 정보 칸에 붙일 글 (제안, 영어/한국어 아무 언어나 받는다. 4000바이트 이내)
+Apple's help page limits Notes to 4000 bytes in any language (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , read 2026-11-25). The block below is plain ASCII apart from the Korean button labels; check the byte count again after any edit (`LC_ALL=C wc -c`).
 
-Apple 도움말: 「Notes: 4000 bytes, any language」(https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , 2026-11-25에 읽음). 한글은 한 글자가 3바이트라 1300자 안쪽으로 쓴다.
+## Text for the Notes field
 
 ```
-[로그인] 로그인이 없습니다. 앱을 열면 바로 홈 화면이 나오고 「시작」으로 퀴즈를 풀 수 있습니다. 데모 계정이 없습니다.
+NO ACCOUNT. The app has no sign-in and no accounts. It opens on the Home screen. Tap "시작" (Start) to play. No demo account is needed.
 
-[앱이 하는 일] 요즘 10~20대 신조어 뜻을 고르는 10문제 퀴즈입니다. 퀴즈 화면은 웹으로 만들어 앱 안 웹뷰에서 열고, 아래 기능은 앱이 기기 기능으로 처리합니다.
-1. 공유: 결과 화면의 공유 버튼이 기기 기본 공유창을 엽니다(앱이 처리).
-2. 진동: 답을 고르면 정답/오답에 따라 다른 진동이 납니다(앱이 처리).
-3. 월요일 알림: 결과 화면에서 「월요일에 알려 줄까요?」를 누르면 알림 권한을 묻고, 매주 월요일 오전 9시쯤(안드로이드는 한 시간까지 늦을 수 있습니다)에 기기 안에서 알림 하나를 예약합니다. 푸시 서버와 푸시 토큰은 쓰지 않습니다.
-4. 오프라인 화면: 연결이 끊기면 앱이 자체 화면(「연결 후 다시」)과 「다시」 버튼을 보여 줍니다.
+WHAT THE APP DOES. A quiz about Korean slang. All quiz screens are native screens, not web pages:
+- Home: start a 10-question round, resume an unfinished round, or replay the words you got wrong ("틀린 단어 다시 풀기").
+- Question: a slang word and four meanings. Answering gives haptic feedback.
+- Word card: after each answer, the meaning, examples and origin.
+- Result: score and a one-line message, Share (the system share sheet), "한 판 더" (play again), "처음으로" (home), the list of this round's words, and the Monday reminder row.
+- Wordbook tab ("단어장", bottom bar): every word answered so far, with filters All / Wrong / Favorites, a star to keep a word, and a replay of wrong words.
+- Settings (gear at the top right of Home): privacy policy, contact, the usage-records switch, the Monday reminder, app version.
+The words are bundled in the app, so a full round works without a network connection.
 
-[확인 방법] 알림은 처음 누를 때만 권한 창이 뜹니다. 권한을 거절해도 퀴즈는 모두 쓸 수 있습니다.
+ONE WEB VIEW. "더 보기" (More) on a word card or a word's detail screen opens the "단어 이야기" (word story) screen. It shows that word's page from our own website (meaning, examples, origin, source links) under a native header with a Back button. It is the only web view. Links to other sites open in the device browser. Links to other pages of our site close the screen.
 
-[데이터] 이름, 이메일, 전화번호를 받지 않습니다. 개인정보 처리방침: <처리방침 URL>. 앱 안에서는 홈 화면 아래의 「개인정보 처리방침」을 누르면 열립니다(「← 뭔말이야로 돌아가기」로 홈에 돌아옵니다).
+ADS. One AdMob banner, fixed at the bottom of the Result screen. No other screen has ads. No interstitial or app-open ads.
+
+TRACKING PROMPT. On launch, after the Home screen has appeared, the app requests Google's consent information (a consent form shows only where the law requires it). Then, if the user has not answered before (and, where consent is required, the user allowed storage on the device), iOS shows the App Tracking Transparency prompt. The app has no pre-prompt screen of its own. If tracking is not allowed, the app requests non-personalized ads only and every feature works the same.
+
+USAGE RECORDS (OPT-IN). After the tracking step, Home shows a card asking whether to send usage records (which screen was opened, whether an answer was right). Records are sent only after the user taps "보내기" (Send). "안 보내기" (Don't send) sends nothing. The choice can be changed at any time in Settings ("사용 기록 보내기").
+
+NOTIFICATIONS. Permission is asked only when the user taps "월요일에 알려 줄까요?" (Remind me on Mondays?) on the Result screen or in Settings. The app then schedules one local notification for every Monday around 9:00 AM. No push server and no push token are used. If the user declines, every quiz feature still works.
+
+HOW TO REACH EVERYTHING. Home → "시작" → answer 10 questions → Result (banner, Share, reminder) → tap a word in the list → "더 보기" for the web view. "단어장" in the bottom bar for the wordbook. The gear on Home for Settings.
+
+PRIVACY POLICY: https://mwonmal.mydav.dev/privacy/ (in the app: Settings → "개인정보 처리방침", and the link on the Home card; both open the device browser).
+
+CONTACT: support@mydav.dev
 ```
 
-「David가 적는다」: `<처리방침 URL>`, App Review 연락처(이름, 이메일, 전화번호).
-광고 줄(제안): 「앱을 처음 켜면 홈 화면 위에 추적 허용 창이 한 번 뜹니다. 광고는 결과 화면 맨 아래의 배너 하나뿐입니다. 추적을 허용하지 않아도 앱은 똑같이 씁니다.」 앱의 광고는 원격 설정과 상관없이 늘 켜져 있다(`config/remote/ko-KR.json`의 `features.ads`는 웹 쪽 값이고 앱은 읽지 않는다).
+## Where each sentence comes from
 
-## 지침 4.2 위험, 솔직히
+- Native screens and tabs: `app/src/screens/`, `app/src/navigation/RootNavigator.tsx` (tabs "퀴즈" and "단어장").
+- Home buttons and replay: `app/src/quiz/homeModel.ts`, `app/src/quiz/review.ts`.
+- Haptics: `app/src/screens/QuestionScreen.tsx` (`answerHaptic`).
+- Result buttons: `app/src/quiz/resultModel.ts` (`RESULT_ACTIONS`). Share only on 10-question rounds; a smaller replay round has no Share button.
+- Bundled words, no network needed: `app/README.md` 「켤 때」, `app/src/words/source.ts`. Seen on the simulator with the server stopped (`docs/device-checklist.md` D51).
+- Web view: `app/src/screens/WordStoryScreen.tsx`, `app/src/story/gate.ts`.
+- No pre-prompt: the app shows no screen of its own before the system prompt (`app/src/adsConsent.ts`). With the owner's AdMob ids (simulator, 2026-12-02) only the system prompt appeared, without Google's explainer message (`docs/device-checklist.md` D61). Whether that message shows is set in the AdMob account, not in the code. With Google's sample app id, Google's explainer ("Continue") does appear, so the simulator flows answer it.
+- Banner: `app/src/ui/ResultBanner.tsx`. Launch order: `app/src/ads/launch.ts`. Non-personalized when tracking is denied: `requestNonPersonalizedAdsOnly` in `ResultBanner.tsx`.
+- Usage-record card and switch: `app/src/ui/ConsentCard.tsx`, `app/src/consent/usage.ts`, `app/src/usage/telemetry.ts`. The card text is 「사용 기록을 보내서 문제를 고르는 데 써도 될까요?」 / 「어느 화면을 열었는지와 문제를 맞혔는지만 보내요. 이름 · 연락처 · 위치는 없어요.」 (`app/src/quiz/homeModel.ts`).
+- Reminder: `app/src/reminder/model.ts`, `app/src/notify.ts`.
+- Privacy link: `app/src/settings/model.ts` (`privacyUrl`, opened with `openExternal`).
+- Contact: `tools/support/contact.ts` (`support@mydav.dev`, the same address the support page `/support/` shows).
 
-Apple 지침 4.2 최소 기능: 「Your app should include features, content, and UI that elevate it beyond a repackaged website.」 4.2.2는 「웹 클리핑, 링크 모음」 같은 앱을 막는다(https://developer.apple.com/app-store/review/guidelines/ , 2026-11-25에 읽음).
+## Guideline 4.2 (minimum functionality), honestly
 
-이 앱은 화면 거의 전부가 웹이다. 사이트를 감싼 앱으로 보일 위험이 실제로 있다. 심사관이 어떻게 판단할지는 이 저장소에서 알 수 없다. 거절 사례를 확인한 적도 없다.
+Apple guideline 4.2: "Your app should include features, content, and UI that elevate it beyond a repackaged website." (https://developer.apple.com/app-store/review/guidelines/ , read 2026-11-25).
 
-### 위험을 줄이는 것 (사실만)
+The app no longer wraps the web quiz. The round, wordbook, replay and settings are native screens, and the single web view is a secondary screen behind "더 보기" ([ADR 0009](../adr/0009-native-core-flow.md)). How the reviewer will judge it is not known until review.
 
-- 공유가 기기 기본 공유창으로 열린다(`app/src/nativeHost.ts`).
-- 진동 피드백이 있다.
-- 매주 월요일 로컬 알림을 걸 수 있다. 푸시가 아니다.
-- 연결이 끊기면 앱 자체 오프라인 화면이 뜬다.
-- 앱은 자기 웹 주소 안에서만 열고, 다른 주소는 기기 브라우저로 보낸다.
-- 퀴즈는 링크 모음도 광고 모음도 아니다. 실제로 풀 수 있는 게임이다.
+Things that still raise the risk:
 
-### 위험을 키우는 것
+- On 2026-12-02 the production server had 0 published words. The app plays from its bundled words, but a store build needs at least 100 bundled words (`app/src/releaseCheck.ts`, `MIN_STORE_WORDS`), and staging had 86. The store build stops until this is met (`docs/release.md` step 3).
+- The word story screen loads the live word page. If a bundled word is later retired on the server, its page is a 404 and the screen shows 「이야기를 열지 못했어요」 ("Couldn't open the story") with a retry button (`app/src/story/model.ts`).
 
-- 위 네 기능이 없어도 웹만으로 되는 퀴즈다. 심사관이 「이건 웹사이트」라고 볼 수 있다.
-- 게시된 단어가 0개면 앱이 「아직 단어가 없어요」만 보여 준다. 이 상태로 내면 거절 가능성이 매우 높다. 단어를 먼저 게시한다(`docs/release.md` 3단계).
-- Apple 지침 5.1.1(i)은 처리방침 링크를 「App Store Connect 메타데이터와 앱 안 쉽게 닿는 곳」 양쪽에 요구한다(위 지침 페이지). 앱 안에서는 홈 화면의 「개인정보 처리방침」 링크(웹뷰 안에서 `/privacy/`가 열린다)로 닿는다. 쉽게 닿는 위치인지는 심사관이 판단한다. 실기기에서 열려 본 적은 없다(`docs/device-checklist.md` D47).
+## David fills in
 
-### 거절되면
-
-`docs/adr/0001-webview-shell-app.md`의 기록대로 판 구성과 채점(`quiz-core/`)은 화면과 분리돼 있어서, 퀴즈 화면만 네이티브로 옮길 수 있다. 거절 답을 받으면 거절 사유 원문을 `docs/decisions.md`에 적고 다음 길을 정한다.
-
-## David가 적는다
-
-- 연락처, 처리방침 URL.
-- 단어 게시 뒤의 최종 문구.
-- 거절 답을 받았을 때의 판단.
+- App Review contact (name, e-mail, phone with country code such as `+82`).
+- Final check of the text above after the words are published.
+- What to do if the app is rejected. Copy the rejection text into `docs/decisions.md`.

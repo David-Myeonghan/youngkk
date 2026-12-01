@@ -148,7 +148,7 @@
 
 광고(결과 화면 배너 하나)는 늘 빌드에 들어 있다(`app/README.md`의 「광고」). 아이디를 비우면 Google 시험용 아이디로 빌드되고, 스토어 빌드(`production`)는 시험용 아이디가 남으면 멈춘다. 그래서 `preview`까지는 아이디 없이 돌려 보고, `production` 앞에 진짜 아이디를 넣는다.
 
-1. 「사람」 AdMob에서 iOS 앱과 배너 단위를 만든다. 계정에 결제 정보를 넣어 확인을 끝내고, 개인정보 및 메시지에서 GDPR 메시지를 켠다(추적 창 앞의 IDFA 설명 화면은 켜지 않는다).
+1. 「사람」 AdMob에서 iOS 앱과 배너 단위를 만든다. 계정에 결제 정보를 넣어 확인을 끝내고, 개인정보 및 메시지에서 GDPR 메시지를 켠다(추적 창 앞의 IDFA 설명 화면은 켜지 않는다). 2026-12-02에 진짜 아이디로 만든 시뮬레이터 빌드에서는 그 설명 화면 없이 시스템 추적 창만 떴다(`docs/device-checklist.md` D61).
 2. `eas.json`의 `production` `env`에 `ADMOB_IOS_APP_ID`(`ca-app-pub-…~…`)와 `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`(`ca-app-pub-…/…`)를 적는다(`eas build`가 읽는다). 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 적는다(클라우드 빌드가 `EAS_BUILD_PLATFORM=android`이면 지킴이 이 둘을 본다). `eas submit`도 같은 설정을 읽지만 프로필의 `env`는 읽지 않으므로, 8단계 3번 명령에는 iOS 두 값을, 9단계 2번 명령에는 `EAS_BUILD_PLATFORM=android`와 안드로이드 두 값을 앞에 붙여 두었다.
 3. 진짜 아이디로 만든 빌드를 우리가 돌려 볼 때는 그 기기를 AdMob의 시험 기기로 등록한다. 자기 광고를 누르면 계정이 무효 활동으로 걸린다.
 4. `docs/store/app-privacy.md`의 표로 양식을 낸다.
