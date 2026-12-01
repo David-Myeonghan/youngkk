@@ -48,7 +48,7 @@ describe("문서와 웹 페이지가 어긋나지 않는다", () => {
     expect(html).toContain("prefers-color-scheme:dark");
   });
 
-  it("웹 페이지는 위와 아래에 돌아가기 링크가 있고, 문서 사본에는 없다 (앱 웹뷰에는 뒤로 갈 길이 이것뿐이다)", () => {
+  it("웹 페이지는 제목 위와 맨 아래에 홈(/)으로 돌아가는 링크가 있고, 문서 사본에는 없다", () => {
     const html = renderHtml(policy("X"));
     expect(html.match(/<a href="\/">← 뭔말이야로 돌아가기<\/a>/g)).toHaveLength(2);
     expect(html.indexOf("돌아가기")).toBeLessThan(html.indexOf("<h1>"));
@@ -119,6 +119,22 @@ describe("방침이 코드와 맞는다", () => {
       .split("\n")
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
     for (const f of files) expect(read(f)).not.toMatch(/document\.cookie/);
+  });
+
+  it("앱의 사용 기록은 고른 사람에게서만, 끄는 곳은 설정의 스위치다 (app/src/usage · consent)", () => {
+    expect(text).toContain("앱은 「보내기」를 고른 경우에만 보낸다");
+    expect(text).toContain("설정의 「사용 기록 보내기」 스위치");
+  });
+
+  it("광고 사업자 Google 과 광고 SDK 가 모으는 것을 적었다 (app/src/ui/ResultBanner.tsx)", () => {
+    expect(text).toContain("Google AdMob");
+    expect(text).toContain("Google Mobile Ads SDK");
+    expect(text).toContain("추적 허용 창");
+  });
+
+  it("「단어 이야기」 화면과 웹의 단어 페이지는 사용 기록을 보내지 않는다고 적었다 (web/app/w/[id], web/e2e/word.spec.ts)", () => {
+    expect(text).toContain("「단어 이야기」 화면");
+    expect(text).toMatch(/단어 페이지\(\/w\/<아이디>\)는 「보내기」를 골랐는지와 상관없이 사용 기록을 보내지 않는다/);
   });
 
   it("쓰는 곳 · 연령 · 문의처 절이 있다", () => {

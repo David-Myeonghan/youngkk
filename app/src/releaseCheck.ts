@@ -91,6 +91,19 @@ function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
   );
 }
 
+/**
+ * 빌드 설정에서 고칠 것을 모두 모은다. `app.config.ts` 가 설정을 읽을 때마다 부르므로, `eas build` 가 내 컴퓨터에서
+ * 설정을 읽는 순간과 클라우드 빌드 서버에서 다시 읽는 순간 모두 여기서 멈춘다.
+ *
+ * - 프로필 없음 · `development`: 아무것도 보지 않는다(시뮬레이터 · Maestro 는 자리표시 식별자와 `http://localhost` 를 쓴다).
+ * - `preview`: 식별자가 자리표시가 아닌지, 웹 주소가 앱이 읽을 수 있는 `https://` 주소인지.
+ * - 그 밖의 이름(`production` 등, 스토어 빌드): 위 둘에 더해 식별자 모양, 웹 주소가 주인의 도메인인지
+ *   (`localhost` · IP · 점 없는 이름 · `*.workers.dev` 가 아닌지), `EAS_PROJECT_ID`, 개인정보 문의처,
+ *   꾸러미 단어가 `MIN_STORE_WORDS` 개 이상인지(파일은 빌드 전에 `npm run words -w app -- --min 100` 으로 만든다),
+ *   대상 OS(기본 iOS, `EAS_BUILD_PLATFORM=android` 면 안드로이드)의 광고 아이디 둘이 Google 시험용 · 빈 값이 아닌지.
+ *
+ * 광고 아이디의 모양이 틀린 것은 프로필과 상관없이 `resolveAdsConfig` 가 먼저 던진다.
+ */
 export function releaseProblems(input: ReleaseInput): string[] {
   const level = levelOf(input.profile);
   if (level === "none") return [];

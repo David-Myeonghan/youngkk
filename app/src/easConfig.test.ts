@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PLACEHOLDER_IDENTIFIER, isValidIdentifier } from "./releaseCheck";
+
+/** 2026-12-01 주인이 정한 앱 식별자. 스토어에 올린 뒤에는 바꿀 수 없다. */
+const STORE_IDENTIFIER = "dev.mydav.mwonmal";
 
 interface Profile {
   distribution?: string;
@@ -40,6 +44,15 @@ describe("eas.json 모양", () => {
 
   it("프로필마다 APP_PROFILE 이 자기 이름이다 (복사해 두고 안 바꾸면 빨개진다)", () => {
     for (const [name, profile] of Object.entries(eas.build)) expect(profile.env?.APP_PROFILE).toBe(name);
+  });
+
+  it("preview · production 은 주인이 정한 식별자를 쓰고, development 는 자리표시 그대로다 (시뮬레이터 · Maestro 는 자리표시 식별자를 연다)", () => {
+    for (const name of ["preview", "production"]) {
+      expect(eas.build[name].env?.APP_IDENTIFIER).toBe(STORE_IDENTIFIER);
+    }
+    expect(isValidIdentifier(STORE_IDENTIFIER)).toBe(true);
+    expect(STORE_IDENTIFIER).not.toBe(PLACEHOLDER_IDENTIFIER);
+    expect(eas.build.development.env?.APP_IDENTIFIER).toBeUndefined();
   });
 
   it("env 에는 허용한 이름만, 비밀처럼 보이는 값은 없다", () => {
