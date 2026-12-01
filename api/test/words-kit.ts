@@ -4,7 +4,7 @@ import type { Word, WordStatus } from "../../registry/word-rules";
 
 export { sampleWord } from "../../registry/testkit";
 
-export const BASE = "https://yeongkk.test";
+export const BASE = "https://youngkk.test";
 
 type AdminInit = { method?: string; body?: unknown; rawBody?: string; auth?: string | null; origin?: string };
 

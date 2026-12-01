@@ -2,7 +2,7 @@
 # → 홈 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 틀린 단어 수만큼의 판 → 끝내면 홈.
 # 이어서 설정(문의 주소, 메일 앱이 없는 시뮬레이터에서 눌러도 그대로)과 뒤로.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/wordbook.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
-appId: app.example.yeongkk
+appId: app.example.youngkk
 ---
 # Maestro 는 따로 적지 않으면 추적 허용까지 미리 허용한다. 새로 깐 앱처럼 추적 창이 뜨게 그 값을 비우고, 창에 먼저 답한다.
 # 사용 기록 카드는 그 뒤에 나타난다.

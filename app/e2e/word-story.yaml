@@ -2,7 +2,7 @@
 # → 가장자리 밀기로도 돌아온다 → 판을 끝까지 → 결과의 단어 상세에서도 「더 보기」 → 뒤로 → 단어 상세.
 # 꾸러미 단어와 같은 단어를 주는 웹 서버가 EXPO_PUBLIC_WEB_URL 에 떠 있어야 한다(README 「시뮬레이터에서 돌려 보기」).
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/word-story.yaml` 로 돌린다.
-appId: app.example.yeongkk
+appId: app.example.youngkk
 ---
 # Maestro 는 따로 적지 않으면 추적 허용까지 미리 허용한다. 새로 깐 앱처럼 추적 창이 뜨게 그 값을 비우고, 창에 먼저 답한다.
 # 사용 기록 카드는 그 뒤에 나타난다.

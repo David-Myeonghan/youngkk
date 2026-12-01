@@ -64,7 +64,7 @@ describe("production: 한 규칙씩", () => {
     "https://[::1]",
     "https://x.workers.dev:8443",
     "https://x.workers.dev",
-    "https://yeongkk.my-account.workers.dev/",
+    "https://youngkk.my-account.workers.dev/",
     "https://intranet",
     "quiz.example.com",
   ])("스토어 빌드가 가리키면 안 되는 주소: %s", (webUrl) => {
@@ -255,7 +255,7 @@ describe("프로필별 차이", () => {
         platform: undefined,
         ads: SAMPLE_ADS,
         identifier: "kr.mynmal.app",
-        webUrl: "https://yeongkk.me.workers.dev",
+        webUrl: "https://youngkk.me.workers.dev",
         projectId: undefined,
         privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
         bundledWordCount: null,

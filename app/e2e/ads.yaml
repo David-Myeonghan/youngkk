@@ -2,7 +2,7 @@
 # → 「안 보내기」 → 한 판 → 결과 맨 아래에 Google 시험 배너가 뜨거나 자리가 접혀 있다(빈 상자 · 오류 글 없음) → 「한 판 더」를 누를 수 있다.
 # Google 시험용 앱 아이디에는 추적 창 앞에 Google 설명 화면(「Continue」)이 붙어 있어서 그것도 누른다.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/ads.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
-appId: app.example.yeongkk
+appId: app.example.youngkk
 ---
 # Maestro 는 launchApp 때 기본으로 모든 권한(추적 허용 포함)을 미리 허용한다. 이 흐름은 추적 창 자체를 보므로 그 값을 비운다.
 - launchApp:

@@ -8,7 +8,7 @@ const handler = (now = NOW) => createHandler(routes, () => now);
 
 const post = (body: unknown, headers: Record<string, string> = {}, now = NOW) =>
   handler(now).fetch(
-    new Request("https://yeongkk.test/api/events", {
+    new Request("https://youngkk.test/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers },
       body: typeof body === "string" ? body : JSON.stringify(body),
@@ -182,7 +182,7 @@ describe("POST /api/events", () => {
   });
 
   it("GET 은 405", async () => {
-    const res = await handler().fetch(new Request("https://yeongkk.test/api/events"), env, ctx);
+    const res = await handler().fetch(new Request("https://youngkk.test/api/events"), env, ctx);
     expect(res.status).toBe(405);
   });
 });

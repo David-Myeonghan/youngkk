@@ -4,7 +4,7 @@ import { NotEnabledError, notEnabledProvider } from "./ask";
 
 const post = (body: unknown) =>
   exports.default.fetch(
-    new Request("https://yeongkk.test/api/ask", {
+    new Request("https://youngkk.test/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: typeof body === "string" ? body : JSON.stringify(body),
@@ -34,7 +34,7 @@ describe("POST /api/ask", () => {
   });
 
   it("GET 은 405", async () => {
-    const res = await exports.default.fetch(new Request("https://yeongkk.test/api/ask"));
+    const res = await exports.default.fetch(new Request("https://youngkk.test/api/ask"));
     expect(res.status).toBe(405);
   });
 });

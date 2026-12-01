@@ -11,7 +11,7 @@ import { createAdminClient, type AdminClient } from "./client";
 export interface CliDeps {
   fetch: typeof fetch;
   env: Readonly<Record<string, string | undefined>>;
-  /** 기본 토큰 파일(~/.config/yeongkk/admin-token)을 찾을 집 폴더. */
+  /** 기본 토큰 파일(~/.config/youngkk/admin-token)을 찾을 집 폴더. */
   home: string;
   readText(path: string): Promise<string>;
   now(): number;
@@ -37,7 +37,7 @@ export const USAGE = [
   "옵션",
   `  --locale <로케일>         list · publish · retire 의 로케일(기본 ${LOCALE}). add 는 단어마다 적힌 locale 을 쓴다.`,
   "  --base <주소>             서버 주소. 없으면 환경 변수 YK_BASE. https:// 만 받는다(로컬은 http://localhost · http://127.0.0.1).",
-  "  --token-file <파일>       관리 토큰 파일. 없으면 환경 변수 YK_ADMIN_TOKEN, 그것도 없으면 ~/.config/yeongkk/admin-token.",
+  "  --token-file <파일>       관리 토큰 파일. 없으면 환경 변수 YK_ADMIN_TOKEN, 그것도 없으면 ~/.config/youngkk/admin-token.",
   "  -h, --help                이 사용법.",
   "  값을 받는 옵션은 --옵션=값 으로도 쓴다.",
   "",
@@ -134,7 +134,7 @@ async function configure(flags: Flags, deps: CliDeps): Promise<Config> {
   let token: string;
   if (flags.tokenFile === undefined && envToken !== undefined && envToken !== "") token = envToken.trim();
   else {
-    const tokenFile = flags.tokenFile ?? `${deps.home}/.config/yeongkk/admin-token`;
+    const tokenFile = flags.tokenFile ?? `${deps.home}/.config/youngkk/admin-token`;
     try {
       token = (await deps.readText(tokenFile)).trim();
     } catch {

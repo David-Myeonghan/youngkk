@@ -43,12 +43,12 @@ APP_PROFILE=development EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev xcodebuild
   -configuration Release -sdk iphonesimulator -destination 'id=<시뮬레이터 UDID>' -derivedDataPath <빌드 폴더> build
 xcrun simctl boot <시뮬레이터 UDID>
 xcrun simctl install <시뮬레이터 UDID> <빌드 폴더>/Build/Products/Release-iphonesimulator/app.app
-xcrun simctl launch <시뮬레이터 UDID> app.example.yeongkk
+xcrun simctl launch <시뮬레이터 UDID> app.example.youngkk
 ```
 
 `expo prebuild`가 `pod install`까지 한다. `app/ios`와 빌드 폴더는 저장소에 넣지 않는다. 번들 단계가 `EXPO_PUBLIC_WEB_URL`을 읽으므로 `xcodebuild`에도 같은 값을 준다.
 
-광고 · 추적 허용 모듈은 네이티브 코드라, 이 둘이 처음 들어가는 빌드나 플러그인 설정을 바꾼 뒤에는 `expo prebuild --clean`으로 다시 만든다. 추적 허용 창을 다시 보려면 앱을 지우는 것만으로는 모자랄 수 있다. `xcrun simctl privacy <UDID> reset all app.example.yeongkk`로 그 앱의 권한 기록도 지운다. Maestro의 `launchApp`은 따로 적지 않으면 추적 허용까지 모든 권한을 미리 허용한다. 그래서 흐름들은 처음 켤 때 `permissions: { userTracking: unset }`으로 그 값을 비워 새로 깐 앱처럼 추적 창이 뜨게 한다.
+광고 · 추적 허용 모듈은 네이티브 코드라, 이 둘이 처음 들어가는 빌드나 플러그인 설정을 바꾼 뒤에는 `expo prebuild --clean`으로 다시 만든다. 추적 허용 창을 다시 보려면 앱을 지우는 것만으로는 모자랄 수 있다. `xcrun simctl privacy <UDID> reset all app.example.youngkk`로 그 앱의 권한 기록도 지운다. Maestro의 `launchApp`은 따로 적지 않으면 추적 허용까지 모든 권한을 미리 허용한다. 그래서 흐름들은 처음 켤 때 `permissions: { userTracking: unset }`으로 그 값을 비워 새로 깐 앱처럼 추적 창이 뜨게 한다.
 
 한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)과 단어장 흐름(처음 켠 단어장은 빈 안내 → 「시작」으로 한 판 → 결과의 단어를 열고 돌아오기 → 홈에 「틀린 단어 다시 풀기 (n)」 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 n문제 판 → 끝내면 홈 → 설정의 문의 주소)은 Maestro로 돌린다.
 
@@ -56,7 +56,7 @@ xcrun simctl launch <시뮬레이터 UDID> app.example.yeongkk
 
 ```
 npm run build && cp dist/config.*.json web/public/
-cd web && npm run cf:build && npx wrangler d1 migrations apply yeongkk --local
+cd web && npm run cf:build && npx wrangler d1 migrations apply youngkk --local
 npx opennextjs-cloudflare preview --port <포트> --var STATS_TOKEN:e2e-token --var ADMIN_TOKEN:e2e-admin --var SITE_ORIGIN:http://localhost:<포트> &
 cd ..
 YK_BASE=http://localhost:<포트> YK_ADMIN_TOKEN=e2e-admin npm run word -- add <단어 JSON…>
@@ -180,7 +180,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 설정(`app.config.ts`)이 읽는 값은 환경 변수다. 값은 프로필의 `env`(`eas.json`, 비밀이 아니다)에 적는다.
 
-- `APP_IDENTIFIER` iOS 번들 아이디와 안드로이드 패키지 이름. 이 한 곳에서만 정한다. `eas.json`의 `preview`와 `production`에 `dev.mydav.mwonmal`(2026-12-01 정함)이 들어 있다. `development`와 프로필 없음은 비워 두어 자리표시 `app.example.yeongkk`다. 시뮬레이터 빌드와 Maestro 흐름(`appId`)이 이 자리표시를 쓴다.
+- `APP_IDENTIFIER` iOS 번들 아이디와 안드로이드 패키지 이름. 이 한 곳에서만 정한다. `eas.json`의 `preview`와 `production`에 `dev.mydav.mwonmal`(2026-12-01 정함)이 들어 있다. `development`와 프로필 없음은 비워 두어 자리표시 `app.example.youngkk`다. 시뮬레이터 빌드와 Maestro 흐름(`appId`)이 이 자리표시를 쓴다.
 - `EXPO_PUBLIC_WEB_URL` 앱이 여는 웹 주소. `eas.json`의 `preview`와 `production`에 `https://mwonmal.mydav.dev`가 적혀 있다.
 - `EAS_PROJECT_ID` `eas init`이 알려 주는 UUID. 있으면 `extra.eas.projectId`로 들어간다. 앱 설정이 코드라서 `eas init`은 파일에 자동으로 못 쓴다.
 - `APP_PROFILE` 프로필 이름. `eas.json`이 프로필마다 준다. 클라우드 빌드 서버는 `EAS_BUILD_PROFILE`을 직접 준다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필 `env`가 합쳐지므로 이 값으로 같은 검사가 돈다. `eas submit`은 프로필 `env`를 읽지 않는다(eas-cli 27.11.0 소스를 읽었고 돌려 보지는 않았다). 제출할 때는 명령 앞에 변수를 직접 붙인다(`../docs/release.md` 8단계 3번). 이 README의 명령 중 `eas`를 돌려 본 것은 하나도 없다.

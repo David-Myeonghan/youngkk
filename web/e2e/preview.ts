@@ -21,7 +21,7 @@ export function previewCommand(port: number): string {
     "cp ../dist/config.*.json public/",
     "npm run cf:build",
     "npx tsx smoke/noindex-assets.ts .open-next/assets/_headers",
-    "npx wrangler d1 migrations apply yeongkk --local",
+    "npx wrangler d1 migrations apply youngkk --local",
     `npx opennextjs-cloudflare preview --port ${port} --var STATS_TOKEN:${PREVIEW_STATS_TOKEN} --var ADMIN_TOKEN:${PREVIEW_ADMIN_TOKEN} --var SITE_ORIGIN:http://localhost:${port} --var NOINDEX:1`,
   ].join(" && ");
 }

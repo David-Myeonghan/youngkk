@@ -3,7 +3,7 @@ import { BridgeError, PROTOCOL_VERSION } from "./protocol";
 import { share } from "./share";
 import { createWebBridge } from "./web";
 
-const card = { title: "영크크", text: "10점", url: "https://yeongkk.example/r/1" };
+const card = { title: "영크크", text: "10점", url: "https://youngkk.example/r/1" };
 const info = { protocol: PROTOCOL_VERSION, appVersion: "1.0.0", platform: "ios", capabilities: { share: 1 } };
 const browser = () => createWebBridge({});
 const failing = (name = "Error") => vi.fn(async () => { throw Object.assign(new Error("x"), { name }); });

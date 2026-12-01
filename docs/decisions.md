@@ -43,6 +43,7 @@
 | 11-30 | 실서버는 `mwonmal.mydav.dev`, staging은 `mwonmal-staging.mydav.dev`에 둔다. 웹과 API는 각 도메인 한 출처에서 나간다. 바깥 도메인 `mydav.dev` 자체는 쓰지 않고 비워 둔다. 두 Worker 모두 `workers_dev: false`이고 도메인은 `web/wrangler.jsonc`의 `routes`(`custom_domain: true`)로 배포가 붙인다. 11-29 줄의 「도메인은 대시보드에서 직접 붙인다」를 뒤집는다. staging은 모든 응답에 `X-Robots-Tag: noindex, nofollow`를 단다 | staging을 `workers.dev` 주소로 두기, 도메인을 대시보드에서 손으로 붙이기 | 배포용 토큰으로 커스텀 도메인이 붙는 것을 staging 실행으로 확인했다(DNS · 인증서가 몇 초 만에 준비됨). 주소가 설정 한 곳에 있어 확인 단계가 그것을 읽는다. `workers.dev` 주소에는 계정 하위 도메인이 들어 있어 로그에서 뽑아 가리는 단계가 필요했는데, 그 단계가 없어진다 |
 | 11-30 | 문제는 언제나 단어를 보여 주고 뜻을 고르게 한다. 뜻을 보여 주고 단어를 고르는 문제를 없앴다. 사용 기록의 `question_answered`에서 문제 종류(`kind`) 속성도 뺐다(이미 쌓인 기록에는 남는다) | 문제마다 「뜻 고르기」와 「단어 고르기」를 반반 섞기 | 이 앱은 들은 말이 무슨 뜻인지 알려 주는 앱이다. 단어를 먼저 보여 줘야 그 단어의 웃긴 오답(뜻으로만 있다)이 모든 문제에 들어간다 |
 | 12-01 | 앱 식별자(iOS 번들 아이디 · 안드로이드 패키지 이름)는 `dev.mydav.mwonmal`이다. `app/eas.json`의 `preview` · `production`에 넣었다. 개발 · 시뮬레이터 빌드는 자리표시 `app.example.yeongkk`를 그대로 쓴다 | (David가 적는다) | (David가 적는다). 스토어에 올린 뒤에는 바꿀 수 없다 |
+| 12-02 | 코드 · Worker · DB 이름을 저장소 이름과 같은 `youngkk`로 맞춘다. 11-22 줄의 「코드 안 이름 `yeongkk`는 그대로 둔다」를 뒤집는다. 실서버 D1은 새로 만든 `youngkk`(옛 DB의 내용을 옮김), staging D1은 `youngkk-staging`, 개발 · 시뮬레이터 빌드의 자리표시 식별자는 `app.example.youngkk`다. 앱 식별자 `dev.mydav.mwonmal`과 두 도메인은 그대로다 | 저장소 이름만 `youngkk`, 코드 안 이름은 `yeongkk`로 두기 | (David가 적는다) |
 
 ## 아직 안 정한 것
 

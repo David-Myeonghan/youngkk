@@ -7,7 +7,7 @@ const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as Execut
 
 const get = (query: string, auth: string | null = "Bearer test-token") =>
   exports.default.fetch(
-    new Request(`https://yeongkk.test/api/stats${query}`, { headers: auth === null ? {} : { Authorization: auth } }),
+    new Request(`https://youngkk.test/api/stats${query}`, { headers: auth === null ? {} : { Authorization: auth } }),
   );
 
 const seed = (
@@ -48,7 +48,7 @@ describe("GET /api/stats 인증", () => {
       const handler = createHandler(routes);
       for (const auth of ["Bearer ", "Bearer", "Bearer undefined", "Bearer test-token"]) {
         const res = await handler.fetch(
-          new Request(`https://yeongkk.test/api/stats?from=${D1}&to=${D3}`, { headers: { Authorization: auth } }),
+          new Request(`https://youngkk.test/api/stats?from=${D1}&to=${D3}`, { headers: { Authorization: auth } }),
           { ...env, STATS_TOKEN } as unknown as Env,
           ctx,
         );
@@ -245,7 +245,7 @@ describe("GET /api/stats 집계", () => {
   });
 
   it("POST 는 405", async () => {
-    const res = await exports.default.fetch(new Request("https://yeongkk.test/api/stats", { method: "POST" }));
+    const res = await exports.default.fetch(new Request("https://youngkk.test/api/stats", { method: "POST" }));
     expect(res.status).toBe(405);
   });
 });

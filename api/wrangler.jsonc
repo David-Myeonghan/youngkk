@@ -1,13 +1,13 @@
 // 테스트 전용. 배포 설정은 web/wrangler.jsonc
 {
-  "name": "yeongkk-api-test",
+  "name": "youngkk-api-test",
   "main": "./src/index.ts",
   "compatibility_date": "2026-11-22",
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "yeongkk",
-      "database_id": "ac108b66-adf1-4095-b7c8-20c7a4708118",
+      "database_name": "youngkk",
+      "database_id": "27a3f68b-bbec-4748-9cea-cd54a56ead09",
       "migrations_dir": "migrations"
     }
   ],

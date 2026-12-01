@@ -2,7 +2,7 @@ import { PRIVACY_CONTACT_PLACEHOLDER, isPlaceholderContact } from "../../tools/p
 import { present, testIdsLeft, type AdsConfig, type AdsPlatform } from "./adsConfig.ts";
 import { originOf } from "./navigation.ts";
 
-export const PLACEHOLDER_IDENTIFIER = "app.example.yeongkk";
+export const PLACEHOLDER_IDENTIFIER = "app.example.youngkk";
 
 /** 스토어 빌드에 든 단어가 이보다 적으면 첫 실행이 연결 없이 몇 판 만에 같은 단어를 되풀이한다. */
 export const MIN_STORE_WORDS = 100;
