@@ -4,7 +4,7 @@
 
 Status: draft (2026-11-25, written by AI; rewritten 2026-12-02 for the native app). Not yet checked by David. Never submitted.
 
-Apple's help page limits Notes to 4000 bytes in any language (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , read 2026-11-25). The block below is plain ASCII apart from the Korean button labels; check the byte count again after any edit (`LC_ALL=C wc -c`).
+Apple's help page limits Notes to 4000 bytes in any language (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , read 2026-11-25). The block below is plain ASCII apart from the Korean labels quoted from the app (buttons, tabs, the switch and the screen name). It is 3,194 bytes (counted 2026-12-02 as UTF-8); check the count again after any edit (`LC_ALL=C wc -c`).
 
 ## Text for the Notes field
 
@@ -30,9 +30,9 @@ USAGE RECORDS (OPT-IN). After the tracking step, Home shows a card asking whethe
 
 NOTIFICATIONS. Permission is asked only when the user taps "월요일에 알려 줄까요?" (Remind me on Mondays?) on the Result screen or in Settings. The app then schedules one local notification for every Monday around 9:00 AM. No push server and no push token are used. If the user declines, every quiz feature still works.
 
-HOW TO REACH EVERYTHING. Home → "시작" → answer 10 questions → Result (banner, Share, reminder) → tap a word in the list → "더 보기" for the web view. "단어장" in the bottom bar for the wordbook. The gear on Home for Settings.
+HOW TO REACH EVERYTHING. On Home, tap "시작" and answer 10 questions to reach the Result screen (banner, Share, reminder). Tap a word in its list, then "더 보기" for the web view. "단어장" in the bottom bar for the wordbook. The gear on Home for Settings.
 
-PRIVACY POLICY: https://mwonmal.mydav.dev/privacy/ (in the app: Settings → "개인정보 처리방침", and the link on the Home card; both open the device browser).
+PRIVACY POLICY: https://mwonmal.mydav.dev/privacy/ (in the app: Settings, then "개인정보 처리방침", and the link on the Home card; both open the device browser).
 
 CONTACT: support@mydav.dev
 ```

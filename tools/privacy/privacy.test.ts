@@ -48,7 +48,7 @@ describe("문서와 웹 페이지가 어긋나지 않는다", () => {
     expect(html).toContain("prefers-color-scheme:dark");
   });
 
-  it("웹 페이지는 위와 아래에 돌아가기 링크가 있고, 문서 사본에는 없다 (앱 웹뷰에는 뒤로 갈 길이 이것뿐이다)", () => {
+  it("웹 페이지는 제목 위와 맨 아래에 홈(/)으로 돌아가는 링크가 있고, 문서 사본에는 없다", () => {
     const html = renderHtml(policy("X"));
     expect(html.match(/<a href="\/">← 뭔말이야로 돌아가기<\/a>/g)).toHaveLength(2);
     expect(html.indexOf("돌아가기")).toBeLessThan(html.indexOf("<h1>"));

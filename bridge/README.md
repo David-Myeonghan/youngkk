@@ -77,7 +77,7 @@
 공유는 `share(bridge, data, env)`가 앱, 웹 공유, 복사 순으로 대신한다.
 앱 공유 호출은 공유 창이 열려 있는 동안을 기다리느라 60초까지 기다린다. 이때 `TIMEOUT`이면 창이 이미 떠 있을 가능성이 크므로 두 번째 창을 열거나 몰래 복사하지 않고 `{ via: "native", completed: false }`로 끝낸다. 그 밖의 앱 호출 실패(`UNSUPPORTED`, `FAILED`, `NO_HOST`, `BAD_REQUEST`, `BridgeError`가 아닌 오류)는 다음으로 넘어간다. 사용자가 웹 공유 창을 닫으면(`AbortError`) 거기서 끝내고 복사로 넘어가지 않는다.
 
-알려진 한계: 앱 공유 창을 60초 넘게 열어 두면 웹은 `completed: false`를 기록하는데, 사용자는 그 뒤에도 공유할 수 있다(안드로이드 에뮬레이터에서 확인, `docs/device-checklist.md` D12). 안드로이드는 공유 창을 닫아도 `completed: true`가 온다(D10).
+알려진 한계: 앱 공유 창을 60초 넘게 열어 두면 웹은 `completed: false`를 기록하는데, 사용자는 그 뒤에도 공유할 수 있다(웹뷰 껍데기 때 안드로이드 에뮬레이터에서 확인, 커밋 `9a37e60`의 `docs/device-checklist.md` D12). 안드로이드는 공유 창을 닫아도 `completed: true`가 온다(같은 판의 D10). 지금 표의 D10 · D12 안드로이드 칸은 「미실시」다.
 
 ## 새 기능을 더하는 절차
 
