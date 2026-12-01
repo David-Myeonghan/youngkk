@@ -121,6 +121,22 @@ describe("방침이 코드와 맞는다", () => {
     for (const f of files) expect(read(f)).not.toMatch(/document\.cookie/);
   });
 
+  it("앱의 사용 기록은 고른 사람에게서만, 끄는 곳은 설정의 스위치다 (app/src/usage · consent)", () => {
+    expect(text).toContain("앱은 「보내기」를 고른 경우에만 보낸다");
+    expect(text).toContain("설정의 「사용 기록 보내기」 스위치");
+  });
+
+  it("광고 사업자 Google 과 광고 SDK 가 모으는 것을 적었다 (app/src/ui/ResultBanner.tsx)", () => {
+    expect(text).toContain("Google AdMob");
+    expect(text).toContain("Google Mobile Ads SDK");
+    expect(text).toContain("추적 허용 창");
+  });
+
+  it("「단어 이야기」 화면과 웹의 단어 페이지는 사용 기록을 보내지 않는다고 적었다 (web/app/w/[id], web/e2e/word.spec.ts)", () => {
+    expect(text).toContain("「단어 이야기」 화면");
+    expect(text).toMatch(/단어 페이지\(\/w\/<아이디>\)는 「보내기」를 골랐는지와 상관없이 사용 기록을 보내지 않는다/);
+  });
+
   it("쓰는 곳 · 연령 · 문의처 절이 있다", () => {
     const titles = policy("X").sections.map((s) => s.title);
     for (const t of ["함께 쓰는 곳", "어린이", "삭제를 요청하려면", "문의", "얼마나 오래 보관하나"]) expect(titles).toContain(t);
