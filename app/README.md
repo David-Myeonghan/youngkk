@@ -172,13 +172,15 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 `eas.json`에 프로필 셋이 있다. 아직 한 번도 `eas build`를 돌리지 않았다. 순서는 `../docs/release.md`.
 
+`eas.json`에는 빌드 전에 명령을 돌리는 칸이 없다. 꾸러미 단어 파일은 `eas build` 앞에 내 컴퓨터에서 `npm run words -w app -- --min 100`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 파일이 없거나 100개가 안 되면 `eas build`가 설정을 읽는 단계에서 아래 검사가 멈춘다.
+
 - `development` 개발 클라이언트(`expo-dev-client`), 내부 배포. 검사 없음.
-- `preview` 내부 배포(출시와 같은 모양). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. 검사는 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소는 꺼 두어서(`../web/wrangler.jsonc`) 실제로 쓸 주소는 커스텀 도메인 `https://mwonmal.mydav.dev`뿐이다. `eas.json`의 `preview`와 `production`에 이 주소가 들어 있다.
+- `preview` 내부 배포(출시와 같은 모양, 진짜 폰에 깔아 보는 빌드). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. 식별자는 `production`과 같은 `dev.mydav.mwonmal`이다. iOS는 식별자가 같으면 같은 앱으로 보므로 한 폰에 `preview`와 TestFlight 판을 나란히 둘 수 없다. `preview`는 출시 전에 주인의 폰 한 대에서 출시와 같은 모양을 보는 빌드라서 같은 식별자를 쓴다. 검사는 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소는 꺼 두어서(`../web/wrangler.jsonc`) 실제로 쓸 주소는 커스텀 도메인 `https://mwonmal.mydav.dev`뿐이다. `eas.json`의 `preview`와 `production`에 이 주소가 들어 있다.
 - `production` 스토어용(`autoIncrement`, 빌드 번호는 Expo 서버가 올린다: `appVersionSource: remote`).
 
 설정(`app.config.ts`)이 읽는 값은 환경 변수다. 값은 프로필의 `env`(`eas.json`, 비밀이 아니다)에 적는다.
 
-- `APP_IDENTIFIER` iOS 번들 아이디와 안드로이드 패키지 이름. 이 한 곳에서만 정한다. 비우면 자리표시 `app.example.yeongkk`.
+- `APP_IDENTIFIER` iOS 번들 아이디와 안드로이드 패키지 이름. 이 한 곳에서만 정한다. `eas.json`의 `preview`와 `production`에 `dev.mydav.mwonmal`(2026-12-01 정함)이 들어 있다. `development`와 프로필 없음은 비워 두어 자리표시 `app.example.yeongkk`다. 시뮬레이터 빌드와 Maestro 흐름(`appId`)이 이 자리표시를 쓴다.
 - `EXPO_PUBLIC_WEB_URL` 앱이 여는 웹 주소. `eas.json`의 `preview`와 `production`에 `https://mwonmal.mydav.dev`가 적혀 있다.
 - `EAS_PROJECT_ID` `eas init`이 알려 주는 UUID. 있으면 `extra.eas.projectId`로 들어간다. 앱 설정이 코드라서 `eas init`은 파일에 자동으로 못 쓴다.
 - `APP_PROFILE` 프로필 이름. `eas.json`이 프로필마다 준다. 클라우드 빌드 서버는 `EAS_BUILD_PROFILE`을 직접 준다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필 `env`가 합쳐지므로 이 값으로 같은 검사가 돈다. `eas submit`은 프로필 `env`를 읽지 않는다(eas-cli 27.11.0 소스를 읽었고 돌려 보지는 않았다). 제출할 때는 명령 앞에 변수를 직접 붙인다(`../docs/release.md` 8단계 3번). 이 README의 명령 중 `eas`를 돌려 본 것은 하나도 없다.
@@ -242,7 +244,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 - 한 판 흐름이 진짜 폰에서 도는지, 첫 화면까지 걸리는 시간. 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서는 `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/consent.yaml`이 돈다.
 - 단어 이야기: `injectedObjectJson()`이 두 OS에서 앱 정보를 주는지(안 주면 웹이 `hello`로 묻는다). iOS 시뮬레이터에서는 페이지의 「공유하기」가 앱의 공유 창을 여는 것까지 봤다.
-- 알림: 권한 창이 뜨는지, 월요일 9시쯤에 실제로 오는지(안드로이드는 정확한 시각이 아니라 한 시간까지 늦을 수 있다), 다시 눌러도 하나뿐인지, 끄면 안 오는지, 설정에서 껐을 때 `granted: false`가 오는지, 안드로이드 13 이상에서 권한 창이 채널을 만든 뒤 뜨는지, 알림을 누르면 앱이 열리는지, 없는 예약을 `cancel`해도 오류가 없는지.
+- 알림: 권한 창이 뜨는지, 월요일 9시쯤에 실제로 오는지(안드로이드는 정확한 시각이 아니라 한 시간까지 늦을 수 있다), 다시 눌러도 하나뿐인지, 끄면 안 오는지, 기기 설정에서 껐을 때 알림 줄이 안내 글로 바뀌는지, 안드로이드 13 이상에서 권한 창이 채널을 만든 뒤 뜨는지, 알림을 누르면 앱이 열리는지, 없는 예약을 `cancel`해도 오류가 없는지.
 - 공유 창, 진동. 안드로이드는 공유 창을 닫아도 `completed: true`가 온다(RN이 닫음을 알려 주지 않는다).
 - 광고: 배너가 뜨는지(SDK 초기화 뒤), 동의창과 추적창 순서, 거부 뒤 비맞춤 요청, 숨길 때 자리가 사라지는지, 안전 영역. 안드로이드 에뮬레이터와 iOS 시뮬레이터에서 시험용 아이디로 배너가 뜨는 것까지만 봤다.
 - 노치와 홈 표시줄 아래로 내용이 들어가지 않는지(시뮬레이터 스크린샷으로는 봤다).

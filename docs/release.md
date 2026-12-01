@@ -1,6 +1,6 @@
 # 출시 순서 (남은 일)
 
-> TL;DR: 코드와 설정은 준비됐다. 남은 것은 전부 주인의 계정이 필요한 일이다. 아래 순서대로 가면 된다. 「사람」은 손으로 하는 일, 「명령」은 터미널에서 돌리는 일이다. 스토어 빌드는 자리표시 값이 남아 있으면 설정을 읽는 단계에서 멈춘다.
+> TL;DR: 코드와 설정은 준비됐다. 앱 식별자 `dev.mydav.mwonmal`은 `app/eas.json`에 들어 있다. 남은 것은 주인의 계정이 필요한 일과 단어 100개다. 아래 순서대로 가면 된다. 「사람」은 손으로 하는 일, 「명령」은 터미널에서 돌리는 일이다. 스토어 빌드는 자리표시 값이 남거나 꾸러미 단어가 100개보다 적으면 설정을 읽는 단계에서 멈춘다.
 
 상태: 초안(2026-11-25, AI가 씀). David 확인 전.
 
@@ -10,11 +10,11 @@
 
 아무도 확인하지 않은 것:
 
-- 진짜 폰에서 앱을 연 적이 없다. 안드로이드 에뮬레이터(안드로이드 13)에서는 디버그 빌드로 돌려 봤고(2026-11-27), iOS는 iPhone 18 Pro 시뮬레이터(iOS 27.2, Xcode 27.2)에서 디버그와 릴리스 빌드로 돌려 봤다(2026-11-28, AI가 화면을 조작했다). `docs/device-checklist.md`의 두 칸이 그 결과다. 시뮬레이터는 진동 · 알림이 실제로 오는 것 · 망 변화 · 메일 · 전화 넘기기 · 회전 · 실제 서명 · 실제 광고를 보여 주지 못한다.
+- 진짜 폰에서 앱을 연 적이 없다. 지금의 네이티브 앱은 iOS 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서 릴리스 빌드로 돌려 봤다(2026-11-30 ~ 12-02, AI가 화면을 조작했다). `docs/device-checklist.md`가 그 결과다. 안드로이드는 웹뷰 껍데기 때(2026-11-27) 에뮬레이터에서 돌린 것이 마지막이고, 네이티브 앱은 안드로이드에서 돌려 보지 않았다. 시뮬레이터는 진동 · 알림이 실제로 오는 것 · 망 변화 · 메일 · 전화 넘기기 · 회전 · 실제 서명 · 광고 채우기를 보여 주지 못한다.
 - `eas build`, `eas submit`을 돌린 적이 없다. Expo 계정, Apple Developer 계정, Google Play 계정으로 로그인한 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). EAS 클라우드 빌드와 스토어 서명 빌드는 돌려 본 적이 없다. iOS는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 시뮬레이터용 디버그와 릴리스(서명 없음)를 만들었다(2026-11-28). 서명한 아카이브 · TestFlight 처리는 하지 않았다.
-- 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). staging Worker는 배포가 붙인 커스텀 도메인 `https://mwonmal-staging.mydav.dev`로 열린다(2026-11-30). 실서버 도메인 `mwonmal.mydav.dev`는 `main`에서 배포가 돌 때 붙는다(아래 2단계 7번). 그 전까지 실서버 Worker에는 공개 주소가 없다. `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
+- 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). staging Worker는 배포가 붙인 커스텀 도메인 `https://mwonmal-staging.mydav.dev`로 열린다(2026-11-30). 실서버도 `main` 배포가 붙인 `https://mwonmal.mydav.dev`로 열린다. 2026-12-02에 `/api/health`가 `ok`, `/privacy/` · `/support/`가 200인 것을 봤다(아래 2단계 7 · 8번). `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
 - 스토어 양식(`docs/store/`)은 코드에서 뽑은 초안이고 어느 스토어 화면에도 넣어 본 적이 없다.
-- 게시된 단어가 0개다.
+- 실서버에 게시된 단어가 0개다(2026-12-02 `/words.ko-KR.json`). staging에는 86개가 게시돼 있다. 스토어 빌드는 꾸러미 단어 100개가 필요하다(3단계).
 - 아이콘과 스플래시는 자리표시다(`app/scripts/generate-assets.ts`가 글자 「뭔말」을 그린 것).
 
 이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28)과 `gh workflow run d1-create`(2026-11-29) 둘이다. 나머지(`eas`, `wrangler deploy` 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
@@ -29,11 +29,11 @@
 
 ## 1. 앱 식별자와 도메인을 정한다
 
-- 「사람」 식별자를 정한다. 영문 소문자와 숫자로 된 마디를 점으로 이은 두 마디 이상(예: `kr.mynmal.app`). 두 스토어에 올린 뒤에는 바꿀 수 없다. 스토어 빌드가 이 값을 검사한다.
+- 식별자는 정해졌다: `dev.mydav.mwonmal`(2026-12-01). `app/eas.json`의 `preview`와 `production` `env`에 `APP_IDENTIFIER`로 들어 있다. 두 스토어에 올린 뒤에는 바꿀 수 없다. 스토어 빌드가 이 값의 모양을 검사한다(영문 소문자와 숫자로 된 마디를 점으로 이은 두 마디 이상). `development`와 시뮬레이터 빌드는 자리표시 `app.example.yeongkk`를 그대로 쓴다.
 - 도메인은 정해졌다: `mwonmal.mydav.dev`(도메인 `mydav.dev`는 Cloudflare에 등록돼 있고 DNS도 Cloudflare에 있다). 웹 주소는 `https://mwonmal.mydav.dev`다. 스토어 빌드는 `*.workers.dev`, `localhost`, IP 주소를 열지 않는다. 설치된 앱 안의 주소는 바꿀 수 없기 때문이다. 한글 도메인이면 punycode(`xn--…`)로 적는다. 앱이 주소를 읽는 함수(`originOf`)는 영문 소문자 · 숫자 · `-` · `.`만 받고, `뭔말이야.kr`이나 `my_quiz.example.com`은 읽지 못해 앱이 켜지자마자 죽기 때문이다(`xn--bj0bj22bn7n.kr` 모양은 읽는 것을 확인했다). 스토어 빌드 검사도 같은 함수로 막는다.
 - 「사람」 앱 이름 상표(KIPRIS)를 확인한다(`docs/decisions.md`의 「아직 안 정한 것」).
 
-성공하면: 식별자 한 줄이 정해진다(도메인은 이미 정해졌다). 식별자는 아직 정하지 않았다.
+이 단계에서 남은 것은 상표 확인뿐이다. 식별자와 도메인은 정해졌다.
 
 ## 2. 웹을 배포한다
 
@@ -82,7 +82,7 @@
 
 게시된 단어가 0개이면 앱은 「아직 단어가 없어요」만 보여 준다. 이 상태로 심사에 내면 지침 4.2로 거절될 가능성이 매우 높다(`docs/store/review-notes.md`).
 
-- 「사람」 단어를 `npm run word -- add <파일>`로 초안으로 넣고 `npm run word -- publish <아이디…>`로 게시한다(`README.md`의 「단어」). 서버 주소는 `YK_BASE=https://mwonmal.mydav.dev`, 토큰은 배포 비밀값 `ADMIN_TOKEN`과 같은 값을 `~/.config/yeongkk/admin-token`에 둔다. 한 판은 10문제라 최소 10개가 필요하다. 계획이 말하는 숫자는 100개다(`docs/decisions.md`). 단어마다 서로 다른 사이트의 https 출처 주소 둘이 있어야 한다(`docs/word-criteria.md`).
+- 「사람」 단어를 `npm run word -- add <파일>`로 초안으로 넣고 `npm run word -- publish <아이디…>`로 게시한다(`README.md`의 「단어」). 서버 주소는 `YK_BASE=https://mwonmal.mydav.dev`, 토큰은 배포 비밀값 `ADMIN_TOKEN`과 같은 값을 `~/.config/yeongkk/admin-token`에 둔다. 한 판은 10문제라 최소 10개가 필요하다. 스토어 빌드는 꾸러미 단어가 100개 이상이어야 한다(`app/src/releaseCheck.ts`의 `MIN_STORE_WORDS`). 2026-12-02에 staging에는 86개, 실서버에는 0개가 게시돼 있어 지금은 이 검사를 넘지 못한다. 단어를 더 모을지, 이 숫자를 낮출지는 주인이 정한다. 단어마다 서로 다른 사이트의 https 출처 주소 둘이 있어야 한다(`docs/word-criteria.md`).
   성공하면: `https://mwonmal.mydav.dev/words.ko-KR.json`과 `/w/<아이디>`에 단어가 60초 안에 보인다. Worker가 데이터 센터마다 60초씩 담아 두기 때문이다. 배포는 필요 없다.
 
 ## 4. 아이콘을 바꾼다
@@ -101,14 +101,14 @@
    ```
    `eas init`은 프로젝트를 만들고 아이디를 알려 준다. 이 앱의 설정은 코드(`app.config.ts`)라서 파일에 자동으로 못 쓴다(`expo install`에서 같은 안내가 나왔다: 「Cannot automatically write to dynamic config」). 아이디만 받아 적는다.
    성공하면: 프로젝트 UUID가 나온다.
-3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 값을 적는다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
+3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`)와 `EXPO_PUBLIC_WEB_URL`은 이미 들어 있다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
    ```json
    "production": {
      "distribution": "store",
      "autoIncrement": true,
      "env": {
        "APP_PROFILE": "production",
-       "APP_IDENTIFIER": "<1단계에서 정한 식별자>",
+       "APP_IDENTIFIER": "dev.mydav.mwonmal",
        "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev",
        "EAS_PROJECT_ID": "<eas init 이 알려 준 UUID>",
        "ADMOB_IOS_APP_ID": "<7단계에서 만든 iOS 앱 아이디>",
@@ -117,11 +117,11 @@
    }
    ```
    광고 아이디 두 줄은 7단계에서 AdMob에 앱과 배너 단위를 만든 뒤 채운다. 비워 두거나 Google 시험용 아이디를 넣으면 `production` 검사가 멈춘다. 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 같은 자리에 적는다.
-   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에도 같은 식별자와 `EAS_PROJECT_ID`를 넣는다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
+   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에는 같은 식별자가 이미 들어 있고, `EAS_PROJECT_ID`를 넣는다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
 4. 「명령」 내 컴퓨터에서 먼저 검사한다.
    ```
    cd app
-   EAS_BUILD_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
+   EAS_BUILD_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
      ADMOB_IOS_APP_ID=<iOS 앱 아이디> EXPO_PUBLIC_ADMOB_IOS_BANNER_ID=<iOS 배너 단위 아이디> npx expo config --type public
    ```
    성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다. 꾸러미 단어 파일을 아직 만들지 않았으면 단어 문제가 같이 나온다. 6단계 첫 줄의 `npm run words`를 먼저 돌린다. 광고 아이디를 아직 만들지 않았으면(7단계) 광고 아이디 두 줄이 같이 나온다. 그 두 줄 말고 나머지가 없어졌는지 본다.
@@ -158,14 +158,14 @@
 
 ## 8. production 빌드와 App Store
 
-1. 「사람」 App Store Connect에서 앱을 만든다(식별자는 1단계 값). 앱 아이디(`ascAppId`)를 적어 둔다.
+1. 「사람」 App Store Connect에서 앱을 만든다(식별자는 `dev.mydav.mwonmal`). 앱 아이디(`ascAppId`)를 적어 둔다.
 2. 「사람」 `app/eas.json`의 `submit.production`에 `{ "ios": { "ascAppId": "<번호>" } }`를 적는다.
 3. 「명령」
    ```
    EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform ios
-   APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
+   APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
      ADMOB_IOS_APP_ID=<iOS 앱 아이디> EXPO_PUBLIC_ADMOB_IOS_BANNER_ID=<iOS 배너 단위 아이디> \
      npx eas-cli submit --platform ios --profile production
    ```
@@ -174,7 +174,7 @@
 4. 「사람」 App Store Connect에 넣는다: `docs/store/listing.ko.md`(이름, 부제, 설명, 키워드, 지원 URL, 처리방침 URL), `docs/store/app-privacy.md`(개인정보 답), `docs/store/age-rating.md`(연령 등급), `docs/store/review-notes.md`(심사 메모와 연락처), 스크린샷(iPhone, 1179x2556 또는 1206x2622, 1~10장).
 5. 「사람」 TestFlight로 본인 폰에서 한 번 더 돌려 본다.
 6. 「사람」 심사에 제출한다. 거절되면 사유 원문을 `docs/decisions.md`에 적는다.
-   - 제출 전에 알아 둘 것: Apple 지침 5.1.1(i)은 앱 안에서도 처리방침 링크를 요구한다. 앱 안에서는 홈 → 「개인정보 처리방침」으로 닿고, 방침 페이지의 「← 뭔말이야로 돌아가기」로 홈에 돌아온다. 실기기에서 확인한다(`docs/device-checklist.md` D47).
+   - 제출 전에 알아 둘 것: Apple 지침 5.1.1(i)은 앱 안에서도 처리방침 링크를 요구한다. 앱 안에서는 홈 오른쪽 위 톱니 → 설정 → 「개인정보 처리방침」과, 홈의 사용 기록 카드(아직 고르지 않았을 때)의 「개인정보 처리방침」으로 닿는다. 둘 다 기기 브라우저로 `https://mwonmal.mydav.dev/privacy/`를 연다(`app/src/settings/model.ts`). 실기기에서 확인한다(`docs/device-checklist.md` D57).
 
 ## 9. Google Play
 
@@ -184,7 +184,7 @@
    EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform android
-   EAS_BUILD_PLATFORM=android APP_PROFILE=production APP_IDENTIFIER=<식별자> EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
+   EAS_BUILD_PLATFORM=android APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
      ADMOB_ANDROID_APP_ID=<안드로이드 앱 아이디> EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID=<안드로이드 배너 단위 아이디> \
      npx eas-cli submit --platform android --profile production
    ```
@@ -194,16 +194,15 @@
 4. 「사람」 개인 계정을 2023-11-13 이후에 만들었다면 production 전에 비공개 테스트를 한다. 테스터 12명 이상이 14일 연속 참여해야 한다(Google 도움말). 12명을 모으고 14일을 센다.
    성공하면: 14일 뒤 Play Console이 production 신청을 열어 준다. 계정을 그 전에 만들었다면 이 요구가 없을 수 있다. Console 화면의 안내를 따른다.
 
-## iOS 시뮬레이터 점검에서 일부러 그대로 둔 것 (2026-11-28)
+## iOS 시뮬레이터 점검에서 일부러 그대로 둔 것
 
-릴리스 전에 알아 둘 것이다. 고치지 않았고, 고칠지는 그때 정한다.
+릴리스 전에 알아 둘 것이다. 고치지 않았고, 고칠지는 그때 정한다. 2026-12-02 `yk-agent` 시뮬레이터의 릴리스 빌드에서 다시 봤다.
 
-- 개인정보 처리방침 페이지에는 iOS에서 가장자리를 밀어 뒤로 가는 길이 없다(웹뷰의 뒤로 가기 제스처를 켜지 않았다). 방침 위와 아래의 「← 뭔말이야로 돌아가기」 링크로 홈에 돌아온다. 아래 링크가 있고 눌러 홈으로 돌아가는 것을 시뮬레이터에서 확인했다.
 - 릴리스 `Info.plist`에 `NSAllowsLocalNetworking`(로컬 주소 http 허용)과 URL 스킴 `exp+yeongkk`(개발 클라이언트가 더한다)가 남아 있다. `NSAllowsArbitraryLoads`는 꺼져 있다. 스토어 빌드에서 이 둘을 빼는지는 아직 정하지 않았다.
-- iOS 공유는 글과 링크를 두 항목으로 보낸다. 공유창의 「복사」는 글만 복사하고 링크는 들어가지 않는다. 안드로이드는 한 덩어리 글이다(D09 · D11).
-- 설정에서 이 앱의 알림을 끄면 iOS가 예약된 요청을 지운다. 다음에 결과 화면을 열면 「월요일에 알려 줄까요?」가 다시 보이고, 누르면 설정 안내가 나온다(D33).
+- iOS 공유는 글과 링크를 두 항목으로 보낸다(`app/src/host.ts`의 `shareContentFor`). 공유창의 「복사」는 글만 복사하고 링크는 들어가지 않았다(2026-11-28 확인). 안드로이드는 한 덩어리 글이다.
+- 기기 설정에서 이 앱의 알림을 끄면 iOS가 예약된 요청을 지운다. 그 뒤 결과 화면이나 설정을 열면 「월요일에 알려 줄까요?」가 보이고, 누르면 권한 창 없이 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」가 나온다(`app/e2e/reminder-denied.yaml`).
 - 권한 창(알림 · 추적)의 문구는 시뮬레이터에서 영어였다. 앱 번들의 `CFBundleDevelopmentRegion`은 `en`이고 `CFBundleLocalizations`와 `.lproj` 폴더가 없으며, 시뮬레이터의 언어 목록은 `en-KR`이 먼저였다. 한국어가 첫 언어인 기기에서도 영어인지는 보지 않았다. 앱이 정한 추적 이유 문장(`NSUserTrackingUsageDescription`)만 한국어로 보인다.
-- 알림 예약이 실패한 적이 있다(`UNErrorDomain` 2003 「Source is not authorized」). 처음 설치해 「허용」을 누른 직후였고 설정에는 알림이 켜져 있었다. 같은 환경에서 다시 설치한 두 번은 되었다. 앱을 고친 뒤 확인하다가 한 설치에서 같은 실패가 다시 났고(허용 뒤 예약 실패, 같은 설치에서 다시 눌러도 실패), 앱을 지우고 다시 깔자 정상으로 예약됐다. 두 번 다 SpringBoard가 「Dropping records because local client does not exist」를 남겼다. 원인은 모른다. 앱은 네이티브 재시도를 넣지 않았다. 대신 실패하면 알림 줄이 「지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.」와 「월요일에 알려 줄까요?」를 남겨 다시 누를 수 있게 한다. 진짜 기기에서 나는지는 모른다.
+- 알림 예약이 실패한 적이 두 번 있다(2026-11-28, `UNErrorDomain` 2003 「Source is not authorized」). 처음 설치해 「허용」을 누른 직후였고, 지우고 다시 깔자 정상으로 예약됐다. 두 번 다 SpringBoard가 「Dropping records because local client does not exist」를 남겼다. 원인은 확인하지 못했다. 2026-11-30 이후의 점검에서는 다시 나지 않았다. 실패하면 알림 줄이 「지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.」와 「월요일에 알려 줄까요?」를 남겨 다시 누를 수 있다. 진짜 기기에서 나는지는 모른다.
 
 ## 멈췄을 때 (설정을 읽을 때 나오는 오류)
 
@@ -211,7 +210,7 @@
 
 | 오류가 말하는 것 | 왜 막나 | 고치는 법 |
 | --- | --- | --- |
-| `APP_IDENTIFIER 가 자리표시 값 … 그대로예요` | 두 스토어 모두 식별자는 올린 뒤 못 바꾼다 | `eas.json`의 해당 프로필 `env`에 `APP_IDENTIFIER`를 적는다 |
+| `APP_IDENTIFIER 가 자리표시 값 … 그대로예요` | 두 스토어 모두 식별자는 올린 뒤 못 바꾼다 | `eas.json`의 `preview` · `production` `env`에는 `dev.mydav.mwonmal`이 있다. 다른 이름의 프로필이면 같은 줄을 적는다. `eas submit`이면 아래 줄 |
 | `APP_IDENTIFIER 모양이 틀려요` | 대문자 · `_` · `-` · 한 마디짜리 · 숫자로 시작하는 마디는 두 OS에서 문제가 된다 | 소문자와 숫자 마디를 점으로 이은 두 마디 이상으로 바꾼다 |
 | `EXPO_PUBLIC_WEB_URL 가 비어 있어요` | 값이 없으면 앱이 `http://localhost:8787`을 연다 | 도메인 주소를 `env`에 적는다 |
 | `EXPO_PUBLIC_WEB_URL 는 https:// 로 시작하고 앱이 읽을 수 있는 주소여야 해요` | 평문 http는 OS가 막고, 한글 도메인 · `_`는 앱이 못 읽어 켜자마자 죽는다 | `https://`로 시작하는 영문 소문자 · 숫자 · `-` · `.` 주소로. 한글 도메인은 `xn--` |
