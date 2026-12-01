@@ -1,14 +1,13 @@
 # 뭔말이야
 
 요즘 10~20대 신조어를 퀴즈로 맞히는 앱이다. GitHub 저장소 이름은 `youngkk`이고, 코드 · Worker · DB 이름은 `yeongkk`로 둔다.
-웹 퀴즈가 먼저고, Worker 하나가 웹 파일과 API를 같이 내준다. 앱(`app/`, Expo)은 한 판(홈 · 문제 · 단어 카드 · 결과)과 단어장 · 틀린 단어 다시 풀기 · 설정을 네이티브 화면으로 그리고, 단어는 앱 꾸러미에 들어 있어 연결 없이도 한 판이 된다. 빌드 프로필 · 자리표시 설정 검사 · 개인정보 처리방침 · 스토어 등록 초안은 준비돼 있다. 안드로이드는 에뮬레이터에서(2026-11-27), iOS는 시뮬레이터에서(2026-11-28) 한 번씩 돌려 봤다(`docs/device-checklist.md`). 진짜 폰과 EAS 빌드는 아직이다.
+웹 퀴즈가 먼저고, Worker 하나가 웹 파일과 API를 같이 내준다. 앱(`app/`, Expo)은 한 판(홈 · 문제 · 단어 카드 · 결과)과 단어장 · 틀린 단어 다시 풀기 · 설정을 네이티브 화면으로 그리고, 단어는 앱 꾸러미에 들어 있어 연결 없이도 한 판이 된다. 웹뷰는 「단어 이야기」 화면 하나뿐이다([ADR 0009](docs/adr/0009-native-core-flow.md)). 빌드 프로필 · 스토어 빌드 설정 검사 · 개인정보 처리방침 · 스토어 등록 초안은 준비돼 있다. 지금의 네이티브 앱은 iOS 시뮬레이터에서만 돌려 봤다(`docs/device-checklist.md`). 안드로이드는 웹뷰 껍데기 때(2026-11-27) 에뮬레이터에서 돌린 것이 마지막이다. 진짜 폰과 EAS 빌드는 아직이다.
 
 ## 아직 없는 것
 
-- 실서버 주소 `https://mwonmal.mydav.dev`는 아직 열린 적이 없다. 배포가 `main`에서 돌 때 도메인을 붙인다(`web/wrangler.jsonc`의 `routes`). staging Worker는 같은 방법으로 붙인 `https://mwonmal-staging.mydav.dev`에서 열린다(2026-11-30).
-- 실서버 DB에 게시된 단어가 0개다. 단어는 D1의 `words` 표에 두는데(아래 「단어」), 실서버에는 아직 게시한 단어가 없다.
-- 자동 수집은 없다. 앱의 광고는 결과 화면 맨 아래 배너 하나이고(Google 시험용 아이디로 iOS 시뮬레이터에서만 돌려 봤다), 월요일 알림은 안드로이드 에뮬레이터와 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
-- 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자와 Expo 프로젝트는 아직 정하지 않았고(도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`로 정했다), 아이콘과 스플래시는 자리표시다. 남은 순서는 `docs/release.md`.
+- 실서버 `https://mwonmal.mydav.dev`는 열려 있다(2026-12-02에 `/api/health`가 `ok`, `/privacy/` · `/support/`가 200인 것을 봤다). 하지만 실서버 DB에 게시된 단어가 0개다. 단어는 D1의 `words` 표에 두는데(아래 「단어」), 실서버에는 아직 게시한 단어가 없다. staging(`https://mwonmal-staging.mydav.dev`)에는 86개가 게시돼 있다(같은 날 확인).
+- 자동 수집은 없다. 앱의 광고는 결과 화면 맨 아래 배너 하나이고, 월요일 알림은 결과 화면과 설정에서 켠다. 둘 다 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
+- 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자는 `dev.mydav.mwonmal`로 정해 `app/eas.json`의 `preview` · `production`에 넣었다. 도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`다. Expo 프로젝트(`eas init`)는 아직 없고, 아이콘과 스플래시는 자리표시다. 스토어 빌드는 꾸러미 단어가 100개 이상이어야 한다(`app/src/releaseCheck.ts`의 `MIN_STORE_WORDS`). 실서버에 게시된 단어는 0개이고, staging에도 86개뿐이라 지금은 이 검사를 넘지 못한다. 남은 순서는 `docs/release.md`.
 
 ## 폴더
 
@@ -20,7 +19,7 @@
 - `telemetry/` 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디 · 이벤트 속성 모양). 웹과 앱이 같이 쓴다. 앱은 홈의 카드나 설정에서 「보내기」를 고른 경우에만 보낸다(`app/src/usage/telemetry.ts`).
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
 - `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
-- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`, 단어 이야기 `app/e2e/word-story.yaml`, 사용 기록 동의 `app/e2e/consent.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
+- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 자리표시 아이콘 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. 웹뷰는 「단어 이야기」 화면 하나다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`, 단어 이야기 `app/e2e/word-story.yaml`, 사용 기록 동의 `app/e2e/consent.yaml`, 광고 `app/e2e/ads.yaml`, 월요일 알림 `app/e2e/reminder.yaml` · `app/e2e/reminder-denied.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
 - `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계 · 단어 관리, 그리고 `/words.<로케일>.json`의 응답)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
 - `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`), 지원 페이지의 글과 문의처(`tools/support/`), 관리 API로 단어를 넣고 게시하는 명령(`tools/words/`, `npm run word`).
 - `scripts/` CI용 스크립트.
