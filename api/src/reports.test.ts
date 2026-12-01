@@ -7,7 +7,7 @@ const NOW = Date.parse("2026-11-22T03:00:00Z");
 
 const post = (body: unknown, now = NOW, headers: Record<string, string> = {}) =>
   createHandler(routes, () => now).fetch(
-    new Request("https://yeongkk.test/api/reports", {
+    new Request("https://youngkk.test/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers },
       body: typeof body === "string" ? body : JSON.stringify(body),
@@ -105,7 +105,7 @@ describe("POST /api/reports", () => {
     const broken = { ...env, DB: failing } as unknown as Env;
     const send = (path: string, body: unknown) =>
       createHandler(routes, () => NOW).fetch(
-        new Request(`https://yeongkk.test${path}`, { method: "POST", body: JSON.stringify(body) }),
+        new Request(`https://youngkk.test${path}`, { method: "POST", body: JSON.stringify(body) }),
         broken,
         ctx,
       );

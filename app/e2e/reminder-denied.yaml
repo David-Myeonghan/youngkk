@@ -2,7 +2,7 @@
 # → 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」 한 줄 → 기기 설정에서 알림을 켜고 돌아오면 「월요일에 알려 줄까요?」
 # → 퀴즈는 그대로 시작할 수 있다.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/reminder-denied.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
-appId: app.example.yeongkk
+appId: app.example.youngkk
 ---
 # Maestro 는 따로 적지 않으면 추적 허용을 미리 허용한다. 추적 창이 뜨게 그 값을 비우고, 알림 권한 창이 뜨게 알림 값도 비운다.
 - launchApp:

@@ -3,7 +3,7 @@ import { SMOKE_FIXTURE, adminChecks, checks, runChecks, type Check, type CheckRe
 import { FAKE_ADMIN_TOKEN, FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides, type FakeSiteOptions } from "./fake-site";
 
 // 공개 로그에 나가면 안 되는 주소(계정 이름이 든 workers.dev). 결과 어디에도 이 글자가 있으면 안 된다.
-const BASE = "https://yeongkk-staging.someone.workers.dev";
+const BASE = "https://youngkk-staging.someone.workers.dev";
 
 function fakeFetch(overrides: FakeOverrides = {}, options: FakeSiteOptions = { noindex: false }): typeof fetch {
   const site = createFakeSite(overrides, options);
@@ -107,7 +107,7 @@ describe("확인 목록", () => {
     const inner = fakeFetch();
     const throwing: typeof fetch = async (input, init) => {
       if (new URL(String(input)).pathname === "/api/health")
-        throw new TypeError(`fetch failed: ${BASE}/api/health`, { cause: new Error("getaddrinfo ENOTFOUND yeongkk-staging.someone.workers.dev") });
+        throw new TypeError(`fetch failed: ${BASE}/api/health`, { cause: new Error("getaddrinfo ENOTFOUND youngkk-staging.someone.workers.dev") });
       return inner(input, init);
     };
     const results = await runChecks(ctx(throwing, FAKE_STATS_TOKEN));

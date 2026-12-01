@@ -5,7 +5,7 @@ import worker, { createHandler } from "./index";
 const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
 
 const call = (path: string, init?: RequestInit) =>
-  exports.default.fetch(new Request(`https://yeongkk.test${path}`, init));
+  exports.default.fetch(new Request(`https://youngkk.test${path}`, init));
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -30,7 +30,7 @@ describe("라우팅", () => {
 
   it("Object.prototype 이름의 메서드는 핸들러로 취급하지 않고 405", async () => {
     for (const method of ["constructor", "toString", "hasOwnProperty"]) {
-      const fake = { method, url: "https://yeongkk.test/api/health", headers: new Headers() };
+      const fake = { method, url: "https://youngkk.test/api/health", headers: new Headers() };
       const res = await worker.fetch(fake as unknown as Request, env, ctx);
       expect(res.status).toBe(405);
       expect(await res.json()).toEqual({ code: "METHOD_NOT_ALLOWED" });
@@ -48,7 +48,7 @@ describe("라우팅", () => {
   });
 
   it("/api/ 가 아닌 요청은 404", async () => {
-    const res = await worker.fetch(new Request("https://yeongkk.test/index.html"), env, ctx);
+    const res = await worker.fetch(new Request("https://youngkk.test/index.html"), env, ctx);
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ code: "NOT_FOUND" });
   });
@@ -63,7 +63,7 @@ describe("오류 경계", () => {
   it("던지는 핸들러는 500 INTERNAL_ERROR JSON 이고 로그를 남긴다", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     for (const path of ["/api/throw", "/api/reject"]) {
-      const res = await boom().fetch(new Request(`https://yeongkk.test${path}`), env, ctx);
+      const res = await boom().fetch(new Request(`https://youngkk.test${path}`), env, ctx);
       expect(res.status).toBe(500);
       expect(await res.json()).toEqual({ code: "INTERNAL_ERROR" });
     }
@@ -74,7 +74,7 @@ describe("오류 경계", () => {
 describe("출처 검사", () => {
   const post = (origin?: string, e: Env = env) =>
     worker.fetch(
-      new Request("https://yeongkk.test/api/health", {
+      new Request("https://youngkk.test/api/health", {
         method: "POST",
         headers: origin ? { Origin: origin } : {},
       }),
@@ -89,7 +89,7 @@ describe("출처 검사", () => {
   });
 
   it("같은 출처의 POST 는 출처 검사를 통과한다 (health 는 GET 만 있어 405)", async () => {
-    expect((await post("https://yeongkk.test")).status).toBe(405);
+    expect((await post("https://youngkk.test")).status).toBe(405);
   });
 
   it("ALLOWED_ORIGINS 에 있는 출처는 출처 검사를 통과한다", async () => {
@@ -103,7 +103,7 @@ describe("출처 검사", () => {
   it("상태를 바꾸는 메서드(PUT · PATCH · DELETE)도 다른 출처면 403", async () => {
     for (const method of ["PUT", "PATCH", "DELETE"]) {
       const res = await worker.fetch(
-        new Request("https://yeongkk.test/api/health", { method, headers: { Origin: "https://evil.example" } }),
+        new Request("https://youngkk.test/api/health", { method, headers: { Origin: "https://evil.example" } }),
         env,
         ctx,
       );
@@ -115,7 +115,7 @@ describe("출처 검사", () => {
   it("GET · HEAD 는 다른 출처여도 출처 검사를 하지 않는다", async () => {
     for (const method of ["GET", "HEAD"]) {
       const res = await worker.fetch(
-        new Request("https://yeongkk.test/api/health", { method, headers: { Origin: "https://evil.example" } }),
+        new Request("https://youngkk.test/api/health", { method, headers: { Origin: "https://evil.example" } }),
         env,
         ctx,
       );

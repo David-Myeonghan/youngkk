@@ -51,7 +51,7 @@ const plugins: NonNullable<ExpoConfig["plugins"]> = [notifications, splash, adsP
 
 const config: ExpoConfig = {
   name: "뭔말이야",
-  slug: "yeongkk",
+  slug: "youngkk",
   version: pkg.version,
   orientation: "portrait",
   userInterfaceStyle: "automatic",

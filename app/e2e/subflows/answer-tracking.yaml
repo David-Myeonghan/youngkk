@@ -1,7 +1,7 @@
 # 새로 깐 앱은 홈이 뜬 뒤 iOS 추적 허용 창을 띄운다. Google 시험용 앱 아이디에는 그 앞에 Google 설명 화면(「Continue」)이 붙는다.
 # 이 조각은 그 창들에 「Ask App Not to Track」으로 답한다. 시뮬레이터가 이미 답을 기억하면 창이 없으므로,
 # 창 · 사용 기록 카드 가운데 먼저 보이는 것을 기다렸다가 창이 있을 때만 누른다(ads.yaml 이 창 자체를 본다).
-appId: app.example.yeongkk
+appId: app.example.youngkk
 ---
 - extendedWaitUntil:
     visible: "Continue|Ask App Not to Track|사용 기록을 보내서 문제를 고르는 데 써도 될까요\\?"

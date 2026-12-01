@@ -1,6 +1,6 @@
 name: deploy
 # main 에 합쳐지면 게시한다. 웹 파일 · 설정 · API 가 Worker 하나로 같이 올라간다. 단어는 Worker 에 실리지 않고 D1 words 표에서 읽는다.
-# 관문: 한 번 빌드한 것을 staging Worker(yeongkk-staging)에 먼저 올려 확인 목록(web/smoke)을 돌리고, 통과해야 같은 빌드를 실서버에 올린다.
+# 관문: 한 번 빌드한 것을 staging Worker(youngkk-staging)에 먼저 올려 확인 목록(web/smoke)을 돌리고, 통과해야 같은 빌드를 실서버에 올린다.
 # 손으로 돌리면(workflow_dispatch) main 이 아닌 브랜치에서는 staging 까지만 간다. main 에서 손으로 돌리면 staging 을 통과한 뒤 실서버까지 간다.
 # PR 의 코드는 여기서 돌지 않는다(push 와 손으로 돌리기만). 비밀값은 Cloudflare 를 부르는 단계에만 준다.
 # 두 Worker 의 주소는 web/wrangler.jsonc 의 커스텀 도메인(routes)이다. 올리기가 도메인을 붙이고, 확인할 주소는 web/smoke/base-url.ts 가 거기서 읽는다.
@@ -72,10 +72,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           # 목록 JSON 은 화면에 내지 않고 jq 로 아이디만 꺼낸다.
-          find_id() { npm exec --no -- wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="yeongkk-staging") | .uuid'; }
+          find_id() { npm exec --no -- wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="youngkk-staging") | .uuid'; }
           id="$(find_id || true)"
           if [ -z "$id" ]; then
-            ../scripts/ci/wrangler-quiet.sh d1 create yeongkk-staging --location apac
+            ../scripts/ci/wrangler-quiet.sh d1 create youngkk-staging --location apac
             id="$(find_id)"
           fi
           [ -n "$id" ] || { echo "::error::staging DB 의 아이디를 찾지 못했습니다."; exit 1; }
@@ -91,7 +91,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk-staging --env staging --remote
+        run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply youngkk-staging --env staging --remote
       # 통계 토큰은 실행마다 새로 만든다. 실서버 토큰(STATS_TOKEN · ADMIN_TOKEN 비밀값)은 staging 에 쓰지 않는다.
       # 관리 토큰은 staging 전용 비밀값 STAGING_ADMIN_TOKEN 이 있으면 그것(사람이 npm run word 로 staging 에 단어를 넣을 수 있게),
       # 없으면 실행마다 새로 만든다. 어느 쪽이든 확인 목록의 관리 흐름이 쓰도록 파일로 넘기고, 마지막 단계가 지운다.
@@ -181,7 +181,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply yeongkk --remote
+        run: ../scripts/ci/wrangler-quiet.sh d1 migrations apply youngkk --remote
       # web/ 에서 wrangler deploy 를 부르면 wrangler 가 OpenNext 프로젝트로 알아보고 opennextjs-cloudflare deploy 로 넘긴다.
       # 그쪽은 빌드하지 않고 .open-next 를 그대로 올린다(미리 만든 화면을 정적 파일 캐시에 채운 뒤).
       - name: 올리기

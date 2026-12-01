@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://yeongkk/word.schema.json",
+  "$id": "https://youngkk/word.schema.json",
   "$defs": {
     "text": {
       "type": "string",

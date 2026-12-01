@@ -6,7 +6,7 @@
 
 ## 환경
 
-- iOS: 시뮬레이터 `yk-agent`(iPhone 17, iOS 27.2, Xcode 27.2, arm64). 릴리스 구성(JS 번들 내장, Metro 없음), 서명 없음. 빌드 설정은 `APP_PROFILE=development`, `EXPO_PUBLIC_WEB_URL=http://localhost:4183`, 광고 아이디는 비워서 Google 시험용이다. 식별자는 자리표시 `app.example.yeongkk`다. 꾸러미 단어 94개(이 맥의 로컬 D1에서 받음).
+- iOS: 시뮬레이터 `yk-agent`(iPhone 17, iOS 27.2, Xcode 27.2, arm64). 릴리스 구성(JS 번들 내장, Metro 없음), 서명 없음. 빌드 설정은 `APP_PROFILE=development`, `EXPO_PUBLIC_WEB_URL=http://localhost:4183`, 광고 아이디는 비워서 Google 시험용이다. 식별자는 그때의 자리표시 `app.example.yeongkk`다(2026-12-02 뒤로는 `app.example.youngkk`). 꾸러미 단어 94개(이 맥의 로컬 D1에서 받음).
 - 웹: 이 맥의 로컬 미리 보기(`opennextjs-cloudflare preview`, 포트 4183) + 로컬 D1, 게시 단어 100개(꾸러미의 94개 전부 포함).
 - iPad: 시뮬레이터 `yk-agent-ipad`(iPad Pro 13-inch (M5), iOS 27.2). 이번 점검에만 만들고 끝난 뒤 지웠다. 같은 iPhone 빌드를 깔았다(`supportsTablet: false`, `UIDeviceFamily` [1]).
 - 저장소의 Maestro 흐름 일곱(`round` · `wordbook` · `word-story` · `consent` · `ads` · `reminder` · `reminder-denied`)은 점검 처음(00:27~00:38)과, 진짜 광고 아이디 빌드를 지우고 일반 빌드를 다시 깐 끝(01:09~01:18)에 두 번 돌려 모두 첫 실행에 통과했다.

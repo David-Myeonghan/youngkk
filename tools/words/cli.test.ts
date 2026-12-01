@@ -6,7 +6,7 @@ import { runCli, type CliDeps } from "./run";
 const BASE = "https://yk.example";
 const TOKEN = "s3cret-token";
 const HOME = "/home/me";
-const TOKEN_FILE = `${HOME}/.config/yeongkk/admin-token`;
+const TOKEN_FILE = `${HOME}/.config/youngkk/admin-token`;
 // 2026-11-29 16:00 UTC 는 서울로 11-30 01:00 이다. 오늘 날짜는 서울 날짜여야 한다.
 const NOW = Date.parse("2026-11-29T16:00:00Z");
 
@@ -314,7 +314,7 @@ describe("설정", () => {
     expect((await run(["list"], { env: { YK_ADMIN_TOKEN: TOKEN } })).code).toBe(2);
   });
 
-  it("토큰은 YK_ADMIN_TOKEN, 없으면 기본 토큰 파일(~/.config/yeongkk/admin-token)", async () => {
+  it("토큰은 YK_ADMIN_TOKEN, 없으면 기본 토큰 파일(~/.config/youngkk/admin-token)", async () => {
     const r = await run(["list"], { env: { YK_BASE: BASE }, files: { [TOKEN_FILE]: `${TOKEN}\n` } });
     expect(r.code).toBe(0);
   });

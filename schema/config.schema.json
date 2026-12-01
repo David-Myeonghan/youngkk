@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://yeongkk/config.schema.json",
+  "$id": "https://youngkk/config.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "features", "experiments", "api"],

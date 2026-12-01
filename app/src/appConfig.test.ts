@@ -46,8 +46,8 @@ afterEach(() => vi.unstubAllEnvs());
 describe("app.config.ts", () => {
   it("프로필이 없으면 자리표시 식별자로도 열린다", async () => {
     const config = await load({});
-    expect(config.ios?.bundleIdentifier).toBe("app.example.yeongkk");
-    expect(config.android?.package).toBe("app.example.yeongkk");
+    expect(config.ios?.bundleIdentifier).toBe("app.example.youngkk");
+    expect(config.android?.package).toBe("app.example.youngkk");
     expect(config.extra).not.toHaveProperty("eas");
   });
 
