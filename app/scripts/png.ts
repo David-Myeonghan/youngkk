@@ -1,6 +1,6 @@
 import { inflateSync } from "node:zlib";
 
-const SIGNATURE =Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 export interface PngInfo {
   width: number;
@@ -11,20 +11,29 @@ export interface PngInfo {
 
 const ALPHA_COLOR_TYPES = [4, 6];
 
+interface Chunk {
+  type: string;
+  data: Buffer;
+}
+
+/** 서명 뒤의 조각을 차례로 내준다. IEND 를 내준 뒤 멈춘다. */
+function* chunks(buf: Buffer): Generator<Chunk> {
+  for (let at = 8; at + 8 <= buf.length; ) {
+    const length = buf.readUInt32BE(at);
+    const type = buf.toString("latin1", at + 4, at + 8);
+    yield { type, data: buf.subarray(at + 8, at + 8 + length) };
+    if (type === "IEND") return;
+    at += 12 + length;
+  }
+}
+
 export function readPng(bytes: Uint8Array): PngInfo {
   const buf = Buffer.from(bytes);
   if (buf.length < 33 || !buf.subarray(0, 8).equals(SIGNATURE)) throw new Error("PNG 파일이 아니에요");
   const width = buf.readUInt32BE(16);
   const height = buf.readUInt32BE(20);
   const colorType = buf[25];
-  let hasTrns = false;
-  for (let at = 8; at + 8 <= buf.length; ) {
-    const length = buf.readUInt32BE(at);
-    const type = buf.toString("latin1", at + 4, at + 8);
-    if (type === "tRNS") hasTrns = true;
-    if (type === "IEND") break;
-    at += 12 + length;
-  }
+  const hasTrns = [...chunks(buf)].some((chunk) => chunk.type === "tRNS");
   return { width, height, colorType, hasTransparency: ALPHA_COLOR_TYPES.includes(colorType) || hasTrns };
 }
 
@@ -59,14 +68,7 @@ function decode(bytes: Uint8Array): Pixels {
   if (bitDepth !== 8 || channels === undefined || interlace !== 0) {
     throw new Error(`8비트 RGB · RGBA, 인터레이스 없는 PNG 만 읽어요(비트 ${bitDepth} · 색 형식 ${colorType} · 인터레이스 ${interlace})`);
   }
-  const idat: Buffer[] = [];
-  for (let at = 8; at + 8 <= buf.length; ) {
-    const length = buf.readUInt32BE(at);
-    const type = buf.toString("latin1", at + 4, at + 8);
-    if (type === "IDAT") idat.push(buf.subarray(at + 8, at + 8 + length));
-    if (type === "IEND") break;
-    at += 12 + length;
-  }
+  const idat = [...chunks(buf)].filter((chunk) => chunk.type === "IDAT").map((chunk) => chunk.data);
   const raw = inflateSync(Buffer.concat(idat));
   const stride = width * channels;
   if (raw.length < height * (stride + 1)) throw new Error("PNG 그림 데이터가 모자라요");
