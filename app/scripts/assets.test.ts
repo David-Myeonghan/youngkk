@@ -88,9 +88,14 @@ describe("splash.png: 둥근 포인트 색 타일 + 표식", () => {
     expect([info.width, info.height]).toEqual([1024, 1024]);
   });
 
-  it("타일 밖 모서리는 투명하고 변 가운데는 포인트 색이다 (모서리 반지름 224)", () => {
+  it("타일 밖 모서리는 투명하고 변 가운데는 포인트 색이다", () => {
     for (const [x, y] of [[2, 2], [1021, 2], [2, 1021], [1021, 1021]]) expect(readPixel(splash, x, y)).toEqual(CLEAR);
     for (const [x, y] of [[512, 60], [60, 512], [512, 963], [963, 512]]) expect(readPixel(splash, x, y)).toEqual(ACCENT);
+  });
+
+  it("모서리 반지름은 224 다: 호 바로 밖 (60, 60) 은 투명, 바로 안 (72, 72) 는 포인트 색 (반지름이 작으면 앞 점, 크면 뒤 점이 빨개진다)", () => {
+    expect(readPixel(splash, 60, 60)).toEqual(CLEAR);
+    expect(readPixel(splash, 72, 72)).toEqual(ACCENT);
   });
 
   it("표식은 아이콘과 같은 자리에 있다", () => {
