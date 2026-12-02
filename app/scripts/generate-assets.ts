@@ -25,7 +25,7 @@ const MARK = [
 const mark = (scale: number): string =>
   `<g transform="translate(${CENTER} ${CENTER}) scale(${scale}) translate(${-CENTER} ${-CENTER})" fill="none" stroke="${ON_ACCENT}">${MARK}</g>`;
 
-/** 안드로이드 적응형 아이콘은 가운데 66%(x · y 174 ~ 850)만 늘 보인다. 0.84배면 표식이 그 안에 든다. */
+/** 안드로이드 적응형 아이콘은 108dp 층의 가운데 66dp(1024 기준 x · y 199 ~ 825)만 늘 보인다. 0.84배면 표식이 그 안에 든다. */
 const ADAPTIVE_SCALE = 0.84;
 /** 스플래시 타일의 모서리 반지름. 타일 밖은 투명하다. */
 const SPLASH_RADIUS = 224;

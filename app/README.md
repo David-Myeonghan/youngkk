@@ -197,7 +197,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 `ios.config.usesNonExemptEncryption: false`로 수출 규정 질문을 바이너리에서 답한다. 이 앱이 쓰는 암호화는 OS의 HTTPS뿐이다. 코드에 직접 만든 암호는 없다(웹의 `crypto.randomUUID`는 무작위 번호 만들기이고, 서버의 SHA-256은 Worker 안에서만 돈다). `ios.supportsTablet`은 `false`다.
 
-아이콘과 스플래시: 보라(`THEME.light.accent`) 바탕에 흰(`THEME.light.onAccent`) 얼굴 표식 「ㅇㅁㅇ」(눈 고리 둘 · 둥근 네모 입)이다. 글자 · 글꼴 · 효과 없이 도형만 쓴다. `scripts/generate-assets.ts`가 그림의 원본이고, `npm run assets -w app`이 Playwright로 세 파일을 뽑는다. `assets/icon.png`는 1024x1024 꽉 찬 정사각형(투명 · 둥근 모서리 없음, 모서리는 iOS가 깎는다), `assets/adaptive-icon.png`는 투명 바탕에 0.84배 표식(안드로이드가 잘라도 남는 가운데 66% 안), `assets/splash.png`는 모서리 반지름 224의 둥근 타일(타일 밖 투명)이다. 그림을 바꾸려면 스크립트를 고치고 다시 뽑는다. `scripts/assets.test.ts`가 올린 파일의 픽셀이 그 도형 자리와 맞는지 본다. 스플래시는 `expo-splash-screen` 플러그인으로 건다(라이트 `#f5f4fa`, 다크 `#15131d`).
+아이콘과 스플래시: 보라(`THEME.light.accent`) 바탕에 흰(`THEME.light.onAccent`) 얼굴 표식 「ㅇㅁㅇ」(눈 고리 둘 · 둥근 네모 입)이다. 글자 · 글꼴 · 효과 없이 도형만 쓴다. `scripts/generate-assets.ts`가 그림의 원본이고, `npm run assets -w app`이 Playwright로 세 파일을 뽑는다. `assets/icon.png`는 1024x1024 꽉 찬 정사각형(투명 · 둥근 모서리 없음, 모서리는 iOS가 깎는다), `assets/adaptive-icon.png`는 투명 바탕에 0.84배 표식(안드로이드가 잘라도 남는 108dp 층의 가운데 66dp, 1024 기준 199 ~ 825 안), `assets/splash.png`는 모서리 반지름 224의 둥근 타일(타일 밖 투명)이다. 그림을 바꾸려면 스크립트를 고치고 다시 뽑는다. `scripts/assets.test.ts`가 올린 파일의 픽셀이 그 도형 자리와 맞는지 본다. 스플래시는 `expo-splash-screen` 플러그인으로 건다(라이트 `#f5f4fa`, 다크 `#15131d`).
 
 ## 단어 이야기 웹뷰
 

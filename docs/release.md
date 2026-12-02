@@ -87,7 +87,7 @@
 
 ## 4. 아이콘을 확인한다
 
-1. 「사람」 아이콘은 `app/scripts/generate-assets.ts`가 도형으로 그린다(보라 바탕의 흰 얼굴 표식 「ㅇㅁㅇ」). 바꾸려면 스크립트를 고치고 `npm run assets -w app`으로 다시 뽑는다. 세 파일 `app/assets/icon.png`(1024x1024, 투명 없음), `app/assets/adaptive-icon.png`(투명 배경 앞 그림, 가운데 66% 안), `app/assets/splash.png`(둥근 타일)를 덮어쓴다.
+1. 「사람」 아이콘은 `app/scripts/generate-assets.ts`가 도형으로 그린다(보라 바탕의 흰 얼굴 표식 「ㅇㅁㅇ」). 바꾸려면 스크립트를 고치고 `npm run assets -w app`으로 다시 뽑는다. 세 파일 `app/assets/icon.png`(1024x1024, 투명 없음), `app/assets/adaptive-icon.png`(투명 배경 앞 그림, 108dp 층의 가운데 66dp인 1024 기준 199 ~ 825 안), `app/assets/splash.png`(둥근 타일)를 덮어쓴다.
    성공하면: `npm test`의 `app/scripts/assets.test.ts`가 통과한다(크기 · 투명도와, 눈 · 입 자리의 픽셀 색).
 
 ## 5. Expo를 준비한다

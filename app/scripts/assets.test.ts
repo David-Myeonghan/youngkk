@@ -63,11 +63,11 @@ describe("adaptive-icon.png: 투명 바탕에 0.84배 표식", () => {
     expect(readPixel(fg, 10, 10)).toEqual(CLEAR);
   });
 
-  it("표식은 가운데 66%(x · y 174 ~ 850) 안에만 있다 (런처가 바깥을 잘라도 얼굴이 남는다)", () => {
+  it("표식은 108dp 층의 가운데 66dp(1024 기준 x · y 199 ~ 825) 안에만 있다 (런처가 바깥을 잘라도 얼굴이 남는다)", () => {
     let outside = 0;
     for (let y = 0; y < 1024; y++) {
       for (let x = 0; x < 1024; x++) {
-        if (x >= 174 && x <= 850 && y >= 174 && y <= 850) continue;
+        if (x >= 199 && x <= 825 && y >= 199 && y <= 825) continue;
         if (readPixel(fg, x, y)[3] !== 0) outside++;
       }
     }
