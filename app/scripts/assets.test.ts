@@ -14,31 +14,72 @@ const ACCENT = rgba(THEME.light.accent);
 const ON_ACCENT = rgba(THEME.light.onAccent);
 const CLEAR = [0, 0, 0, 0];
 
-// 볼 점은 그리는 코드의 상수(EYE · MOUTH)에서 계산한다. 상수를 바꾸고 그림을 다시 뽑지 않으면 점이 어긋나 빨개진다.
-// 선 가장자리에서 M 만큼 떨어진 점을 써서 흐린(안티에일리어싱) 픽셀을 피하면서 반지름 · 선 굵기 · 자리를 함께 잡는다.
+// 볼 점은 그리는 코드의 상수(EYE · MOUTH)에서 계산한다. 눈은 고리의 위 · 아래 · 왼쪽 · 오른쪽 가장자리와 가운데,
+// 입은 네 변의 가장자리와 구멍 · 왼쪽 위 모서리 호를 본다. 점은 선 가장자리에서 M(3px) 떨어져 있어 흐린(안티에일리어싱)
+// 픽셀을 밟지 않는다(반올림 · 픽셀 가운데 어긋남을 더해도 0.84배 그림에서 가장자리까지 0.7px 넘게 남는다).
+// 그래서 잡는 것은 이만큼이다: EYE 의 cx 둘 · cy · r · stroke, MOUTH 의 x · y · side · radius · stroke 가운데 하나를 바꿔
+// 어느 선 가장자리가 M 보다 많이 움직이면, 그림을 다시 뽑지 않은 시험이 빨개진다. 가장자리가 M 이하로 움직이는 작은 변화
+// (예: cy 를 3 옮기기)는 잡지 않는다. 모서리 반지름은 바꾼 값의 약 0.41배(√2 − 1)만 호를 옮기므로 약 8 이상 바뀌어야 잡힌다.
 type Point = [number, number];
-const M = 4;
+const M = 3;
 const RING_IN = EYE.r - EYE.stroke / 2;
 const RING_OUT = EYE.r + EYE.stroke / 2;
 const MOUTH_CX = MOUTH.x + MOUTH.side / 2;
 const MOUTH_CY = MOUTH.y + MOUTH.side / 2;
+/** 입 선의 바깥 가장자리(왼쪽 · 오른쪽 · 위 · 아래). */
+const MOUTH_LEFT = MOUTH.x - MOUTH.stroke / 2;
+const MOUTH_RIGHT = MOUTH.x + MOUTH.side + MOUTH.stroke / 2;
+const MOUTH_TOP = MOUTH.y - MOUTH.stroke / 2;
+const MOUTH_BOTTOM = MOUTH.y + MOUTH.side + MOUTH.stroke / 2;
+/** 입 바깥 모서리 호의 반지름. 왼쪽 위 호의 중심은 (x + radius, y + radius) 다. */
+const ARC = MOUTH.radius + MOUTH.stroke / 2;
+/** 왼쪽 위 호의 중심에서 대각선 바깥쪽으로 d 만큼 나간 점. */
+const diag = (d: number): Point => [Math.round(MOUTH.x + MOUTH.radius - d / Math.SQRT2), Math.round(MOUTH.y + MOUTH.radius - d / Math.SQRT2)];
 
-/** 바탕이 보여야 하는 점: 눈 고리 가운데 · 고리 안쪽 가장자리 바로 안 · 고리 바깥 바로 밖 · 고리 아래, 입 가운데 · 입 구멍 가장자리 바로 안 · 입 바깥 바로 밖 · 입 아래. */
+/**
+ * 바탕이 보여야 하는 점. 눈: 고리 가운데 · 안쪽 가장자리 바로 안 · 왼쪽 · 오른쪽 · 위 · 아래 바깥 바로 밖.
+ * 입: 가운데 · 구멍 가장자리 바로 안 · 왼쪽 · 오른쪽 · 위 · 아래 바깥 바로 밖 · 왼쪽 위 호 바로 밖.
+ */
 const BACKGROUND: Point[] = [
-  ...EYE.cx.flatMap((cx): Point[] => [[cx, EYE.cy], [cx - RING_IN + M, EYE.cy], [cx - RING_OUT - M, EYE.cy], [cx + RING_OUT + M, EYE.cy], [cx, EYE.cy + RING_OUT + M]]),
+  ...EYE.cx.flatMap((cx): Point[] => [
+    [cx, EYE.cy],
+    [cx - RING_IN + M, EYE.cy],
+    [cx - RING_OUT - M, EYE.cy],
+    [cx + RING_OUT + M, EYE.cy],
+    [cx, EYE.cy - RING_OUT - M],
+    [cx, EYE.cy + RING_OUT + M],
+  ]),
   [MOUTH_CX, MOUTH_CY],
   [MOUTH.x + MOUTH.stroke / 2 + M, MOUTH_CY],
-  [MOUTH.x - MOUTH.stroke / 2 - M, MOUTH_CY],
-  [MOUTH_CX, MOUTH.y + MOUTH.side + MOUTH.stroke / 2 + M],
+  [MOUTH_LEFT - M, MOUTH_CY],
+  [MOUTH_RIGHT + M, MOUTH_CY],
+  [MOUTH_CX, MOUTH_TOP - M],
+  [MOUTH_CX, MOUTH_BOTTOM + M],
+  diag(ARC + M),
 ];
 
-/** 흰 선이어야 하는 점: 고리의 왼쪽 · 오른쪽 · 위 가운데 줄, 고리 선의 안쪽 · 바깥 가장자리 바로 안, 입 왼쪽 · 위 변, 입 선의 양쪽 가장자리 바로 안. */
+/**
+ * 흰 선이어야 하는 점. 눈: 고리의 왼쪽 · 오른쪽 · 위 가운데 줄 · 안쪽 가장자리 바로 밖 · 왼쪽 · 위 · 아래 바깥 가장자리 바로 안.
+ * 입: 왼쪽 · 위 변의 가운데 줄 · 왼쪽 선의 양쪽 가장자리 바로 안 · 오른쪽 · 위 · 아래 바깥 가장자리 바로 안 · 왼쪽 위 호 바로 안.
+ */
 const MARK: Point[] = [
-  ...EYE.cx.flatMap((cx): Point[] => [[cx - EYE.r, EYE.cy], [cx + EYE.r, EYE.cy], [cx, EYE.cy - EYE.r], [cx - RING_IN - M, EYE.cy], [cx - RING_OUT + M, EYE.cy]]),
+  ...EYE.cx.flatMap((cx): Point[] => [
+    [cx - EYE.r, EYE.cy],
+    [cx + EYE.r, EYE.cy],
+    [cx, EYE.cy - EYE.r],
+    [cx - RING_IN - M, EYE.cy],
+    [cx - RING_OUT + M, EYE.cy],
+    [cx, EYE.cy - RING_OUT + M],
+    [cx, EYE.cy + RING_OUT - M],
+  ]),
   [MOUTH.x, MOUTH_CY],
   [MOUTH_CX, MOUTH.y],
   [MOUTH.x + MOUTH.stroke / 2 - M, MOUTH_CY],
-  [MOUTH.x - MOUTH.stroke / 2 + M, MOUTH_CY],
+  [MOUTH_LEFT + M, MOUTH_CY],
+  [MOUTH_RIGHT - M, MOUTH_CY],
+  [MOUTH_CX, MOUTH_TOP + M],
+  [MOUTH_CX, MOUTH_BOTTOM - M],
+  diag(ARC - M),
 ];
 
 // 안드로이드 앞 그림은 같은 표식을 가운데 (512, 512) 기준 ADAPTIVE_SCALE 배로 줄인다.
