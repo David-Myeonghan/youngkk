@@ -172,7 +172,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 `eas.json`에 프로필 셋이 있다. 아직 한 번도 `eas build`를 돌리지 않았다. 순서는 `../docs/release.md`.
 
-`eas.json`에는 빌드 전에 명령을 돌리는 칸이 없다. 꾸러미 단어 파일은 `eas build` 앞에 내 컴퓨터에서 `npm run words -w app -- --min 100`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 파일이 없거나 100개가 안 되면 `eas build`가 설정을 읽는 단계에서 아래 검사가 멈춘다.
+`eas.json`에는 빌드 전에 명령을 돌리는 칸이 없다. 꾸러미 단어 파일은 `eas build` 앞에 내 컴퓨터에서 `npm run words -w app -- --min 80`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 파일이 없거나 80개가 안 되면 `eas build`가 설정을 읽는 단계에서 아래 검사가 멈춘다.
 
 - `development` 개발 클라이언트(`expo-dev-client`), 내부 배포. 검사 없음.
 - `preview` 내부 배포(출시와 같은 모양, 진짜 폰에 깔아 보는 빌드). 식별자가 자리표시가 아니어야 하고 웹 주소가 `https://`여야 한다. 식별자는 `production`과 같은 `dev.mydav.mwonmal`이다. iOS는 식별자가 같으면 같은 앱으로 보므로 한 폰에 `preview`와 TestFlight 판을 나란히 둘 수 없다. `preview`는 출시 전에 주인의 폰 한 대에서 출시와 같은 모양을 보는 빌드라서 같은 식별자를 쓴다. 검사는 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소는 꺼 두어서(`../web/wrangler.jsonc`) 실제로 쓸 주소는 커스텀 도메인 `https://mwonmal.mydav.dev`뿐이다. `eas.json`의 `preview`와 `production`에 이 주소가 들어 있다.
@@ -191,13 +191,13 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - 웹 주소가 없다, `https://`가 아니다, `localhost`, IP 주소, 점 없는 이름, `*.workers.dev`다. 설치된 앱 안의 주소는 바꿀 수 없어서, 스토어 빌드는 주인의 도메인만 연다.
 - `EAS_PROJECT_ID`가 없다.
 - 개인정보 문의처(`../tools/privacy/contact.ts`)가 자리표시 `PRIVACY_CONTACT_PLACEHOLDER`이거나 비어 있다. 지금 저장소의 값은 `privacy@mydav.dev`라서 이 검사는 통과한다.
-- 꾸러미 단어 파일(`assets/words.ko-KR.json`)이 없거나, 읽을 수 없거나, `count`가 `words` 길이와 다르거나, 100개 미만이다. 빌드 전에 `npm run words -w app -- --min 100`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 이 검사는 낱개 단어 모양은 보지 않는다. 그건 파일을 쓰는 스크립트가 `parseWords`로 거른다.
+- 꾸러미 단어 파일(`assets/words.ko-KR.json`)이 없거나, 읽을 수 없거나, `count`가 `words` 길이와 다르거나, 80개 미만이다. 빌드 전에 `npm run words -w app -- --min 80`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 이 검사는 낱개 단어 모양은 보지 않는다. 그건 파일을 쓰는 스크립트가 `parseWords`로 거른다.
 
 `development`와 프로필 없음(시뮬레이터용 `expo prebuild` · `xcodebuild`)은 검사하지 않는다. 오류 표는 `../docs/release.md`.
 
 `ios.config.usesNonExemptEncryption: false`로 수출 규정 질문을 바이너리에서 답한다. 이 앱이 쓰는 암호화는 OS의 HTTPS뿐이다. 코드에 직접 만든 암호는 없다(웹의 `crypto.randomUUID`는 무작위 번호 만들기이고, 서버의 SHA-256은 Worker 안에서만 돈다). `ios.supportsTablet`은 `false`다.
 
-아이콘과 스플래시: `assets/icon.png`(1024x1024, 투명 없음), `assets/adaptive-icon.png`, `assets/splash.png`는 자리표시다. 포인트 색 바탕에 「뭔말」을 쓴 그림이고 `npm run assets -w app`(`scripts/generate-assets.ts`, Playwright로 그린다. 글꼴은 이 맥의 시스템 한글 글꼴이라 다른 컴퓨터에서는 모양이 다를 수 있다)으로 다시 만들 수 있다. 주인이 진짜 그림으로 덮어쓴다. 스플래시는 `expo-splash-screen` 플러그인으로 건다(라이트 `#f5f4fa`, 다크 `#15131d`).
+아이콘과 스플래시: 보라(`THEME.light.accent`) 바탕에 흰(`THEME.light.onAccent`) 얼굴 표식 「ㅇㅁㅇ」(눈 고리 둘 · 둥근 네모 입)이다. 글자 · 글꼴 · 효과 없이 도형만 쓴다. `scripts/generate-assets.ts`가 그림의 원본이고, `npm run assets -w app`이 Playwright로 세 파일을 뽑는다. `assets/icon.png`는 1024x1024 꽉 찬 정사각형(투명 · 둥근 모서리 없음, 모서리는 iOS가 깎는다), `assets/adaptive-icon.png`는 투명 바탕에 0.84배 표식(안드로이드가 잘라도 남는 가운데 66% 안), `assets/splash.png`는 모서리 반지름 224의 둥근 타일(타일 밖 투명)이다. 그림을 바꾸려면 스크립트를 고치고 다시 뽑는다. `scripts/assets.test.ts`가 올린 파일의 픽셀이 그 도형 자리와 맞는지 본다. 스플래시는 `expo-splash-screen` 플러그인으로 건다(라이트 `#f5f4fa`, 다크 `#15131d`).
 
 ## 단어 이야기 웹뷰
 
@@ -254,5 +254,4 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 - 알림 누르면 특정 화면 열기(딥링크), 알림 문구 바꾸기, 요일 · 시각 고르기. 서버 푸시.
 - OTA 업데이트. (EAS 빌드와 스토어 제출은 설정만 있고 돌려 본 적이 없다.)
-- 진짜 아이콘과 스플래시(지금은 자리표시).
 - 배포 빌드에서 `http://` 주소 열기. iOS와 안드로이드는 기본으로 평문 http를 막는다. 개발 · 시뮬레이터 빌드는 `http://localhost`만 연다(iOS 템플릿의 `NSAllowsLocalNetworking`. 시뮬레이터 Release 빌드에서 로컬 서버를 연 것을 확인했다).

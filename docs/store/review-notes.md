@@ -60,7 +60,7 @@ The app no longer wraps the web quiz. The round, wordbook, replay and settings a
 
 Things that still raise the risk:
 
-- On 2026-12-02 the production server had 0 published words. The app plays from its bundled words, but a store build needs at least 100 bundled words (`app/src/releaseCheck.ts`, `MIN_STORE_WORDS`), and staging had 86. The store build stops until this is met (`docs/release.md` step 3).
+- The word set is small. On 2026-12-03 the production server had 86 published words, and a store build bundles them (it needs at least 80, `app/src/releaseCheck.ts`, `MIN_STORE_WORDS`). A round has 10 questions, so 86 words is under nine rounds' worth (`docs/release.md` step 3).
 - The word story screen loads the live word page. If a bundled word is later retired on the server, its page is a 404 and the screen shows 「이야기를 열지 못했어요」 ("Couldn't open the story") with a retry button (`app/src/story/model.ts`).
 
 ## David fills in

@@ -1,6 +1,6 @@
 # 출시 순서 (남은 일)
 
-> TL;DR: 코드와 설정은 준비됐다. 앱 식별자 `dev.mydav.mwonmal`은 `app/eas.json`에 들어 있다. 남은 것은 주인의 계정이 필요한 일과 단어 100개다. 아래 순서대로 가면 된다. 「사람」은 손으로 하는 일, 「명령」은 터미널에서 돌리는 일이다. 스토어 빌드는 자리표시 값이 남거나 꾸러미 단어가 100개보다 적으면 설정을 읽는 단계에서 멈춘다.
+> TL;DR: 코드와 설정은 준비됐다. 앱 식별자 `dev.mydav.mwonmal`은 `app/eas.json`에 들어 있다. 남은 것은 주인의 계정이 필요한 일이다. 아래 순서대로 가면 된다. 「사람」은 손으로 하는 일, 「명령」은 터미널에서 돌리는 일이다. 스토어 빌드는 자리표시 값이 남거나 꾸러미 단어가 80개보다 적으면 설정을 읽는 단계에서 멈춘다.
 
 상태: 초안(2026-11-25, AI가 씀). David 확인 전.
 
@@ -14,8 +14,7 @@
 - `eas build`, `eas submit`을 돌린 적이 없다. Expo 계정, Apple Developer 계정, Google Play 계정으로 로그인한 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). EAS 클라우드 빌드와 스토어 서명 빌드는 돌려 본 적이 없다. iOS는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 시뮬레이터용 디버그와 릴리스(서명 없음)를 만들었다(2026-11-28). 서명한 아카이브 · TestFlight 처리는 하지 않았다.
 - 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). staging Worker는 배포가 붙인 커스텀 도메인 `https://mwonmal-staging.mydav.dev`로 열린다(2026-11-30). 실서버도 `main` 배포가 붙인 `https://mwonmal.mydav.dev`로 열린다. 2026-12-02에 `/api/health`가 `ok`, `/privacy/` · `/support/`가 200인 것을 봤다(아래 2단계 7 · 8번). `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
 - 스토어 양식(`docs/store/`)은 코드에서 뽑은 초안이고 어느 스토어 화면에도 넣어 본 적이 없다.
-- 실서버에 게시된 단어가 0개다(2026-12-02 `/words.ko-KR.json`). staging에는 86개가 게시돼 있다. 스토어 빌드는 꾸러미 단어 100개가 필요하다(3단계).
-- 아이콘과 스플래시는 자리표시다(`app/scripts/generate-assets.ts`가 글자 「뭔말」을 그린 것).
+- 실서버와 staging에 단어가 86개씩 게시돼 있다(2026-12-03 `/words.ko-KR.json`). 스토어 빌드는 꾸러미 단어 80개가 필요하다(3단계).
 
 이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28)과 `gh workflow run d1-create`(2026-11-29) 둘이다. 나머지(`eas`, `wrangler deploy` 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
 
@@ -83,13 +82,13 @@
 
 게시된 단어가 0개이면 앱은 「아직 단어가 없어요」만 보여 준다. 이 상태로 심사에 내면 지침 4.2로 거절될 가능성이 매우 높다(`docs/store/review-notes.md`).
 
-- 「사람」 단어를 `npm run word -- add <파일>`로 초안으로 넣고 `npm run word -- publish <아이디…>`로 게시한다(`README.md`의 「단어」). 서버 주소는 `YK_BASE=https://mwonmal.mydav.dev`, 토큰은 배포 비밀값 `ADMIN_TOKEN`과 같은 값을 `~/.config/youngkk/admin-token`에 둔다. 한 판은 10문제라 최소 10개가 필요하다. 스토어 빌드는 꾸러미 단어가 100개 이상이어야 한다(`app/src/releaseCheck.ts`의 `MIN_STORE_WORDS`). 2026-12-02에 staging에는 86개, 실서버에는 0개가 게시돼 있어 지금은 이 검사를 넘지 못한다. 단어를 더 모을지, 이 숫자를 낮출지는 주인이 정한다. 단어마다 서로 다른 사이트의 https 출처 주소 둘이 있어야 한다(`docs/word-criteria.md`).
+- 「사람」 단어를 `npm run word -- add <파일>`로 초안으로 넣고 `npm run word -- publish <아이디…>`로 게시한다(`README.md`의 「단어」). 서버 주소는 `YK_BASE=https://mwonmal.mydav.dev`, 토큰은 배포 비밀값 `ADMIN_TOKEN`과 같은 값을 `~/.config/youngkk/admin-token`에 둔다. 한 판은 10문제라 최소 10개가 필요하다. 스토어 빌드는 꾸러미 단어가 80개 이상이어야 한다(`app/src/releaseCheck.ts`의 `MIN_STORE_WORDS`). 2026-12-03에 실서버에 86개가 게시돼 있어 이 검사를 넘는다(`--min 80`으로 꾸러미 파일을 만들면 86개가 들어간다). 86에 딱 맞추지 않은 것은 단어 하나만 내려도 스토어 빌드가 막히지 않게 하려는 것이다. 지금은 여섯 개까지 내려도 된다(`docs/decisions.md` 12-03). 단어마다 서로 다른 사이트의 https 출처 주소 둘이 있어야 한다(`docs/word-criteria.md`).
   성공하면: `https://mwonmal.mydav.dev/words.ko-KR.json`과 `/w/<아이디>`에 단어가 60초 안에 보인다. Worker가 데이터 센터마다 60초씩 담아 두기 때문이다. 배포는 필요 없다.
 
-## 4. 아이콘을 바꾼다
+## 4. 아이콘을 확인한다
 
-1. 「사람」 아이콘을 바꾼다. `app/assets/icon.png`(1024x1024, 투명 없음), `app/assets/adaptive-icon.png`(투명 배경 앞 그림, 가운데 66% 안에 그림), `app/assets/splash.png`를 새 그림으로 덮어쓴다. 지금 파일은 자리표시다. `npm run assets -w app`은 자리표시를 다시 그릴 뿐이니 바꾼 파일 위에서는 돌리지 않는다.
-   성공하면: `npm test`의 `app/scripts/assets.test.ts`가 통과한다(크기와 투명도 검사).
+1. 「사람」 아이콘은 `app/scripts/generate-assets.ts`가 도형으로 그린다(보라 바탕의 흰 얼굴 표식 「ㅇㅁㅇ」). 바꾸려면 스크립트를 고치고 `npm run assets -w app`으로 다시 뽑는다. 세 파일 `app/assets/icon.png`(1024x1024, 투명 없음), `app/assets/adaptive-icon.png`(투명 배경 앞 그림, 가운데 66% 안), `app/assets/splash.png`(둥근 타일)를 덮어쓴다.
+   성공하면: `npm test`의 `app/scripts/assets.test.ts`가 통과한다(크기 · 투명도와, 눈 · 입 자리의 픽셀 색).
 
 ## 5. Expo를 준비한다
 
@@ -132,12 +131,12 @@
 
 1. 「명령」
    ```
-   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    EAS_PROJECT_ID=<UUID> npx eas-cli device:create        # iPhone 등록(iOS 내부 배포는 기기를 등록해야 한다). 프로필의 env를 읽지 않아 아이디를 직접 붙인다
    npx eas-cli build --profile preview --platform all
    ```
-   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 100개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
+   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 80개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
    Expo 문서: iOS 내부 배포는 유료 Apple 계정과 기기 등록이 필요하고, 새 계정은 등록한 기기가 설치 가능해지기까지 24~72시간이 걸릴 수 있다. 안드로이드는 APK다.
    성공하면: 두 빌드가 끝나고 설치 주소와 QR이 나온다.
 2. 「사람」 실제 iPhone 한 대와 안드로이드 폰 한 대에 설치한다.
@@ -163,7 +162,7 @@
 2. 「사람」 `app/eas.json`의 `submit.production`에 `{ "ios": { "ascAppId": "<번호>" } }`를 적는다.
 3. 「명령」
    ```
-   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform ios
    APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
@@ -182,7 +181,7 @@
 1. 「사람」 Play Console에서 앱을 만들고, 서비스 계정 키를 Expo에 올린다(Expo 문서: `eas submit`에 필요).
 2. 「명령」
    ```
-   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
+   EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform android
    EAS_BUILD_PLATFORM=android APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
@@ -218,7 +217,7 @@
 | `… 주인의 도메인이 아니에요(localhost / IP / workers.dev / 도메인이 아니에요)` | 설치된 앱 안의 주소는 바꿀 수 없다. 내 도메인이어야 서버를 옮길 수 있다 | `https://mwonmal.mydav.dev`를 쓴다(배포가 붙인다, 2단계 7번). `preview` 검사는 workers.dev를 막지 않지만 Worker의 workers.dev 주소는 꺼 두었다 |
 | `EAS_PROJECT_ID 가 없어요` | EAS가 이 빌드를 어느 프로젝트에 넣을지 모른다 | 5단계 2번의 UUID를 `env`에 적는다 |
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
-| `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 100개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 100`. 게시된 단어가 100개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
+| `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 80개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`. 게시된 단어가 80개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
 | `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번 |
 | `ADMOB_… 모양이 틀려요` | 앱 아이디(`~`)와 배너 단위 아이디(`/`)를 바꿔 붙였거나 잘렸다 | AdMob에서 다시 복사한다 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
