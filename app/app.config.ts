@@ -6,7 +6,7 @@ import { BLOCKED_PERMISSIONS } from "./src/androidPermissions.ts";
 import { ADS_TRACKING_TEXT, present, resolveAdsConfig } from "./src/adsConfig.ts";
 import { PLACEHOLDER_IDENTIFIER, assertReleaseReady } from "./src/releaseCheck.ts";
 import { THEME } from "./src/theme.ts";
-import { readBundledWordCount } from "./src/words/countFile.ts";
+import { readBundledWordCount, readBundledWordSource } from "./src/words/countFile.ts";
 
 const filled = (raw: string | undefined): string | undefined => present(raw)?.trim();
 
@@ -25,6 +25,7 @@ assertReleaseReady({
   projectId: EAS_PROJECT_ID,
   privacyContact: PRIVACY_CONTACT,
   bundledWordCount: readBundledWordCount(),
+  bundledWordSource: readBundledWordSource(),
 });
 
 // 로컬 알림만 쓴다. 플러그인 기본값은 iOS 푸시 권한(aps-environment)을 더하므로 끈다.

@@ -4,8 +4,11 @@ import { originOf } from "./navigation.ts";
 
 export const PLACEHOLDER_IDENTIFIER = "app.example.youngkk";
 
-/** 스토어 빌드에 든 단어가 이보다 적으면 첫 실행이 연결 없이 몇 판 만에 같은 단어를 되풀이한다. */
-export const MIN_STORE_WORDS = 100;
+/**
+ * 스토어 빌드에 든 단어가 이보다 적으면 첫 실행이 연결 없이 몇 판 만에 같은 단어를 되풀이한다.
+ * 실서버에 게시된 단어 수에 딱 맞추지 않고 조금 낮게 둔다. 딱 맞추면 단어 하나만 내려도 스토어 빌드가 막힌다.
+ */
+export const MIN_STORE_WORDS = 80;
 
 export interface ReleaseInput {
   profile: string | undefined;
@@ -19,6 +22,8 @@ export interface ReleaseInput {
   privacyContact: string;
   /** 꾸러미 단어 파일(app/assets/words.ko-KR.json)의 단어 수. 없거나 못 읽으면 null. */
   bundledWordCount: number | null;
+  /** 꾸러미 단어 파일에 적힌 출처(받은 서버의 출처, 가짜 단어면 "fixture"). 적히지 않았거나 못 읽으면 null. */
+  bundledWordSource: string | null;
 }
 
 export class ReleaseSettingsError extends Error {}
@@ -66,9 +71,15 @@ function urlProblems(raw: string | undefined, level: Level): string[] {
   return [`${hint} 가 주인의 도메인이 아니에요(${why}). 설치된 앱 안의 주소는 바꿀 수 없으니 주인의 도메인을 쓰세요. 받은 값: ${JSON.stringify(raw)}`];
 }
 
-function bundledWordsProblem(count: number | null): string | null {
+// 꾸러미는 스토어 웹 주소와 같은 출처에서 받은 단어여야 한다. 개수만 보면 시험용 가짜 단어나 다른 서버의 단어가 남은 꾸러미도 통과한다.
+// origin 은 웹 주소 검사를 통과한 주소의 출처다. 주소가 틀렸으면 urlProblems 가 이미 알려 주므로 null 로 받아 출처를 견주지 않는다.
+function bundledWordsProblem(count: number | null, source: string | null, origin: string | null): string | null {
   const make = `npm run words -w app -- --min ${MIN_STORE_WORDS}`;
   if (count === null) return `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요. \`${make}\` 로 만드세요.`;
+  if (origin !== null && source !== origin) {
+    const got = source === null ? "꾸러미 단어 파일에 출처(source)가 적혀 있지 않아요(출처를 적기 전에 만든 옛 파일)" : `꾸러미 단어 파일의 출처가 ${JSON.stringify(source)}예요`;
+    return `${got}. 스토어 빌드는 EXPO_PUBLIC_WEB_URL 과 같은 출처(${origin})에서 받은 단어만 넣어요. 저장소 루트에서 \`EXPO_PUBLIC_WEB_URL=${origin} ${make}\` 로 다시 만드세요.`;
+  }
   if (count < MIN_STORE_WORDS) return `꾸러미 단어가 ${count}개뿐이에요. 스토어 빌드는 ${MIN_STORE_WORDS}개 이상이어야 해요. 서버 단어를 늘린 뒤 \`${make}\` 를 다시 돌리세요.`;
   return null;
 }
@@ -99,7 +110,8 @@ function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
  * - `preview`: 식별자가 자리표시가 아닌지, 웹 주소가 앱이 읽을 수 있는 `https://` 주소인지.
  * - 그 밖의 이름(`production` 등, 스토어 빌드): 위 둘에 더해 식별자 모양, 웹 주소가 주인의 도메인인지
  *   (`localhost` · IP · 점 없는 이름 · `*.workers.dev` 가 아닌지), `EAS_PROJECT_ID`, 개인정보 문의처,
- *   꾸러미 단어가 `MIN_STORE_WORDS` 개 이상인지(파일은 빌드 전에 `npm run words -w app -- --min 100` 으로 만든다),
+ *   꾸러미 단어가 `MIN_STORE_WORDS` 개 이상이고 웹 주소와 같은 출처에서 받은 것인지
+ *   (파일은 빌드 전에 `npm run words -w app -- --min 80` 으로 만든다),
  *   대상 OS(기본 iOS, `EAS_BUILD_PLATFORM=android` 면 안드로이드)의 광고 아이디 둘이 Google 시험용 · 빈 값이 아닌지.
  *
  * 광고 아이디의 모양이 틀린 것은 프로필과 상관없이 `resolveAdsConfig` 가 먼저 던진다.
@@ -107,13 +119,15 @@ function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
 export function releaseProblems(input: ReleaseInput): string[] {
   const level = levelOf(input.profile);
   if (level === "none") return [];
-  const found = [...identifierProblems(input.identifier, level), ...urlProblems(input.webUrl, level)];
+  const urlFound = urlProblems(input.webUrl, level);
+  const found = [...identifierProblems(input.identifier, level), ...urlFound];
   if (level === "store") {
     if (present(input.projectId) === undefined) found.push("EAS_PROJECT_ID 가 없어요. `eas init` 으로 만든 프로젝트 아이디를 주세요.");
     if (isPlaceholderContact(input.privacyContact)) {
       found.push(`개인정보 문의처가 자리표시(${PRIVACY_CONTACT_PLACEHOLDER}) 그대로예요. tools/privacy/contact.ts 를 고치고 npm run privacy 를 돌리세요.`);
     }
-    const words = bundledWordsProblem(input.bundledWordCount);
+    const webOrigin = urlFound.length === 0 ? originOf(present(input.webUrl)?.trim() ?? "") : null;
+    const words = bundledWordsProblem(input.bundledWordCount, input.bundledWordSource, webOrigin);
     if (words !== null) found.push(words);
     found.push(...adsProblems(input.ads, input.platform));
   }

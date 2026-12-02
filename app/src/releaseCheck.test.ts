@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRIVACY_CONTACT_PLACEHOLDER } from "../../tools/privacy/contact";
 import { ADS_ENV, GOOGLE_TEST_IDS, resolveAdsConfig } from "./adsConfig";
 import { parseWebUrl } from "./config";
+import { originOf } from "./navigation";
 import {
   MIN_STORE_WORDS,
   PLACEHOLDER_IDENTIFIER,
@@ -30,9 +31,12 @@ const valid: ReleaseInput = {
   projectId: "11111111-2222-3333-4444-555555555555",
   privacyContact: "privacy@example.com",
   bundledWordCount: 100,
+  bundledWordSource: "https://quiz.example.com",
 };
 
 const problems = (patch: Partial<ReleaseInput>) => releaseProblems({ ...valid, ...patch });
+// 웹 주소만 바꿔 보는 시험: 꾸러미는 그 주소의 출처에서 받은 것으로 둔다(출처 검사는 아래 「꾸러미 단어의 출처」가 본다).
+const withUrl = (webUrl: string) => problems({ webUrl, bundledWordSource: originOf(webUrl) });
 
 describe("production: 한 규칙씩", () => {
   it("값이 다 맞으면 문제가 없다", () => {
@@ -84,17 +88,17 @@ describe("production: 한 규칙씩", () => {
 
   it("guard 가 통과시킨 주소는 앱의 parseWebUrl 이 던지지 않는다 (둘이 어긋나면 빨개진다)", () => {
     for (const webUrl of ["https://quiz.example.com", "https://quiz.example.com/", "https://a.b.co.kr:8443", "https://workers.dev.example.com"]) {
-      expect(problems({ webUrl })).toEqual([]);
+      expect(withUrl(webUrl)).toEqual([]);
       expect(() => parseWebUrl(webUrl)).not.toThrow();
     }
   });
 
   it.each(["https://quiz.example.com", "https://quiz.example.com/", "https://a.b.co.kr:8443"])("받는 주소: %s", (webUrl) => {
-    expect(problems({ webUrl })).toEqual([]);
+    expect(withUrl(webUrl)).toEqual([]);
   });
 
   it("workers.dev 로 끝나지만 다른 주소는 막지 않는다 (끝 일치 대신 포함 검사를 쓰면 빨개진다)", () => {
-    expect(problems({ webUrl: "https://workers.dev.example.com" })).toEqual([]);
+    expect(withUrl("https://workers.dev.example.com")).toEqual([]);
   });
 
   it.each([undefined, "", "  "])("EAS 프로젝트 아이디가 없으면 막는다: %j", (projectId) => {
@@ -113,15 +117,18 @@ describe("production: 한 규칙씩", () => {
 
 describe("production: 꾸러미 단어", () => {
   it(`스토어 빌드는 꾸러미 단어가 ${MIN_STORE_WORDS}개 이상이어야 한다`, () => {
-    expect(MIN_STORE_WORDS).toBe(100);
-    expect(problems({ bundledWordCount: 100 })).toEqual([]);
+    expect(MIN_STORE_WORDS).toBe(80);
+    expect(problems({ bundledWordCount: 80 })).toEqual([]);
+    expect(problems({ bundledWordCount: 86 })).toEqual([]);
     expect(problems({ bundledWordCount: 250 })).toEqual([]);
   });
 
-  it("99개면 막고 몇 개인지 알려 준다 (경계를 > 로 바꾸면 빨개진다)", () => {
-    const found = problems({ bundledWordCount: 99 });
+  it("79개면 막고 몇 개인지 · 기준 80 을 알려 준다 (경계를 > 로 바꾸면 빨개진다)", () => {
+    const found = problems({ bundledWordCount: 79 });
     expect(found).toHaveLength(1);
-    expect(found[0]).toContain("99개");
+    expect(found[0]).toContain("79개");
+    expect(found[0]).toContain("80개 이상");
+    expect(found[0]).toContain("--min 80");
   });
 
   it("파일이 없거나 못 읽으면(null) 막고 만드는 명령을 알려 준다", () => {
@@ -185,6 +192,46 @@ describe("production: 광고 아이디", () => {
   });
 });
 
+describe("production: 꾸러미 단어의 출처", () => {
+  it("스토어 웹 주소와 같은 출처에서 받은 꾸러미는 통과한다 (주소에 경로가 붙어도 출처로 견준다)", () => {
+    expect(problems({ bundledWordSource: "https://quiz.example.com" })).toEqual([]);
+    expect(problems({ webUrl: "https://quiz.example.com/some/path", bundledWordSource: "https://quiz.example.com" })).toEqual([]);
+  });
+
+  it("시험용 가짜 단어(--fixture)로 만든 꾸러미는 막고, 다시 만드는 명령과 필요한 출처를 알려 준다", () => {
+    const found = problems({ bundledWordSource: "fixture" });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('"fixture"');
+    expect(found[0]).toContain("https://quiz.example.com");
+    expect(found[0]).toContain(`EXPO_PUBLIC_WEB_URL=https://quiz.example.com npm run words -w app -- --min ${MIN_STORE_WORDS}`);
+  });
+
+  it("다른 서버에서 받은 꾸러미는 막는다", () => {
+    const found = problems({ bundledWordSource: "https://staging.example.com" });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("https://staging.example.com");
+  });
+
+  it("출처가 적히지 않은 옛 꾸러미는 막는다", () => {
+    const found = problems({ bundledWordSource: null });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("출처");
+    expect(found[0]).toContain("npm run words -w app");
+  });
+
+  it("개수가 모자란 가짜 단어 꾸러미도 한 줄이다 (출처를 먼저 알려 준다)", () => {
+    const found = problems({ bundledWordSource: "fixture", bundledWordCount: 12 });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('"fixture"');
+  });
+
+  it.each(["preview", "development", undefined])("프로필 %j 은 출처를 보지 않는다 (시뮬레이터는 가짜 단어 · localhost 꾸러미를 쓴다)", (profile) => {
+    for (const bundledWordSource of ["fixture", "http://localhost:4183", null]) {
+      expect(releaseProblems({ ...valid, profile, bundledWordSource })).toEqual([]);
+    }
+  });
+});
+
 describe("production: 문제를 한꺼번에 보고한다", () => {
   const all: ReleaseInput = {
     profile: "production",
@@ -195,6 +242,7 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
     projectId: undefined,
     privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
     bundledWordCount: null,
+    bundledWordSource: null,
   };
 
   it("일곱 가지를 모두 센다 (첫 문제에서 멈추면 빨개진다)", () => {
@@ -234,6 +282,7 @@ describe("프로필별 차이", () => {
     projectId: undefined,
     privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
     bundledWordCount: null,
+    bundledWordSource: null,
   };
 
   it.each([undefined, "", "development"])("프로필 %j 은 검사하지 않는다", (profile) => {
@@ -259,6 +308,7 @@ describe("프로필별 차이", () => {
         projectId: undefined,
         privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
         bundledWordCount: null,
+        bundledWordSource: null,
       }),
     ).toEqual([]);
   });
