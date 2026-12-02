@@ -162,7 +162,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
 - `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`)와 「보내기」를 고른 시각, 판을 기록해도 되는지(`roundTrackable`).
 - `src/usage/telemetry.ts` 동의로 감싼 사용 기록(`createUsage`). `src/usage/UsageContext.tsx` 그것을 화면들에 나눠 주고 앱을 켤 때 · 뒤로 갈 때를 잇는다. `src/native/usage.ts` 기기 저장소 · `fetch` · `expo-crypto`에 잇는다. `src/ui/ConsentCard.tsx` 홈의 동의 카드.
-- `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
+- `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 파일의 `source`에 받은 서버의 출처(가짜 단어면 `fixture`)를 적는다. 앱은 이 칸을 읽지 않는다. 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
 - `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름, 광고 흐름, 월요일 알림 켜기 · 끄기 흐름과 거절 흐름(Maestro). 모두 처음에 추적 허용 창(과 시험용 앱 아이디에 붙은 Google 설명 화면)이 뜨면 답하고, 뜨지 않으면 그냥 지나간다. 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
 
 순수 모듈(`config`, `navigation`, `host`, `notify`, `reminder/model`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `ads/launch`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`), 알림 시험은 가짜 기기 알림(`src/testing/fakeNotify.ts`)으로 한다.
@@ -191,7 +191,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - 웹 주소가 없다, `https://`가 아니다, `localhost`, IP 주소, 점 없는 이름, `*.workers.dev`다. 설치된 앱 안의 주소는 바꿀 수 없어서, 스토어 빌드는 주인의 도메인만 연다.
 - `EAS_PROJECT_ID`가 없다.
 - 개인정보 문의처(`../tools/privacy/contact.ts`)가 자리표시 `PRIVACY_CONTACT_PLACEHOLDER`이거나 비어 있다. 지금 저장소의 값은 `privacy@mydav.dev`라서 이 검사는 통과한다.
-- 꾸러미 단어 파일(`assets/words.ko-KR.json`)이 없거나, 읽을 수 없거나, `count`가 `words` 길이와 다르거나, 80개 미만이다. 빌드 전에 `npm run words -w app -- --min 80`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 이 검사는 낱개 단어 모양은 보지 않는다. 그건 파일을 쓰는 스크립트가 `parseWords`로 거른다.
+- 꾸러미 단어 파일(`assets/words.ko-KR.json`)이 없거나, 읽을 수 없거나, `count`가 `words` 길이와 다르거나, 80개 미만이다. 또는 파일의 `source`가 `EXPO_PUBLIC_WEB_URL`의 출처와 다르다(가짜 단어 `fixture`, 다른 서버, `source`가 없는 옛 파일). 빌드 전에 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 이 검사는 낱개 단어 모양은 보지 않는다. 그건 파일을 쓰는 스크립트가 `parseWords`로 거른다.
 
 `development`와 프로필 없음(시뮬레이터용 `expo prebuild` · `xcodebuild`)은 검사하지 않는다. 오류 표는 `../docs/release.md`.
 

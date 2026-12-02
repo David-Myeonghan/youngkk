@@ -136,7 +136,7 @@
    EAS_PROJECT_ID=<UUID> npx eas-cli device:create        # iPhone 등록(iOS 내부 배포는 기기를 등록해야 한다). 프로필의 env를 읽지 않아 아이디를 직접 붙인다
    npx eas-cli build --profile preview --platform all
    ```
-   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 80개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
+   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고(파일의 `source`에 `https://mwonmal.mydav.dev`를 적는다) 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 80개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
    Expo 문서: iOS 내부 배포는 유료 Apple 계정과 기기 등록이 필요하고, 새 계정은 등록한 기기가 설치 가능해지기까지 24~72시간이 걸릴 수 있다. 안드로이드는 APK다.
    성공하면: 두 빌드가 끝나고 설치 주소와 QR이 나온다.
 2. 「사람」 실제 iPhone 한 대와 안드로이드 폰 한 대에 설치한다.
@@ -218,6 +218,7 @@
 | `EAS_PROJECT_ID 가 없어요` | EAS가 이 빌드를 어느 프로젝트에 넣을지 모른다 | 5단계 2번의 UUID를 `env`에 적는다 |
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
 | `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 80개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`. 게시된 단어가 80개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
+| `꾸러미 단어 파일의 출처가 …예요` 또는 `꾸러미 단어 파일에 출처(source)가 적혀 있지 않아요` | 꾸러미가 시험용 가짜 단어(`--fixture`), 다른 서버의 단어, 출처를 적기 전에 만든 옛 파일이다. 개수만 맞으면 그런 단어가 스토어 빌드에 들어간다 | 오류에 나온 명령(저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`)으로 다시 만든다 |
 | `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번 |
 | `ADMOB_… 모양이 틀려요` | 앱 아이디(`~`)와 배너 단위 아이디(`/`)를 바꿔 붙였거나 잘렸다 | AdMob에서 다시 복사한다 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |

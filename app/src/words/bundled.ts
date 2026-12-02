@@ -9,7 +9,8 @@ const raw: unknown = require("../../assets/words.ko-KR.json");
 
 /**
  * 앱에 든 단어. 파일 모양이 틀리면 빈 목록이고, 모양이 틀린 낱개 단어는 빠진다.
- * 스토어 빌드에서 releaseCheck 가 보장하는 것은 파일이 있고 count 가 words 배열 길이와 같으며 100 이상이라는 것뿐이다.
+ * 스토어 빌드에서 releaseCheck 가 보장하는 것은 파일이 있고 count 가 words 배열 길이와 같으며 MIN_STORE_WORDS 이상이고,
+ * 파일의 source 가 스토어 웹 주소의 출처와 같다는 것뿐이다. 앱은 source 칸을 읽지 않는다(없는 옛 파일도 그대로 읽는다).
  * 낱개 단어 모양은 그 파일을 쓰는 `npm run words` 가 parseWords 로 거른다.
  */
 export const bundledWords: Word[] = parseWords(raw) ?? [];

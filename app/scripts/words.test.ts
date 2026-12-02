@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Word } from "../../quiz-core/types";
 import { parseWords } from "../../quiz-state/words";
-import { readBundledWordCount } from "../src/words/countFile";
+import { FIXTURE_SOURCE, readBundledWordCount, readBundledWordSource } from "../src/words/countFile";
 import { MIN_ROUND_WORDS } from "../src/words/source";
 import { FIXTURE_FILE, WordsError, buildWords, parseArgs, sourceUrl } from "./words";
 
@@ -64,9 +64,23 @@ describe("buildWords", () => {
     expect(result.count).toBe(5);
     expect(result.sha256).toBe(createHash("sha256").update(written).digest("hex"));
     const file = JSON.parse(written.toString("utf8"));
-    expect(file).toMatchObject({ locale: "ko-KR", count: 5 });
+    expect(file).toMatchObject({ locale: "ko-KR", count: 5, source: "https://quiz.example.com" });
     expect(parseWords(file)).toHaveLength(5);
     expect(readBundledWordCount(out)).toBe(5);
+    expect(readBundledWordSource(out)).toBe("https://quiz.example.com");
+  });
+
+  it("꾸러미의 출처는 주소의 경로 · 대소문자 · 기본 포트를 뺀 출처다 (스토어 검사가 같은 출처로 견준다)", async () => {
+    await run([], respond(body(5)), { EXPO_PUBLIC_WEB_URL: "https://Quiz.Example.com:443/some/path" });
+    expect(readBundledWordSource(out)).toBe("https://quiz.example.com");
+  });
+
+  it("앱이 읽는 parseWords 는 출처가 있는 꾸러미도, 출처가 없는 옛 꾸러미도 그대로 읽는다", async () => {
+    await run([], respond(body(5)));
+    const file = JSON.parse(readFileSync(out, "utf8"));
+    expect(parseWords(file)).toHaveLength(5);
+    const old = { locale: file.locale, count: file.count, words: file.words };
+    expect(parseWords(old)).toEqual(parseWords(file));
   });
 
   it("모양이 틀린 단어는 빼고 센다", async () => {
@@ -80,6 +94,7 @@ describe("buildWords", () => {
     const result = await run(["--fixture"], fetchFn, {});
     expect(fetchFn).not.toHaveBeenCalled();
     expect(result.count).toBe(parseWords(JSON.parse(readFileSync(FIXTURE_FILE, "utf8")))?.length);
+    expect(readBundledWordSource(out)).toBe(FIXTURE_SOURCE);
     expect(result.count).toBeGreaterThanOrEqual(4);
   });
 
