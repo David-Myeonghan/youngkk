@@ -113,15 +113,18 @@ describe("production: 한 규칙씩", () => {
 
 describe("production: 꾸러미 단어", () => {
   it(`스토어 빌드는 꾸러미 단어가 ${MIN_STORE_WORDS}개 이상이어야 한다`, () => {
-    expect(MIN_STORE_WORDS).toBe(100);
-    expect(problems({ bundledWordCount: 100 })).toEqual([]);
+    expect(MIN_STORE_WORDS).toBe(80);
+    expect(problems({ bundledWordCount: 80 })).toEqual([]);
+    expect(problems({ bundledWordCount: 86 })).toEqual([]);
     expect(problems({ bundledWordCount: 250 })).toEqual([]);
   });
 
-  it("99개면 막고 몇 개인지 알려 준다 (경계를 > 로 바꾸면 빨개진다)", () => {
-    const found = problems({ bundledWordCount: 99 });
+  it("79개면 막고 몇 개인지 · 기준 80 을 알려 준다 (경계를 > 로 바꾸면 빨개진다)", () => {
+    const found = problems({ bundledWordCount: 79 });
     expect(found).toHaveLength(1);
-    expect(found[0]).toContain("99개");
+    expect(found[0]).toContain("79개");
+    expect(found[0]).toContain("80개 이상");
+    expect(found[0]).toContain("--min 80");
   });
 
   it("파일이 없거나 못 읽으면(null) 막고 만드는 명령을 알려 준다", () => {

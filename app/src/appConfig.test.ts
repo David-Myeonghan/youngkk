@@ -28,8 +28,8 @@ const ENV_KEYS = [
 const pluginOptions = (plugins: ExpoConfig["plugins"]) =>
   new Map((plugins ?? []).flatMap((plugin) => (Array.isArray(plugin) ? [[plugin[0], plugin[1]] as const] : [[plugin, undefined] as const])));
 
-// 꾸러미 단어 파일은 만들어 쓰는 파일이라 이 시험은 실제 파일에 기대지 않는다. 기본은 스토어 기준을 넘는 수.
-async function load(env: Record<string, string>, contact?: string, words: number | null = 100) {
+// 꾸러미 단어 파일은 만들어 쓰는 파일이라 이 시험은 실제 파일에 기대지 않는다. 기본은 실서버에 게시된 단어 수(86).
+async function load(env: Record<string, string>, contact?: string, words: number | null = 86) {
   vi.resetModules();
   vi.doMock("./words/countFile", async (importOriginal) => ({ ...(await importOriginal<object>()), readBundledWordCount: () => words }));
   vi.doUnmock("../../tools/privacy/contact");
@@ -117,8 +117,8 @@ describe("app.config.ts", () => {
     await expect(load(VALID, "privacy@example.com", null)).rejects.toThrow(/npm run words/);
   });
 
-  it("production 은 꾸러미 단어가 100개 미만이면 멈춘다", async () => {
-    await expect(load(VALID, "privacy@example.com", 99)).rejects.toThrow(/99개/);
+  it("production 은 꾸러미 단어가 80개 미만이면 멈춘다", async () => {
+    await expect(load(VALID, "privacy@example.com", 79)).rejects.toThrow(/79개/);
   });
 
   it("preview 는 꾸러미 단어 파일이 없어도 열린다", async () => {

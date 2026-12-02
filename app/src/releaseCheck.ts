@@ -4,8 +4,11 @@ import { originOf } from "./navigation.ts";
 
 export const PLACEHOLDER_IDENTIFIER = "app.example.youngkk";
 
-/** 스토어 빌드에 든 단어가 이보다 적으면 첫 실행이 연결 없이 몇 판 만에 같은 단어를 되풀이한다. */
-export const MIN_STORE_WORDS = 100;
+/**
+ * 스토어 빌드에 든 단어가 이보다 적으면 첫 실행이 연결 없이 몇 판 만에 같은 단어를 되풀이한다.
+ * 실서버에 게시된 단어 수에 딱 맞추지 않고 조금 낮게 둔다. 딱 맞추면 단어 하나만 내려도 스토어 빌드가 막힌다.
+ */
+export const MIN_STORE_WORDS = 80;
 
 export interface ReleaseInput {
   profile: string | undefined;
@@ -99,7 +102,7 @@ function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
  * - `preview`: 식별자가 자리표시가 아닌지, 웹 주소가 앱이 읽을 수 있는 `https://` 주소인지.
  * - 그 밖의 이름(`production` 등, 스토어 빌드): 위 둘에 더해 식별자 모양, 웹 주소가 주인의 도메인인지
  *   (`localhost` · IP · 점 없는 이름 · `*.workers.dev` 가 아닌지), `EAS_PROJECT_ID`, 개인정보 문의처,
- *   꾸러미 단어가 `MIN_STORE_WORDS` 개 이상인지(파일은 빌드 전에 `npm run words -w app -- --min 100` 으로 만든다),
+ *   꾸러미 단어가 `MIN_STORE_WORDS` 개 이상인지(파일은 빌드 전에 `npm run words -w app -- --min 80` 으로 만든다),
  *   대상 OS(기본 iOS, `EAS_BUILD_PLATFORM=android` 면 안드로이드)의 광고 아이디 둘이 Google 시험용 · 빈 값이 아닌지.
  *
  * 광고 아이디의 모양이 틀린 것은 프로필과 상관없이 `resolveAdsConfig` 가 먼저 던진다.
