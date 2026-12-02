@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { THEME } from "../src/theme";
-import { ASSETS } from "./generate-assets";
+import { ADAPTIVE_SCALE, ASSETS, EYE, MOUTH } from "./generate-assets";
 import { readPixel, readPng } from "./png";
 
 const assets = join(import.meta.dirname, "..", "assets");
@@ -14,13 +14,35 @@ const ACCENT = rgba(THEME.light.accent);
 const ON_ACCENT = rgba(THEME.light.onAccent);
 const CLEAR = [0, 0, 0, 0];
 
-// 표식의 좌표(1024 기준). 눈 둘은 중심 (284, 469) · (740, 469) 반지름 80 의 고리, 입은 (459, 533) 에서 한 변 106 의 둥근 네모.
-// 고리 가운데와 입 가운데는 비어 있어 바탕이 보이고, 반지름 위 · 입 변 위는 선이 지나가 흰색이다.
-const HOLLOW: [number, number][] = [[284, 469], [740, 469], [512, 586]];
-const STROKE: [number, number][] = [[204, 469], [364, 469], [740, 389], [820, 469], [459, 586], [512, 533]];
+// 볼 점은 그리는 코드의 상수(EYE · MOUTH)에서 계산한다. 상수를 바꾸고 그림을 다시 뽑지 않으면 점이 어긋나 빨개진다.
+// 선 가장자리에서 M 만큼 떨어진 점을 써서 흐린(안티에일리어싱) 픽셀을 피하면서 반지름 · 선 굵기 · 자리를 함께 잡는다.
+type Point = [number, number];
+const M = 4;
+const RING_IN = EYE.r - EYE.stroke / 2;
+const RING_OUT = EYE.r + EYE.stroke / 2;
+const MOUTH_CX = MOUTH.x + MOUTH.side / 2;
+const MOUTH_CY = MOUTH.y + MOUTH.side / 2;
 
-// 안드로이드 앞 그림은 같은 표식을 가운데 (512, 512) 기준 0.84배로 줄인다.
-const shrink = ([x, y]: [number, number]): [number, number] => [Math.round(512 + (x - 512) * 0.84), Math.round(512 + (y - 512) * 0.84)];
+/** 바탕이 보여야 하는 점: 눈 고리 가운데 · 고리 안쪽 가장자리 바로 안 · 고리 바깥 바로 밖 · 고리 아래, 입 가운데 · 입 구멍 가장자리 바로 안 · 입 바깥 바로 밖 · 입 아래. */
+const BACKGROUND: Point[] = [
+  ...EYE.cx.flatMap((cx): Point[] => [[cx, EYE.cy], [cx - RING_IN + M, EYE.cy], [cx - RING_OUT - M, EYE.cy], [cx + RING_OUT + M, EYE.cy], [cx, EYE.cy + RING_OUT + M]]),
+  [MOUTH_CX, MOUTH_CY],
+  [MOUTH.x + MOUTH.stroke / 2 + M, MOUTH_CY],
+  [MOUTH.x - MOUTH.stroke / 2 - M, MOUTH_CY],
+  [MOUTH_CX, MOUTH.y + MOUTH.side + MOUTH.stroke / 2 + M],
+];
+
+/** 흰 선이어야 하는 점: 고리의 왼쪽 · 오른쪽 · 위 가운데 줄, 고리 선의 안쪽 · 바깥 가장자리 바로 안, 입 왼쪽 · 위 변, 입 선의 양쪽 가장자리 바로 안. */
+const MARK: Point[] = [
+  ...EYE.cx.flatMap((cx): Point[] => [[cx - EYE.r, EYE.cy], [cx + EYE.r, EYE.cy], [cx, EYE.cy - EYE.r], [cx - RING_IN - M, EYE.cy], [cx - RING_OUT + M, EYE.cy]]),
+  [MOUTH.x, MOUTH_CY],
+  [MOUTH_CX, MOUTH.y],
+  [MOUTH.x + MOUTH.stroke / 2 - M, MOUTH_CY],
+  [MOUTH.x - MOUTH.stroke / 2 + M, MOUTH_CY],
+];
+
+// 안드로이드 앞 그림은 같은 표식을 가운데 (512, 512) 기준 ADAPTIVE_SCALE 배로 줄인다.
+const shrink = ([x, y]: Point): Point => [Math.round(512 + (x - 512) * ADAPTIVE_SCALE), Math.round(512 + (y - 512) * ADAPTIVE_SCALE)];
 
 describe("png 읽기", () => {
   it("PNG 가 아니면 던진다 (서명 검사를 지우면 빨개진다)", () => {
@@ -47,9 +69,9 @@ describe("icon.png: 포인트 색을 꽉 채운 정사각형 + 흰 얼굴 표식
     for (const [x, y] of [[0, 0], [10, 10], [1023, 0], [0, 1023], [1023, 1023]]) expect(readPixel(icon, x, y)).toEqual(ACCENT);
   });
 
-  it("눈 고리와 입 가운데는 비어 포인트 색, 선 위는 흰색이다", () => {
-    for (const [x, y] of HOLLOW) expect(readPixel(icon, x, y), `(${x}, ${y})`).toEqual(ACCENT);
-    for (const [x, y] of STROKE) expect(readPixel(icon, x, y), `(${x}, ${y})`).toEqual(ON_ACCENT);
+  it("눈 고리와 입의 안 · 밖은 포인트 색, 선 위는 흰색이다", () => {
+    for (const [x, y] of BACKGROUND) expect(readPixel(icon, x, y), `(${x}, ${y})`).toEqual(ACCENT);
+    for (const [x, y] of MARK) expect(readPixel(icon, x, y), `(${x}, ${y})`).toEqual(ON_ACCENT);
   });
 });
 
@@ -74,9 +96,9 @@ describe("adaptive-icon.png: 투명 바탕에 0.84배 표식", () => {
     expect(outside).toBe(0);
   });
 
-  it("줄인 눈 고리와 입 가운데는 투명, 선 위는 흰색이다", () => {
-    for (const point of HOLLOW.map(shrink)) expect(readPixel(fg, ...point), `${point}`).toEqual(CLEAR);
-    for (const point of STROKE.map(shrink)) expect(readPixel(fg, ...point), `${point}`).toEqual(ON_ACCENT);
+  it("줄인 눈 고리와 입의 안 · 밖은 투명, 선 위는 흰색이다", () => {
+    for (const point of BACKGROUND.map(shrink)) expect(readPixel(fg, ...point), `${point}`).toEqual(CLEAR);
+    for (const point of MARK.map(shrink)) expect(readPixel(fg, ...point), `${point}`).toEqual(ON_ACCENT);
   });
 });
 
@@ -99,7 +121,7 @@ describe("splash.png: 둥근 포인트 색 타일 + 표식", () => {
   });
 
   it("표식은 아이콘과 같은 자리에 있다", () => {
-    for (const [x, y] of HOLLOW) expect(readPixel(splash, x, y), `(${x}, ${y})`).toEqual(ACCENT);
-    for (const [x, y] of STROKE) expect(readPixel(splash, x, y), `(${x}, ${y})`).toEqual(ON_ACCENT);
+    for (const [x, y] of BACKGROUND) expect(readPixel(splash, x, y), `(${x}, ${y})`).toEqual(ACCENT);
+    for (const [x, y] of MARK) expect(readPixel(splash, x, y), `(${x}, ${y})`).toEqual(ON_ACCENT);
   });
 });

@@ -13,8 +13,8 @@ const CENTER = SIZE / 2;
  * 얼굴 표식 「ㅇㅁㅇ」: 모르는 말을 들었을 때의 얼굴. 눈은 고리 둘(ㅇ), 입은 둥근 네모(ㅁ)다.
  * 선만 긋고 채우지 않는다. 글자 · 글꼴 · 그림자 · 흐림 · 그라디언트는 쓰지 않는다(Apple 「App icons」: 도형 몇 개, 또렷한 가장자리).
  */
-const EYE = { cy: 469, r: 80, stroke: 64, cx: [284, 740] } as const;
-const MOUTH = { x: 459, y: 533, side: 106, radius: 32, stroke: 56 } as const;
+export const EYE = { cy: 469, r: 80, stroke: 64, cx: [284, 740] } as const;
+export const MOUTH = { x: 459, y: 533, side: 106, radius: 32, stroke: 56 } as const;
 
 const MARK = [
   ...EYE.cx.map((cx) => `<circle cx="${cx}" cy="${EYE.cy}" r="${EYE.r}" stroke-width="${EYE.stroke}"/>`),
@@ -26,7 +26,7 @@ const mark = (scale: number): string =>
   `<g transform="translate(${CENTER} ${CENTER}) scale(${scale}) translate(${-CENTER} ${-CENTER})" fill="none" stroke="${ON_ACCENT}">${MARK}</g>`;
 
 /** 안드로이드 적응형 아이콘은 108dp 층의 가운데 66dp(1024 기준 x · y 199 ~ 825)만 늘 보인다. 0.84배면 표식이 그 안에 든다. */
-const ADAPTIVE_SCALE = 0.84;
+export const ADAPTIVE_SCALE = 0.84;
 /** 스플래시 타일의 모서리 반지름. 타일 밖은 투명하다. */
 const SPLASH_RADIUS = 224;
 
