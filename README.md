@@ -7,7 +7,7 @@
 
 - 실서버 `https://mwonmal.mydav.dev`는 열려 있다(2026-12-02에 `/api/health`가 `ok`, `/privacy/` · `/support/`가 200인 것을 봤다). 실서버와 staging(`https://mwonmal-staging.mydav.dev`)에 단어가 86개씩 게시돼 있다(2026-12-03 `/words.ko-KR.json`). 단어는 D1의 `words` 표에 둔다(아래 「단어」).
 - 자동 수집은 없다. 앱의 광고는 결과 화면 맨 아래 배너 하나이고, 월요일 알림은 결과 화면과 설정에서 켠다. 둘 다 iOS 시뮬레이터에서만 돌려 봤다. 진짜 폰에서는 아직이다.
-- 스토어 빌드와 제출은 한 번도 하지 않았다. 앱 식별자는 `dev.mydav.mwonmal`로 정해 `app/eas.json`의 `preview` · `production`에 넣었다. 도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`다. Expo 프로젝트는 2026-12-04에 만들었다(아이디 `31578e3b-f18b-44ac-96e5-8866295aecd3`, `app/eas.json`). 아이콘과 스플래시는 보라 바탕의 흰 얼굴 표식 「ㅇㅁㅇ」이고, `app/scripts/generate-assets.ts`가 도형으로 그린다. 스토어 빌드는 꾸러미 단어가 80개 이상이어야 한다(`app/src/releaseCheck.ts`의 `MIN_STORE_WORDS`). 실서버의 86개로 꾸러미를 만들면 이 검사를 넘는다(2026-12-03). 남은 순서는 `docs/release.md`.
+- 첫 iOS 스토어 빌드(0.1.0, 빌드 번호 2)를 2026-12-04에 만들어 TestFlight에 올렸다. 심사에는 아직 내지 않았다. 앱 식별자는 `dev.mydav.mwonmal`로 정해 `app/eas.json`의 `preview` · `production`에 넣었다. 도메인은 `mwonmal.mydav.dev`, 개인정보 문의처는 `privacy@mydav.dev`다. Expo 프로젝트는 2026-12-04에 만들었다(아이디 `31578e3b-f18b-44ac-96e5-8866295aecd3`, `app/eas.json`). 아이콘과 스플래시는 보라 바탕의 흰 얼굴 표식 「ㅇㅁㅇ」이고, `app/scripts/generate-assets.ts`가 도형으로 그린다. 스토어 빌드는 꾸러미 단어가 80개 이상이어야 한다(`app/src/releaseCheck.ts`의 `MIN_STORE_WORDS`). 실서버의 86개로 꾸러미를 만들면 이 검사를 넘는다(2026-12-03). 남은 순서는 `docs/release.md`.
 
 ## 폴더
 
