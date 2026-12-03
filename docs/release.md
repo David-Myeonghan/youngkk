@@ -164,8 +164,8 @@
 
 ## 8. production 빌드와 App Store
 
-1. 「사람」 App Store Connect에서 앱을 만든다(식별자는 `dev.mydav.mwonmal`). 앱 아이디(`ascAppId`)를 적어 둔다.
-2. 「사람」 `app/eas.json`의 `submit.production`에 `{ "ios": { "ascAppId": "<번호>" } }`를 적는다.
+1. 「사람」 App Store Connect에서 앱을 만든다(식별자는 `dev.mydav.mwonmal`). 2026-12-04에 만들었다. 앱 번호(`ascAppId`)는 `6842565038`이다.
+2. 「확인」 `app/eas.json`의 `submit.production`에 `{ "ios": { "ascAppId": "6842565038" } }`가 들어 있다.
 3. 「명령」
    ```
    EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다

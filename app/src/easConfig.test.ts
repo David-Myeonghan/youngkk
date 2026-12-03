@@ -15,6 +15,7 @@ interface Profile {
 interface Eas {
   cli: { version: string; appVersionSource: string };
   build: Record<string, Profile>;
+  submit: { production: { ios?: { ascAppId?: string } } };
 }
 
 const eas = JSON.parse(readFileSync(join(import.meta.dirname, "..", "eas.json"), "utf8")) as Eas;
@@ -60,6 +61,10 @@ describe("eas.json 모양", () => {
     expect(ids[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     expect(ids[1]).toBe(ids[0]);
     expect(eas.build.development.env?.EAS_PROJECT_ID).toBeUndefined();
+  });
+
+  it("production 제출은 App Store Connect 의 앱 번호(숫자)를 가리킨다", () => {
+    expect(eas.submit.production.ios?.ascAppId).toMatch(/^[0-9]{6,}$/);
   });
 
   it("env 에는 허용한 이름만, 비밀처럼 보이는 값은 없다", () => {
