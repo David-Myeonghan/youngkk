@@ -102,7 +102,7 @@
    `eas init`은 프로젝트를 만들고 아이디를 알려 준다. 이 앱의 설정은 코드(`app.config.ts`)라서 파일에 자동으로 못 쓴다(`expo install`에서 같은 안내가 나왔다: 「Cannot automatically write to dynamic config」). 아이디만 받아 적는다.
    2026-12-04에 돌렸다. 프로젝트 아이디는 `31578e3b-f18b-44ac-96e5-8866295aecd3`이고 `app/eas.json`의 `preview` · `production`에 들어 있다. 이때 나오는 「Cannot automatically write to dynamic config … project:init command failed」는 아이디를 파일에 못 썼다는 뜻일 뿐, 프로젝트는 만들어졌다.
    성공하면: 프로젝트 UUID가 나온다.
-3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`)와 `EXPO_PUBLIC_WEB_URL`은 이미 들어 있다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
+3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`), `EXPO_PUBLIC_WEB_URL`, `EAS_PROJECT_ID`는 이미 들어 있다. 남은 값은 광고 아이디 두 줄(`production`)이다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
    ```json
    "production": {
      "distribution": "store",
@@ -118,7 +118,7 @@
    }
    ```
    광고 아이디 두 줄은 7단계에서 AdMob에 앱과 배너 단위를 만든 뒤 채운다. 비워 두거나 Google 시험용 아이디를 넣으면 `production` 검사가 멈춘다. 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 같은 자리에 적는다.
-   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에는 같은 식별자가 이미 들어 있고, `EAS_PROJECT_ID`를 넣는다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
+   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에는 같은 식별자와 `EAS_PROJECT_ID`도 이미 들어 있다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
 4. 「명령」 내 컴퓨터에서 먼저 검사한다.
    ```
    cd app
