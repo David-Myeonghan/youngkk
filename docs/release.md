@@ -18,7 +18,7 @@
 
 이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28)과 `gh workflow run d1-create`(2026-11-29) 둘이다. 나머지(`eas`, `wrangler deploy` 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
 
-명령이 보는 환경(eas-cli 27.11.0 소스를 읽은 것이고 돌려 보지는 않았다): `eas build`는 프로필의 `env`를 설정 읽기에 합치고 빌드 서버에도 준다. `eas submit`은 프로필의 `env` 없이 `app.config.ts`를 읽는다. `eas device:create`도 프로필의 `env` 없이 설정을 읽는다. 그래서 `eas submit`과 `eas device:create` 앞에는 필요한 변수를 직접 붙인다(6단계 1번, 8단계 3번, 9단계 2번). `eas init`, `expo config`, `expo prebuild`도 프로필 `env`를 읽는다고 보지 않는다. `eas init`은 프로젝트 아이디를 만드는 명령이라 그 값이 없어도 된다. 나머지는 변수를 앞에 붙여 적었다.
+명령이 보는 환경(eas-cli 27.11.0 소스를 읽은 것이고 돌려 보지는 않았다): `eas build`는 프로필의 `env`를 설정 읽기에 합치고 빌드 서버에도 준다. `eas submit`은 프로필의 `env` 없이 `app.config.ts`를 읽는다. `eas device:create`와 `eas env:*`도 프로필의 `env` 없이 설정을 읽는다(`env:*`는 2026-12-04에 실제로 「EAS project not configured」로 멈췄다). 그래서 이 명령들 앞에는 필요한 변수를 직접 붙인다(6단계 1번, 7단계 2번, 8단계 3번, 9단계 2번). `eas init`, `expo config`, `expo prebuild`도 프로필 `env`를 읽는다고 보지 않는다. `eas init`은 프로젝트 아이디를 만드는 명령이라 그 값이 없어도 된다. 나머지는 변수를 앞에 붙여 적었다.
 
 읽은 공식 문서(2026-11-25, 내용은 바뀔 수 있다):
 
@@ -223,10 +223,10 @@
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
 | `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 80개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`. 게시된 단어가 80개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
 | `꾸러미 단어 파일의 출처가 …예요` 또는 `꾸러미 단어 파일에 출처(source)가 적혀 있지 않아요` | 꾸러미가 시험용 가짜 단어(`--fixture`), 다른 서버의 단어, 출처를 적기 전에 만든 옛 파일이다. 개수만 맞으면 그런 단어가 스토어 빌드에 들어간다 | 오류에 나온 명령(저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`)으로 다시 만든다 |
-| `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번. 빌드 서버에서 이 줄이 나오면 Expo의 `production` 환경 변수에 두 값이 없다(`npx eas-cli env:list production`) |
+| `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번. 빌드 서버에서 이 줄이 나오면 Expo의 `production` 환경 변수에 두 값이 없다(`EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 npx eas-cli env:list production`) |
 | `ADMOB_… 모양이 틀려요` | 앱 아이디(`~`)와 배너 단위 아이디(`/`)를 바꿔 붙였거나 잘렸다 | AdMob에서 다시 복사한다 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
-| `eas submit`이나 `eas device:create`가 프로젝트 아이디가 없다거나 식별자가 `app.example.youngkk`라고 함 | 두 명령은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 8단계 3번, 9단계 2번) |
+| `eas submit` · `eas device:create` · `eas env:*`가 「EAS project not configured」나 프로젝트 아이디가 없다고 하거나, 식별자가 `app.example.youngkk`라고 함 | 이 명령들은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 7단계 2번, 8단계 3번, 9단계 2번). `eas init`을 다시 돌리지 않는다 |
 | `eas submit`이 `ADMOB_… 가 없거나 Google 시험용 아이디예요`라고 함 | 명령 앞에 광고 아이디 하나만 붙였거나 시험용 아이디를 붙였다(둘 다 비우면 미룬다) | 명령 앞의 광고 아이디를 지운다 |
 | 웹 배포(`deploy`)의 `production` 잡이 `올리기는 끝났지만 …`으로 빨갛게 끝남 | 올린 뒤의 확인(새 판의 빌드 아이디가 `/`에 나오기를 기다리기 또는 읽기만 하는 확인 목록)이 실패했다. 새 판은 이미 나가 있을 수 있다 | 위 `SMOKE FAIL` 줄을 읽는다. 사람이 되돌리기로 정하면 `web/`에서 `npx wrangler rollback`. 도메인을 처음 붙인 실행이면 DNS · 인증서가 300초를 넘겼을 수 있으니 `curl -s https://mwonmal.mydav.dev/api/health`로 다시 본다 |
 | 웹 배포(`deploy`)가 `개인정보 문의처가 자리표시 … 그대로예요`로 멈춤 | 공개 방침 페이지에 자리표시가 보이는 것을 막는다 | 2단계 1번: `tools/privacy/contact.ts`가 자리표시나 빈 값이 됐다. 실제 문의처로 고치고 `npm run privacy`, 합친다 |
