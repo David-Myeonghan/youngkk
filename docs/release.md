@@ -150,10 +150,11 @@
 2. 「명령」 광고 아이디 둘을 Expo의 `production` 환경 변수로 넣는다(저장소에는 넣지 않는다). 1번에서 받은 아이디는 먼저 내 컴퓨터의 `~/.config/youngkk/admob-ios-app-id` · `~/.config/youngkk/admob-ios-banner-id`에 한 줄씩 적어 둔다(권한 600). 공개(plain text)로 둔다. Expo 문서는 앱 안에 들어가는 값을 공개로 보라고 하고, 숨김 설정도 앱에 들어가는 값은 지켜 주지 못한다고 적는다.
    ```
    cd app
-   npx eas-cli env:set production --name ADMOB_IOS_APP_ID --value "$(cat ~/.config/youngkk/admob-ios-app-id)" --visibility plaintext
-   npx eas-cli env:set production --name EXPO_PUBLIC_ADMOB_IOS_BANNER_ID --value "$(cat ~/.config/youngkk/admob-ios-banner-id)" --visibility plaintext
-   npx eas-cli env:list production
+   EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 npx eas-cli env:set production --name ADMOB_IOS_APP_ID --value "$(cat ~/.config/youngkk/admob-ios-app-id)" --visibility plaintext
+   EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 npx eas-cli env:set production --name EXPO_PUBLIC_ADMOB_IOS_BANNER_ID --value "$(cat ~/.config/youngkk/admob-ios-banner-id)" --visibility plaintext
+   EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 npx eas-cli env:list production
    ```
+   `eas env:*` 명령은 프로필의 `env`를 읽지 않아서 프로젝트 아이디를 앞에 붙인다. 안 붙이면 「EAS project not configured」로 멈춘다(2026-12-04에 겪었다). `eas init`을 다시 돌리지 않는다.
    `eas build --profile production`은 `distribution: store`라서 Expo의 `production` 환경을 읽는다(eas-cli 27.11.0 `build/evaluateConfigWithEnvVarsAsync.js`). 다만 내 컴퓨터에서 설정을 처음 읽을 때는 그 변수가 아직 합쳐지지 않아, 검사가 광고 줄만 미루고 두 번째 읽기와 빌드 서버(`EAS_BUILD=true`)에서 본다. 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 같은 방법으로 넣는다.
 3. 진짜 아이디로 만든 빌드를 우리가 돌려 볼 때는 그 기기를 AdMob의 시험 기기로 등록한다. 자기 광고를 누르면 계정이 무효 활동으로 걸린다.
 4. `docs/store/app-privacy.md`의 표로 양식을 낸다.
