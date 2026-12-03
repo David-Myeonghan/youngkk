@@ -1,5 +1,5 @@
 import { PRIVACY_CONTACT_PLACEHOLDER, isPlaceholderContact } from "../../tools/privacy/contact.ts";
-import { present, testIdsLeft, type AdsConfig, type AdsPlatform } from "./adsConfig.ts";
+import { ADS_ENV, present, testIdsLeft, type AdsConfig, type AdsEnv, type AdsPlatform } from "./adsConfig.ts";
 import { originOf } from "./navigation.ts";
 
 export const PLACEHOLDER_IDENTIFIER = "app.example.youngkk";
@@ -24,6 +24,24 @@ export interface ReleaseInput {
   bundledWordCount: number | null;
   /** 꾸러미 단어 파일에 적힌 출처(받은 서버의 출처, 가짜 단어면 "fixture"). 적히지 않았거나 못 읽으면 null. */
   bundledWordSource: string | null;
+  /** 광고 아이디 검사를 클라우드 빌드 서버로 미룰지(`adsCheckDeferred` 가 정한다). */
+  adsDeferred: boolean;
+}
+
+const targetOf = (platform: string | undefined): AdsPlatform => (platform?.trim() === "android" ? "android" : "ios");
+
+/**
+ * 광고 아이디는 Expo 의 환경 변수(EAS 의 production 환경)에 둔다. `eas build` 는 내 컴퓨터에서 설정을 두 번 읽는데,
+ * 첫 번째는 프로젝트 아이디를 얻으려고 프로필의 `env` 만으로 읽어서 그 변수들이 아직 없다
+ * (eas-cli 27.11.0 `build/evaluateConfigWithEnvVarsAsync.js`). 그래서 내 컴퓨터에서 대상 OS 의 광고 아이디 둘이
+ * 모두 비어 있으면 그 검사만 미룬다. 두 번째 읽기(서버 변수를 합친 것)와 클라우드 빌드 서버(`EAS_BUILD=true`)에서는
+ * 미루지 않는다 — 아이디가 그때도 없으면 빌드 서버가 설정을 읽는 순간 멈춘다.
+ */
+export function adsCheckDeferred(env: AdsEnv, platform: string | undefined): boolean {
+  // 서버 표시는 값이 무엇이든 비어 있지만 않으면 켜진 것으로 본다(eas-cli 도 같다). 틀려도 멈추는 쪽이다.
+  if (present(env.EAS_BUILD) !== undefined) return false;
+  const names = ADS_ENV[targetOf(platform)];
+  return present(env[names.appId]) === undefined && present(env[names.bannerId]) === undefined;
 }
 
 export class ReleaseSettingsError extends Error {}
@@ -96,8 +114,7 @@ function identifierProblems(id: string, level: Level): string[] {
 
 // 스토어에 내는 것은 iOS 다. 안드로이드 아이디는 빌드가 안드로이드라고 할 때만 본다(iOS 빌드가 안드로이드 아이디를 요구하지 않게).
 function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
-  const target: AdsPlatform = platform?.trim() === "android" ? "android" : "ios";
-  return testIdsLeft(ads, target).map(
+  return testIdsLeft(ads, targetOf(platform)).map(
     (name) => `${name} 가 없거나 Google 시험용 아이디예요. 스토어 빌드는 AdMob 에서 만든 진짜 아이디로 만들어야 해요(시험 광고는 수익이 없고, 시험용 아이디로 낸 앱은 진짜 광고를 받지 못해요).`,
   );
 }
@@ -112,7 +129,8 @@ function adsProblems(ads: AdsConfig, platform: string | undefined): string[] {
  *   (`localhost` · IP · 점 없는 이름 · `*.workers.dev` 가 아닌지), `EAS_PROJECT_ID`, 개인정보 문의처,
  *   꾸러미 단어가 `MIN_STORE_WORDS` 개 이상이고 웹 주소와 같은 출처에서 받은 것인지
  *   (파일은 빌드 전에 `npm run words -w app -- --min 80` 으로 만든다),
- *   대상 OS(기본 iOS, `EAS_BUILD_PLATFORM=android` 면 안드로이드)의 광고 아이디 둘이 Google 시험용 · 빈 값이 아닌지.
+ *   대상 OS(기본 iOS, `EAS_BUILD_PLATFORM=android` 면 안드로이드)의 광고 아이디 둘이 Google 시험용 · 빈 값이 아닌지
+ *   (내 컴퓨터에서 둘 다 비어 있으면 빌드 서버로 미룬다 — `adsCheckDeferred`).
  *
  * 광고 아이디의 모양이 틀린 것은 프로필과 상관없이 `resolveAdsConfig` 가 먼저 던진다.
  */
@@ -129,7 +147,7 @@ export function releaseProblems(input: ReleaseInput): string[] {
     const webOrigin = urlFound.length === 0 ? originOf(present(input.webUrl)?.trim() ?? "") : null;
     const words = bundledWordsProblem(input.bundledWordCount, input.bundledWordSource, webOrigin);
     if (words !== null) found.push(words);
-    found.push(...adsProblems(input.ads, input.platform));
+    if (!input.adsDeferred) found.push(...adsProblems(input.ads, input.platform));
   }
   return found;
 }

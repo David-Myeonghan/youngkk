@@ -100,7 +100,7 @@ maestro --device <시뮬레이터 UDID> test app/e2e/reminder-denied.yaml
 
 사용 기록 동의 카드는 추적 허용 창에 답했거나 물을 수 없다고 정해진 뒤(`trackingAnswered()`)에만 홈에 보인다. 추적 창이 떠 있는 동안 카드가 그 밑에 깔리지 않고, 카드가 추적 창 앞의 사전 안내처럼 읽히지 않게 한다.
 
-아이디는 빌드 때 환경 변수로 준다. 비운 자리는 Google이 공개한 시험용 아이디로 채운다(`src/adsConfig.ts`의 `GOOGLE_TEST_IDS`, 출처 주소는 그 옆 주석). 그래서 개발 · 시뮬레이터 빌드는 아무것도 주지 않아도 시험 광고가 뜬다. 스토어 빌드(`production` 등)에 시험용 아이디가 남으면 `src/releaseCheck.ts`가 빌드를 멈춘다(스토어 대상인 iOS 두 아이디. 클라우드 빌드가 `EAS_BUILD_PLATFORM=android`이면 안드로이드 두 아이디). 모양이 틀린 값은 어느 빌드에서든 멈춘다.
+아이디는 빌드 때 환경 변수로 준다. 비운 자리는 Google이 공개한 시험용 아이디로 채운다(`src/adsConfig.ts`의 `GOOGLE_TEST_IDS`, 출처 주소는 그 옆 주석). 그래서 개발 · 시뮬레이터 빌드는 아무것도 주지 않아도 시험 광고가 뜬다. 스토어 빌드(`production` 등)에 시험용 아이디가 남으면 `src/releaseCheck.ts`가 빌드를 멈춘다(스토어 대상인 iOS 두 아이디. 클라우드 빌드가 `EAS_BUILD_PLATFORM=android`이면 안드로이드 두 아이디). 모양이 틀린 값은 어느 빌드에서든 멈춘다. 진짜 아이디는 저장소가 아니라 Expo의 `production` 환경 변수에 둔다(`../docs/release.md` 7단계 2번). `eas build`가 내 컴퓨터에서 설정을 처음 읽을 때는 그 변수가 아직 없어서, 둘 다 비어 있으면 광고 검사만 빌드 서버(`EAS_BUILD=true`)로 미룬다(`adsCheckDeferred`).
 
 - `ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID` 앱 아이디(`ca-app-pub-숫자16~숫자10`).
 - `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID` 배너 단위 아이디(`ca-app-pub-숫자16/숫자10`).

@@ -13,6 +13,7 @@ const VALID = {
 };
 
 const ENV_KEYS = [
+  "EAS_BUILD",
   "EAS_BUILD_PROFILE",
   "EAS_BUILD_PLATFORM",
   "APP_PROFILE",
@@ -88,12 +89,22 @@ describe("app.config.ts", () => {
     for (const id of SKAD_NETWORK_ITEMS) expect(id).toMatch(/^[a-z0-9]{10}\.skadnetwork$/);
   });
 
-  it("production 은 광고 아이디가 시험용이면 멈춘다 (뜻: 시험 광고로 스토어에 내면 잡힘)", async () => {
-    await expect(load({ ...VALID, ADMOB_IOS_APP_ID: "", EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: "" }, "privacy@example.com")).rejects.toThrow(/ADMOB_IOS_APP_ID[\s\S]*EXPO_PUBLIC_ADMOB_IOS_BANNER_ID/);
+  it("빌드 서버(EAS_BUILD=true)의 production 은 광고 아이디가 없으면 멈춘다 (뜻: 시험 광고로 스토어에 내면 잡힘)", async () => {
+    await expect(load({ ...VALID, EAS_BUILD: "true", ADMOB_IOS_APP_ID: "", EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: "" }, "privacy@example.com")).rejects.toThrow(/ADMOB_IOS_APP_ID[\s\S]*EXPO_PUBLIC_ADMOB_IOS_BANNER_ID/);
+  });
+
+  it("내 컴퓨터의 첫 설정 읽기(Expo 변수를 아직 안 합친 때)는 광고 아이디 둘이 다 비어 있으면 통과한다", async () => {
+    const config = await load({ ...VALID, ADMOB_IOS_APP_ID: "", EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: "" }, "privacy@example.com");
+    expect(config.ios?.bundleIdentifier).toBe(VALID.APP_IDENTIFIER);
+  });
+
+  it("내 컴퓨터에서도 광고 아이디를 하나만 주거나 시험용을 주면 멈춘다", async () => {
+    await expect(load({ ...VALID, EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: "" }, "privacy@example.com")).rejects.toThrow(/EXPO_PUBLIC_ADMOB_IOS_BANNER_ID/);
+    await expect(load({ ...VALID, ADMOB_IOS_APP_ID: GOOGLE_TEST_IDS.iosApp, EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: GOOGLE_TEST_IDS.iosBanner }, "privacy@example.com")).rejects.toThrow(/ADMOB_IOS_APP_ID/);
   });
 
   it("안드로이드 클라우드 빌드는 안드로이드 광고 아이디를 본다", async () => {
-    await expect(load({ ...VALID, EAS_BUILD_PLATFORM: "android" }, "privacy@example.com")).rejects.toThrow(/ADMOB_ANDROID_APP_ID/);
+    await expect(load({ ...VALID, EAS_BUILD: "true", EAS_BUILD_PLATFORM: "android" }, "privacy@example.com")).rejects.toThrow(/ADMOB_ANDROID_APP_ID/);
   });
 
   it("안드로이드 자동 백업을 끈다 (뜻: 기기에 둔 기록이 계정 백업으로 나가지 않는다)", async () => {
