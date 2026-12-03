@@ -170,7 +170,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 ## 빌드 프로필과 출시 설정
 
-`eas.json`에 프로필 셋이 있다. 아직 한 번도 `eas build`를 돌리지 않았다. 순서는 `../docs/release.md`.
+`eas.json`에 프로필 셋이 있다. iOS `production` 빌드를 2026-12-04에 한 번 돌렸다(0.1.0, 빌드 번호 2, TestFlight에 올림). `preview`와 안드로이드는 아직 돌리지 않았다. 순서는 `../docs/release.md`.
 
 `eas.json`에는 빌드 전에 명령을 돌리는 칸이 없다. 꾸러미 단어 파일은 `eas build` 앞에 내 컴퓨터에서 `npm run words -w app -- --min 80`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 파일이 없거나 80개가 안 되면 `eas build`가 설정을 읽는 단계에서 아래 검사가 멈춘다.
 
