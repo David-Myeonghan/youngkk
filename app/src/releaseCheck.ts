@@ -38,7 +38,8 @@ const targetOf = (platform: string | undefined): AdsPlatform => (platform?.trim(
  * 미루지 않는다 — 아이디가 그때도 없으면 빌드 서버가 설정을 읽는 순간 멈춘다.
  */
 export function adsCheckDeferred(env: AdsEnv, platform: string | undefined): boolean {
-  if (env.EAS_BUILD?.trim() === "true") return false;
+  // 서버 표시는 값이 무엇이든 비어 있지만 않으면 켜진 것으로 본다(eas-cli 도 같다). 틀려도 멈추는 쪽이다.
+  if (present(env.EAS_BUILD) !== undefined) return false;
   const names = ADS_ENV[targetOf(platform)];
   return present(env[names.appId]) === undefined && present(env[names.bannerId]) === undefined;
 }

@@ -102,7 +102,7 @@
    `eas init`은 프로젝트를 만들고 아이디를 알려 준다. 이 앱의 설정은 코드(`app.config.ts`)라서 파일에 자동으로 못 쓴다(`expo install`에서 같은 안내가 나왔다: 「Cannot automatically write to dynamic config」). 아이디만 받아 적는다.
    2026-12-04에 돌렸다. 프로젝트 아이디는 `31578e3b-f18b-44ac-96e5-8866295aecd3`이고 `app/eas.json`의 `preview` · `production`에 들어 있다. 이때 나오는 「Cannot automatically write to dynamic config … project:init command failed」는 아이디를 파일에 못 썼다는 뜻일 뿐, 프로젝트는 만들어졌다.
    성공하면: 프로젝트 UUID가 나온다.
-3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`), `EXPO_PUBLIC_WEB_URL`, `EAS_PROJECT_ID`는 이미 들어 있다. 광고 아이디는 이 파일에 적지 않고 Expo의 환경 변수에 둔다(7단계 2번). 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
+3. 「확인」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에는 필요한 값이 모두 들어 있다(아래). 손댈 것은 없다.
    ```json
    "production": {
      "distribution": "store",
@@ -147,7 +147,7 @@
 광고(결과 화면 배너 하나)는 늘 빌드에 들어 있다(`app/README.md`의 「광고」). 아이디를 비우면 Google 시험용 아이디로 빌드되고, 스토어 빌드(`production`)는 시험용 아이디가 남으면 멈춘다. 그래서 `preview`까지는 아이디 없이 돌려 보고, `production` 앞에 진짜 아이디를 넣는다.
 
 1. 「사람」 AdMob에서 iOS 앱과 배너 단위를 만든다. 계정에 결제 정보를 넣어 확인을 끝내고, 개인정보 및 메시지에서 GDPR 메시지를 켠다(추적 창 앞의 IDFA 설명 화면은 켜지 않는다). 2026-12-02에 진짜 아이디로 만든 시뮬레이터 빌드에서는 그 설명 화면 없이 시스템 추적 창만 떴다(`docs/device-checklist.md` D61).
-2. 「명령」 광고 아이디 둘을 Expo의 `production` 환경 변수로 넣는다(저장소에는 넣지 않는다). 공개(plain text)로 둔다. Expo 문서는 앱 안에 들어가는 값을 공개로 보라고 하고, 숨김 설정도 앱에 들어가는 값은 지켜 주지 못한다고 적는다.
+2. 「명령」 광고 아이디 둘을 Expo의 `production` 환경 변수로 넣는다(저장소에는 넣지 않는다). 1번에서 받은 아이디는 먼저 내 컴퓨터의 `~/.config/youngkk/admob-ios-app-id` · `~/.config/youngkk/admob-ios-banner-id`에 한 줄씩 적어 둔다(권한 600). 공개(plain text)로 둔다. Expo 문서는 앱 안에 들어가는 값을 공개로 보라고 하고, 숨김 설정도 앱에 들어가는 값은 지켜 주지 못한다고 적는다.
    ```
    cd app
    npx eas-cli env:set production --name ADMOB_IOS_APP_ID --value "$(cat ~/.config/youngkk/admob-ios-app-id)" --visibility plaintext

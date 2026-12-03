@@ -336,8 +336,10 @@ describe("광고 아이디 검사를 빌드 서버로 미루기 (eas build 가 E
     expect(adsCheckDeferred({ [ios.appId]: " ", [ios.bannerId]: "" }, undefined)).toBe(true);
   });
 
-  it("빌드 서버(EAS_BUILD=true)에서는 미루지 않는다", () => {
+  it("빌드 서버(EAS_BUILD 가 비어 있지 않음)에서는 미루지 않는다", () => {
     expect(adsCheckDeferred({ EAS_BUILD: "true" }, undefined)).toBe(false);
+    expect(adsCheckDeferred({ EAS_BUILD: "1" }, undefined)).toBe(false);
+    expect(adsCheckDeferred({ EAS_BUILD: " " }, undefined)).toBe(true);
   });
 
   it("하나라도 주면 미루지 않는다 (반만 넣은 것은 바로 잡는다)", () => {
