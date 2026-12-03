@@ -11,12 +11,12 @@
     },
     "preview": {
       "distribution": "internal",
-      "env": { "APP_PROFILE": "preview", "APP_IDENTIFIER": "dev.mydav.mwonmal", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
+      "env": { "APP_PROFILE": "preview", "APP_IDENTIFIER": "dev.mydav.mwonmal", "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
     },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
-      "env": { "APP_PROFILE": "production", "APP_IDENTIFIER": "dev.mydav.mwonmal", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
+      "env": { "APP_PROFILE": "production", "APP_IDENTIFIER": "dev.mydav.mwonmal", "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
     }
   },
   "submit": {

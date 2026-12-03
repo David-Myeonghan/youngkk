@@ -55,6 +55,13 @@ describe("eas.json 모양", () => {
     expect(eas.build.development.env?.APP_IDENTIFIER).toBeUndefined();
   });
 
+  it("preview · production 은 같은 EAS 프로젝트를 쓰고, development 는 비워 둔다 (빌드가 다른 프로젝트로 가면 빨개진다)", () => {
+    const ids = ["preview", "production"].map((name) => eas.build[name].env?.EAS_PROJECT_ID);
+    expect(ids[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(ids[1]).toBe(ids[0]);
+    expect(eas.build.development.env?.EAS_PROJECT_ID).toBeUndefined();
+  });
+
   it("env 에는 허용한 이름만, 비밀처럼 보이는 값은 없다", () => {
     for (const profile of Object.values(eas.build)) {
       for (const [key, value] of Object.entries(profile.env ?? {})) {

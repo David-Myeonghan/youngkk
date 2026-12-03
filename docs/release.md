@@ -100,8 +100,9 @@
    npx eas-cli init
    ```
    `eas init`은 프로젝트를 만들고 아이디를 알려 준다. 이 앱의 설정은 코드(`app.config.ts`)라서 파일에 자동으로 못 쓴다(`expo install`에서 같은 안내가 나왔다: 「Cannot automatically write to dynamic config」). 아이디만 받아 적는다.
+   2026-12-04에 돌렸다. 프로젝트 아이디는 `31578e3b-f18b-44ac-96e5-8866295aecd3`이고 `app/eas.json`의 `preview` · `production`에 들어 있다. 이때 나오는 「Cannot automatically write to dynamic config … project:init command failed」는 아이디를 파일에 못 썼다는 뜻일 뿐, 프로젝트는 만들어졌다.
    성공하면: 프로젝트 UUID가 나온다.
-3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`)와 `EXPO_PUBLIC_WEB_URL`은 이미 들어 있다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
+3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`), `EXPO_PUBLIC_WEB_URL`, `EAS_PROJECT_ID`는 이미 들어 있다. 남은 값은 광고 아이디 두 줄(`production`)이다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
    ```json
    "production": {
      "distribution": "store",
@@ -110,18 +111,18 @@
        "APP_PROFILE": "production",
        "APP_IDENTIFIER": "dev.mydav.mwonmal",
        "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev",
-       "EAS_PROJECT_ID": "<eas init 이 알려 준 UUID>",
+       "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3",
        "ADMOB_IOS_APP_ID": "<7단계에서 만든 iOS 앱 아이디>",
        "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID": "<7단계에서 만든 iOS 배너 단위 아이디>"
      }
    }
    ```
    광고 아이디 두 줄은 7단계에서 AdMob에 앱과 배너 단위를 만든 뒤 채운다. 비워 두거나 Google 시험용 아이디를 넣으면 `production` 검사가 멈춘다. 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 같은 자리에 적는다.
-   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에는 같은 식별자가 이미 들어 있고, `EAS_PROJECT_ID`를 넣는다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
+   `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에는 같은 식별자와 `EAS_PROJECT_ID`도 이미 들어 있다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
 4. 「명령」 내 컴퓨터에서 먼저 검사한다.
    ```
    cd app
-   EAS_BUILD_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
+   EAS_BUILD_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 \
      ADMOB_IOS_APP_ID=<iOS 앱 아이디> EXPO_PUBLIC_ADMOB_IOS_BANNER_ID=<iOS 배너 단위 아이디> npx expo config --type public
    ```
    성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다. 꾸러미 단어 파일을 아직 만들지 않았으면 단어 문제가 같이 나온다. 6단계 첫 줄의 `npm run words`를 먼저 돌린다. 광고 아이디를 아직 만들지 않았으면(7단계) 광고 아이디 두 줄이 같이 나온다. 그 두 줄 말고 나머지가 없어졌는지 본다.
@@ -133,7 +134,7 @@
    ```
    EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
-   EAS_PROJECT_ID=<UUID> npx eas-cli device:create        # iPhone 등록(iOS 내부 배포는 기기를 등록해야 한다). 프로필의 env를 읽지 않아 아이디를 직접 붙인다
+   EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 npx eas-cli device:create        # iPhone 등록(iOS 내부 배포는 기기를 등록해야 한다). 프로필의 env를 읽지 않아 아이디를 직접 붙인다
    npx eas-cli build --profile preview --platform all
    ```
    첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고(파일의 `source`에 `https://mwonmal.mydav.dev`를 적는다) 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 80개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
@@ -165,7 +166,7 @@
    EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform ios
-   APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
+   APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 \
      ADMOB_IOS_APP_ID=<iOS 앱 아이디> EXPO_PUBLIC_ADMOB_IOS_BANNER_ID=<iOS 배너 단위 아이디> \
      npx eas-cli submit --platform ios --profile production
    ```
@@ -184,7 +185,7 @@
    EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80   # 저장소 루트에서. 꾸러미 단어 파일을 새로 만든다
    cd app
    npx eas-cli build --profile production --platform android
-   EAS_BUILD_PLATFORM=android APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=<UUID> \
+   EAS_BUILD_PLATFORM=android APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 \
      ADMOB_ANDROID_APP_ID=<안드로이드 앱 아이디> EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID=<안드로이드 배너 단위 아이디> \
      npx eas-cli submit --platform android --profile production
    ```
