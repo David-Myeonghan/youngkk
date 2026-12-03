@@ -1,6 +1,6 @@
 # 출시 순서 (남은 일)
 
-> TL;DR: 코드와 설정은 준비됐다. 앱 식별자 `dev.mydav.mwonmal`은 `app/eas.json`에 들어 있다. 남은 것은 주인의 계정이 필요한 일이다. 아래 순서대로 가면 된다. 「사람」은 손으로 하는 일, 「명령」은 터미널에서 돌리는 일이다. 스토어 빌드는 자리표시 값이 남거나 꾸러미 단어가 80개보다 적으면 설정을 읽는 단계에서 멈춘다.
+> TL;DR: 코드와 설정은 준비됐다. 앱 식별자 `dev.mydav.mwonmal`은 `app/eas.json`에 들어 있다. 남은 것은 주인의 계정이 필요한 일이다. 아래 순서대로 가면 된다. 「사람」은 손으로 하는 일, 「명령」은 터미널에서 돌리는 일, 「확인」은 이미 된 것을 보기만 하는 일이다. 스토어 빌드는 자리표시 값이 남거나 꾸러미 단어가 80개보다 적으면 설정을 읽는 단계에서 멈춘다.
 
 상태: 초안(2026-11-25, AI가 씀). David 확인 전.
 
@@ -11,12 +11,12 @@
 아무도 확인하지 않은 것:
 
 - 진짜 폰에서 앱을 연 적이 없다. 지금의 네이티브 앱은 iOS 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서 릴리스 빌드로 돌려 봤다(2026-11-30 ~ 12-02, AI가 화면을 조작했다). `docs/device-checklist.md`가 그 결과다. 안드로이드는 웹뷰 껍데기 때(2026-11-27) 에뮬레이터에서 돌린 것이 마지막이고, 네이티브 앱은 안드로이드에서 돌려 보지 않았다. 시뮬레이터는 진동 · 알림이 실제로 오는 것 · 망 변화 · 메일 · 전화 넘기기 · 회전 · 실제 서명 · 광고 채우기를 보여 주지 못한다.
-- `eas build`, `eas submit`을 돌린 적이 없다. Expo 계정, Apple Developer 계정, Google Play 계정으로 로그인한 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). EAS 클라우드 빌드와 스토어 서명 빌드는 돌려 본 적이 없다. iOS는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 시뮬레이터용 디버그와 릴리스(서명 없음)를 만들었다(2026-11-28). 서명한 아카이브 · TestFlight 처리는 하지 않았다.
+- 첫 iOS 스토어 빌드와 제출(2026-12-04): `eas build --profile production --platform ios`가 클라우드에서 끝났다(버전 0.1.0, 빌드 번호 2). 광고 아이디는 Expo의 `production` 환경 변수에서 합쳐졌고 검사를 통과했다. 인증서와 프로비저닝 프로필은 그 빌드가 만들었다. `eas submit`으로 App Store Connect 앱(`ascAppId` 6842565038)의 TestFlight에 올렸다. 진짜 폰에서 TestFlight 빌드를 연 적은 아직 없다. Google Play 계정으로는 로그인한 적이 없고, EAS 안드로이드 빌드는 돌려 본 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). iOS 시뮬레이터 빌드는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 만든다.
 - 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). staging Worker는 배포가 붙인 커스텀 도메인 `https://mwonmal-staging.mydav.dev`로 열린다(2026-11-30). 실서버도 `main` 배포가 붙인 `https://mwonmal.mydav.dev`로 열린다. 2026-12-02에 `/api/health`가 `ok`, `/privacy/` · `/support/`가 200인 것을 봤다(아래 2단계 7 · 8번). `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
 - 스토어 양식(`docs/store/`)은 코드에서 뽑은 초안이고 어느 스토어 화면에도 넣어 본 적이 없다.
 - 실서버와 staging에 단어가 86개씩 게시돼 있다(2026-12-03 `/words.ko-KR.json`). 스토어 빌드는 꾸러미 단어 80개가 필요하다(3단계).
 
-이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28)과 `gh workflow run d1-create`(2026-11-29) 둘이다. 나머지(`eas`, `wrangler deploy` 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
+이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28), `gh workflow run d1-create`(2026-11-29), 그리고 2026-12-04의 `eas init` · `eas env:set` · `eas build --profile production --platform ios` · `eas submit --platform ios`다. 나머지(`eas device:create`, 안드로이드 빌드 · 제출 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
 
 명령이 보는 환경(eas-cli 27.11.0 소스를 읽은 것이고 돌려 보지는 않았다): `eas build`는 프로필의 `env`를 설정 읽기에 합치고 빌드 서버에도 준다. `eas submit`은 프로필의 `env` 없이 `app.config.ts`를 읽는다. `eas device:create`와 `eas env:*`도 프로필의 `env` 없이 설정을 읽는다(`env:*`는 2026-12-04에 실제로 「EAS project not configured」로 멈췄다). 그래서 이 명령들 앞에는 필요한 변수를 직접 붙인다(6단계 1번, 7단계 2번, 8단계 3번, 9단계 2번). `eas init`, `expo config`, `expo prebuild`도 프로필 `env`를 읽는다고 보지 않는다. `eas init`은 프로젝트 아이디를 만드는 명령이라 그 값이 없어도 된다. 나머지는 변수를 앞에 붙여 적었다.
 

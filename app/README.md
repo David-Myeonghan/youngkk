@@ -170,7 +170,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 
 ## 빌드 프로필과 출시 설정
 
-`eas.json`에 프로필 셋이 있다. 아직 한 번도 `eas build`를 돌리지 않았다. 순서는 `../docs/release.md`.
+`eas.json`에 프로필 셋이 있다. iOS `production` 빌드를 2026-12-04에 한 번 돌렸다(0.1.0, 빌드 번호 2, TestFlight에 올림). `preview`와 안드로이드는 아직 돌리지 않았다. 순서는 `../docs/release.md`.
 
 `eas.json`에는 빌드 전에 명령을 돌리는 칸이 없다. 꾸러미 단어 파일은 `eas build` 앞에 내 컴퓨터에서 `npm run words -w app -- --min 80`으로 만든다(`../docs/release.md` 6 · 8 · 9단계). 파일이 없거나 80개가 안 되면 `eas build`가 설정을 읽는 단계에서 아래 검사가 멈춘다.
 
@@ -253,5 +253,5 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 ## 일부러 아직 안 한 것
 
 - 알림 누르면 특정 화면 열기(딥링크), 알림 문구 바꾸기, 요일 · 시각 고르기. 서버 푸시.
-- OTA 업데이트. (EAS 빌드와 스토어 제출은 설정만 있고 돌려 본 적이 없다.)
+- OTA 업데이트. (EAS 빌드와 제출은 iOS `production`만 2026-12-04에 한 번 돌렸다. 심사 제출 · `preview` · 안드로이드는 아직이다.)
 - 배포 빌드에서 `http://` 주소 열기. iOS와 안드로이드는 기본으로 평문 http를 막는다. 개발 · 시뮬레이터 빌드는 `http://localhost`만 연다(iOS 템플릿의 `NSAllowsLocalNetworking`. 시뮬레이터 Release 빌드에서 로컬 서버를 연 것을 확인했다).
