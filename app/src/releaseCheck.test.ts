@@ -7,6 +7,7 @@ import {
   MIN_STORE_WORDS,
   PLACEHOLDER_IDENTIFIER,
   ReleaseSettingsError,
+  adsCheckDeferred,
   assertReleaseReady,
   isValidIdentifier,
   releaseProblems,
@@ -32,6 +33,7 @@ const valid: ReleaseInput = {
   privacyContact: "privacy@example.com",
   bundledWordCount: 100,
   bundledWordSource: "https://quiz.example.com",
+  adsDeferred: false,
 };
 
 const problems = (patch: Partial<ReleaseInput>) => releaseProblems({ ...valid, ...patch });
@@ -243,6 +245,7 @@ describe("production: 문제를 한꺼번에 보고한다", () => {
     privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
     bundledWordCount: null,
     bundledWordSource: null,
+    adsDeferred: false,
   };
 
   it("일곱 가지를 모두 센다 (첫 문제에서 멈추면 빨개진다)", () => {
@@ -283,6 +286,7 @@ describe("프로필별 차이", () => {
     privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
     bundledWordCount: null,
     bundledWordSource: null,
+    adsDeferred: false,
   };
 
   it.each([undefined, "", "development"])("프로필 %j 은 검사하지 않는다", (profile) => {
@@ -309,6 +313,7 @@ describe("프로필별 차이", () => {
         privacyContact: PRIVACY_CONTACT_PLACEHOLDER,
         bundledWordCount: null,
         bundledWordSource: null,
+        adsDeferred: false,
       }),
     ).toEqual([]);
   });
@@ -321,4 +326,33 @@ describe("프로필별 차이", () => {
 describe("isValidIdentifier", () => {
   it.each(["kr.mynmal.app", "a.b", "com.example.app2"])("맞다: %s", (id) => expect(isValidIdentifier(id)).toBe(true));
   it.each(["App.example", "a_b.c", "single", "a.b-c", "a.1b", "a.b.", ".a.b"])("틀리다: %s", (id) => expect(isValidIdentifier(id)).toBe(false));
+});
+
+describe("광고 아이디 검사를 빌드 서버로 미루기 (eas build 가 Expo 변수 없이 설정을 먼저 읽는다)", () => {
+  const ios = { appId: ADS_ENV.ios.appId, bannerId: ADS_ENV.ios.bannerId };
+
+  it("내 컴퓨터에서 대상 OS 의 아이디가 둘 다 비면 미룬다", () => {
+    expect(adsCheckDeferred({}, undefined)).toBe(true);
+    expect(adsCheckDeferred({ [ios.appId]: " ", [ios.bannerId]: "" }, undefined)).toBe(true);
+  });
+
+  it("빌드 서버(EAS_BUILD=true)에서는 미루지 않는다", () => {
+    expect(adsCheckDeferred({ EAS_BUILD: "true" }, undefined)).toBe(false);
+  });
+
+  it("하나라도 주면 미루지 않는다 (반만 넣은 것은 바로 잡는다)", () => {
+    expect(adsCheckDeferred({ [ios.appId]: "ca-app-pub-1111111111111111~2222222222" }, undefined)).toBe(false);
+    expect(adsCheckDeferred({ [ios.bannerId]: GOOGLE_TEST_IDS.iosBanner }, undefined)).toBe(false);
+  });
+
+  it("안드로이드 빌드는 안드로이드 아이디를 본다", () => {
+    expect(adsCheckDeferred({ [ios.appId]: "x", [ios.bannerId]: "y" }, "android")).toBe(true);
+    expect(adsCheckDeferred({ [ADS_ENV.android.appId]: "x" }, "android")).toBe(false);
+  });
+
+  it("미루면 광고 줄만 빠지고 다른 검사는 그대로다", () => {
+    expect(problems({ ads: SAMPLE_ADS, adsDeferred: true })).toEqual([]);
+    expect(problems({ ads: SAMPLE_ADS, adsDeferred: true, projectId: undefined })).toHaveLength(1);
+    expect(problems({ ads: SAMPLE_ADS, adsDeferred: false }).length).toBeGreaterThan(0);
+  });
 });

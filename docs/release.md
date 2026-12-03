@@ -102,7 +102,7 @@
    `eas init`은 프로젝트를 만들고 아이디를 알려 준다. 이 앱의 설정은 코드(`app.config.ts`)라서 파일에 자동으로 못 쓴다(`expo install`에서 같은 안내가 나왔다: 「Cannot automatically write to dynamic config」). 아이디만 받아 적는다.
    2026-12-04에 돌렸다. 프로젝트 아이디는 `31578e3b-f18b-44ac-96e5-8866295aecd3`이고 `app/eas.json`의 `preview` · `production`에 들어 있다. 이때 나오는 「Cannot automatically write to dynamic config … project:init command failed」는 아이디를 파일에 못 썼다는 뜻일 뿐, 프로젝트는 만들어졌다.
    성공하면: 프로젝트 UUID가 나온다.
-3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`), `EXPO_PUBLIC_WEB_URL`, `EAS_PROJECT_ID`는 이미 들어 있다. 남은 값은 광고 아이디 두 줄(`production`)이다. 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
+3. 「사람」 `app/eas.json`의 `preview`와 `production` 프로필 `env`에 남은 값을 적는다. `APP_IDENTIFIER`(`dev.mydav.mwonmal`), `EXPO_PUBLIC_WEB_URL`, `EAS_PROJECT_ID`는 이미 들어 있다. 광고 아이디는 이 파일에 적지 않고 Expo의 환경 변수에 둔다(7단계 2번). 이 값들은 비밀이 아니다(앱 안에 들어간다). 커밋한다.
    ```json
    "production": {
      "distribution": "store",
@@ -111,21 +111,18 @@
        "APP_PROFILE": "production",
        "APP_IDENTIFIER": "dev.mydav.mwonmal",
        "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev",
-       "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3",
-       "ADMOB_IOS_APP_ID": "<7단계에서 만든 iOS 앱 아이디>",
-       "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID": "<7단계에서 만든 iOS 배너 단위 아이디>"
+       "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3"
      }
    }
    ```
-   광고 아이디 두 줄은 7단계에서 AdMob에 앱과 배너 단위를 만든 뒤 채운다. 비워 두거나 Google 시험용 아이디를 넣으면 `production` 검사가 멈춘다. 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 같은 자리에 적는다.
    `app/eas.json`의 `preview`와 `production`에는 `EXPO_PUBLIC_WEB_URL`이 이미 `https://mwonmal.mydav.dev`로 들어 있다. `preview`에는 같은 식별자와 `EAS_PROJECT_ID`도 이미 들어 있다. 검사는 `preview`에서 `workers.dev` 주소를 막지 않지만, Worker의 `workers.dev` 주소를 꺼 두었으니 쓸 수 있는 주소는 커스텀 도메인뿐이다. `APP_PROFILE`은 지우지 않는다. 지우면 `eas build`가 내 컴퓨터에서 설정을 읽을 때 검사가 안 돈다. (`EAS_BUILD_PROFILE`은 클라우드 빌드 서버에서만 생긴다. `eas build`가 내 컴퓨터에서 설정을 읽을 때는 프로필의 `env`가 합쳐진다. `eas submit`은 합치지 않는다. 출처: Expo 환경 변수 문서가 「빌트인 변수는 app.config.js를 로컬에서 평가할 때 없다」고 적는다. eas-cli 27.11.0 소스에서 `eas build`의 합치기와 `eas submit`의 합치지 않음을 읽었다. 돌려 보지는 않았다.)
 4. 「명령」 내 컴퓨터에서 먼저 검사한다.
    ```
    cd app
    EAS_BUILD_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 \
-     ADMOB_IOS_APP_ID=<iOS 앱 아이디> EXPO_PUBLIC_ADMOB_IOS_BANNER_ID=<iOS 배너 단위 아이디> npx expo config --type public
+     npx expo config --type public
    ```
-   성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다. 꾸러미 단어 파일을 아직 만들지 않았으면 단어 문제가 같이 나온다. 6단계 첫 줄의 `npm run words`를 먼저 돌린다. 광고 아이디를 아직 만들지 않았으면(7단계) 광고 아이디 두 줄이 같이 나온다. 그 두 줄 말고 나머지가 없어졌는지 본다.
+   성공하면: 설정이 출력된다. 실패하면 아래 「멈췄을 때」 표를 본다. 꾸러미 단어 파일을 아직 만들지 않았으면 단어 문제가 같이 나온다. 6단계 첫 줄의 `npm run words`를 먼저 돌린다. 광고 아이디는 Expo의 환경 변수에 있어서 이 명령에는 없다. 내 컴퓨터에서 광고 아이디 둘이 다 비어 있으면 검사는 그 줄만 클라우드 빌드 서버로 미룬다(`app/src/releaseCheck.ts`의 `adsCheckDeferred`).
 5. 「사람」 Apple Developer 계정(유료)과 Google Play Console 계정이 필요하다. 첫 `eas build`가 인증서를 만들어 주겠다고 물을 때 Apple 계정으로 로그인한다.
 
 ## 6. preview 빌드 → 실기기 점검
@@ -150,7 +147,14 @@
 광고(결과 화면 배너 하나)는 늘 빌드에 들어 있다(`app/README.md`의 「광고」). 아이디를 비우면 Google 시험용 아이디로 빌드되고, 스토어 빌드(`production`)는 시험용 아이디가 남으면 멈춘다. 그래서 `preview`까지는 아이디 없이 돌려 보고, `production` 앞에 진짜 아이디를 넣는다.
 
 1. 「사람」 AdMob에서 iOS 앱과 배너 단위를 만든다. 계정에 결제 정보를 넣어 확인을 끝내고, 개인정보 및 메시지에서 GDPR 메시지를 켠다(추적 창 앞의 IDFA 설명 화면은 켜지 않는다). 2026-12-02에 진짜 아이디로 만든 시뮬레이터 빌드에서는 그 설명 화면 없이 시스템 추적 창만 떴다(`docs/device-checklist.md` D61).
-2. `eas.json`의 `production` `env`에 `ADMOB_IOS_APP_ID`(`ca-app-pub-…~…`)와 `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`(`ca-app-pub-…/…`)를 적는다(`eas build`가 읽는다). 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 적는다(클라우드 빌드가 `EAS_BUILD_PLATFORM=android`이면 지킴이 이 둘을 본다). `eas submit`도 같은 설정을 읽지만 프로필의 `env`는 읽지 않으므로, 8단계 3번 명령에는 iOS 두 값을, 9단계 2번 명령에는 `EAS_BUILD_PLATFORM=android`와 안드로이드 두 값을 앞에 붙여 두었다.
+2. 「명령」 광고 아이디 둘을 Expo의 `production` 환경 변수로 넣는다(저장소에는 넣지 않는다). 공개(plain text)로 둔다. Expo 문서는 앱 안에 들어가는 값을 공개로 보라고 하고, 숨김 설정도 앱에 들어가는 값은 지켜 주지 못한다고 적는다.
+   ```
+   cd app
+   npx eas-cli env:set production --name ADMOB_IOS_APP_ID --value "$(cat ~/.config/youngkk/admob-ios-app-id)" --visibility plaintext
+   npx eas-cli env:set production --name EXPO_PUBLIC_ADMOB_IOS_BANNER_ID --value "$(cat ~/.config/youngkk/admob-ios-banner-id)" --visibility plaintext
+   npx eas-cli env:list production
+   ```
+   `eas build --profile production`은 `distribution: store`라서 Expo의 `production` 환경을 읽는다(eas-cli 27.11.0 `build/evaluateConfigWithEnvVarsAsync.js`). 다만 내 컴퓨터에서 설정을 처음 읽을 때는 그 변수가 아직 합쳐지지 않아, 검사가 광고 줄만 미루고 두 번째 읽기와 빌드 서버(`EAS_BUILD=true`)에서 본다. 안드로이드를 낼 때는 `ADMOB_ANDROID_APP_ID` · `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`도 같은 방법으로 넣는다.
 3. 진짜 아이디로 만든 빌드를 우리가 돌려 볼 때는 그 기기를 AdMob의 시험 기기로 등록한다. 자기 광고를 누르면 계정이 무효 활동으로 걸린다.
 4. `docs/store/app-privacy.md`의 표로 양식을 낸다.
 
@@ -167,10 +171,9 @@
    cd app
    npx eas-cli build --profile production --platform ios
    APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 \
-     ADMOB_IOS_APP_ID=<iOS 앱 아이디> EXPO_PUBLIC_ADMOB_IOS_BANNER_ID=<iOS 배너 단위 아이디> \
      npx eas-cli submit --platform ios --profile production
    ```
-   `eas submit`은 프로필의 `env`를 읽지 않아서 변수를 앞에 직접 붙인다. 안 붙이면 식별자가 자리표시로, 프로젝트 아이디가 없는 것으로, 광고 아이디가 Google 시험용으로 읽혀 검사가 멈춘다. 광고 아이디 두 값은 `eas.json`의 `production` `env`에 적은 것(7단계 2번)과 같은 값이다.
+   `eas submit`은 프로필의 `env`를 읽지 않아서 변수를 앞에 직접 붙인다. 안 붙이면 식별자가 자리표시로, 프로젝트 아이디가 없는 것으로 읽혀 검사가 멈춘다. 광고 아이디는 붙이지 않는다(비어 있으면 내 컴퓨터에서는 미룬다. 앱 안의 아이디는 빌드 때 이미 정해졌다).
    성공하면: 처리 10~15분 뒤 TestFlight에 빌드가 보인다(Expo 문서).
 4. 「사람」 App Store Connect에 넣는다: `docs/store/listing.ko.md`(이름, 부제, 설명, 키워드, 지원 URL, 처리방침 URL), `docs/store/app-privacy.md`(개인정보 답), `docs/store/age-rating.md`(연령 등급), `docs/store/review-notes.md`(심사 메모와 연락처), 스크린샷(iPhone, 1179x2556 또는 1206x2622, 1~10장).
 5. 「사람」 TestFlight로 본인 폰에서 한 번 더 돌려 본다.
@@ -186,10 +189,9 @@
    cd app
    npx eas-cli build --profile production --platform android
    EAS_BUILD_PLATFORM=android APP_PROFILE=production APP_IDENTIFIER=dev.mydav.mwonmal EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 \
-     ADMOB_ANDROID_APP_ID=<안드로이드 앱 아이디> EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID=<안드로이드 배너 단위 아이디> \
      npx eas-cli submit --platform android --profile production
    ```
-   (`eas submit`은 프로필의 `env`를 읽지 않는다. 위와 같다.) 내 컴퓨터에는 `EAS_BUILD_PLATFORM`이 없어서 붙이지 않으면 검사가 iOS 광고 아이디를 본다. `EAS_BUILD_PLATFORM=android`를 붙여 내는 OS(안드로이드)의 광고 아이디 두 값을 보게 한다. 두 값은 `eas.json`의 `production` `env`에 적은 안드로이드 값(7단계 2번)과 같다.
+   (`eas submit`은 프로필의 `env`를 읽지 않는다. 위와 같다.) 내 컴퓨터에는 `EAS_BUILD_PLATFORM`이 없어서 붙이지 않으면 검사가 iOS 광고 아이디를 본다. `EAS_BUILD_PLATFORM=android`를 붙여 내는 OS(안드로이드)를 보게 한다.
    성공하면: 첫 출시가 내부 테스트 트랙에 만들어진다(Expo 문서).
 3. 「사람」 데이터 보안 양식(`docs/store/app-privacy.md`), 콘텐츠 등급, 대상 연령(16세 이상), 처리방침 URL을 Play Console에 넣는다.
 4. 「사람」 개인 계정을 2023-11-13 이후에 만들었다면 production 전에 비공개 테스트를 한다. 테스터 12명 이상이 14일 연속 참여해야 한다(Google 도움말). 12명을 모으고 14일을 센다.
@@ -220,10 +222,10 @@
 | `개인정보 문의처가 자리표시 … 그대로예요` | 방침에 문의처가 없으면 스토어가 거절한다 | 2단계 1번 |
 | `꾸러미 단어 파일(app/assets/words.ko-KR.json)이 없거나 읽을 수 없어요` 또는 `꾸러미 단어가 …개뿐이에요` | 연결 없이 처음 켠 앱은 꾸러미 단어만 쓴다. 80개가 안 되면 몇 판 만에 같은 단어가 되풀이된다 | 저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`. 게시된 단어가 80개가 안 되면 먼저 3단계. 클라우드 빌드만 이렇게 멈추면 루트의 `.easignore` 끝 줄 `!app/assets/words.*.json`이 있는지 본다 |
 | `꾸러미 단어 파일의 출처가 …예요` 또는 `꾸러미 단어 파일에 출처(source)가 적혀 있지 않아요` | 꾸러미가 시험용 가짜 단어(`--fixture`), 다른 서버의 단어, 출처를 적기 전에 만든 옛 파일이다. 개수만 맞으면 그런 단어가 스토어 빌드에 들어간다 | 오류에 나온 명령(저장소 루트에서 `EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npm run words -w app -- --min 80`)으로 다시 만든다 |
-| `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번 |
+| `ADMOB_IOS_APP_ID 가 없거나 Google 시험용 아이디예요` (배너 · 안드로이드도 같은 모양) | 시험용 아이디로 낸 앱은 진짜 광고를 받지 못한다 | 7단계 2번. 빌드 서버에서 이 줄이 나오면 Expo의 `production` 환경 변수에 두 값이 없다(`npx eas-cli env:list production`) |
 | `ADMOB_… 모양이 틀려요` | 앱 아이디(`~`)와 배너 단위 아이디(`/`)를 바꿔 붙였거나 잘렸다 | AdMob에서 다시 복사한다 |
 | 내 컴퓨터에서는 통과하는데 클라우드 빌드만 실패 | 클라우드는 `EAS_BUILD_PROFILE`을 직접 준다. `env`의 값이 그 프로필에 없을 수 있다 | `eas.json`의 해당 프로필 `env`를 확인한다 |
 | `eas submit`이나 `eas device:create`가 프로젝트 아이디가 없다거나 식별자가 `app.example.youngkk`라고 함 | 두 명령은 프로필의 `env`를 읽지 않는다 | 명령 앞에 `EAS_PROJECT_ID=…`(제출은 `APP_IDENTIFIER=…`도)를 붙인다(6단계 1번, 8단계 3번, 9단계 2번) |
-| `eas submit`이 `ADMOB_… 가 없거나 Google 시험용 아이디예요`라고 함 | `eas submit`은 프로필의 `env`를 읽지 않아 광고 아이디가 비어 있는 것으로 읽힌다 | 명령 앞에 그 OS의 광고 아이디 두 값을 붙인다. 안드로이드 제출은 `EAS_BUILD_PLATFORM=android`도 붙인다(8단계 3번, 9단계 2번) |
+| `eas submit`이 `ADMOB_… 가 없거나 Google 시험용 아이디예요`라고 함 | 명령 앞에 광고 아이디 하나만 붙였거나 시험용 아이디를 붙였다(둘 다 비우면 미룬다) | 명령 앞의 광고 아이디를 지운다 |
 | 웹 배포(`deploy`)의 `production` 잡이 `올리기는 끝났지만 …`으로 빨갛게 끝남 | 올린 뒤의 확인(새 판의 빌드 아이디가 `/`에 나오기를 기다리기 또는 읽기만 하는 확인 목록)이 실패했다. 새 판은 이미 나가 있을 수 있다 | 위 `SMOKE FAIL` 줄을 읽는다. 사람이 되돌리기로 정하면 `web/`에서 `npx wrangler rollback`. 도메인을 처음 붙인 실행이면 DNS · 인증서가 300초를 넘겼을 수 있으니 `curl -s https://mwonmal.mydav.dev/api/health`로 다시 본다 |
 | 웹 배포(`deploy`)가 `개인정보 문의처가 자리표시 … 그대로예요`로 멈춤 | 공개 방침 페이지에 자리표시가 보이는 것을 막는다 | 2단계 1번: `tools/privacy/contact.ts`가 자리표시나 빈 값이 됐다. 실제 문의처로 고치고 `npm run privacy`, 합친다 |

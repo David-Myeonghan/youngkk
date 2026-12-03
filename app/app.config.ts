@@ -4,7 +4,7 @@ import { PRIVACY_CONTACT } from "../tools/privacy/contact.ts";
 import { SKAD_NETWORK_ITEMS } from "./src/ads/skAdNetworks.ts";
 import { BLOCKED_PERMISSIONS } from "./src/androidPermissions.ts";
 import { ADS_TRACKING_TEXT, present, resolveAdsConfig } from "./src/adsConfig.ts";
-import { PLACEHOLDER_IDENTIFIER, assertReleaseReady } from "./src/releaseCheck.ts";
+import { PLACEHOLDER_IDENTIFIER, adsCheckDeferred, assertReleaseReady } from "./src/releaseCheck.ts";
 import { THEME } from "./src/theme.ts";
 import { readBundledWordCount, readBundledWordSource } from "./src/words/countFile.ts";
 
@@ -26,6 +26,7 @@ assertReleaseReady({
   privacyContact: PRIVACY_CONTACT,
   bundledWordCount: readBundledWordCount(),
   bundledWordSource: readBundledWordSource(),
+  adsDeferred: adsCheckDeferred(process.env, filled(process.env.EAS_BUILD_PLATFORM)),
 });
 
 // 로컬 알림만 쓴다. 플러그인 기본값은 iOS 푸시 권한(aps-environment)을 더하므로 끈다.
