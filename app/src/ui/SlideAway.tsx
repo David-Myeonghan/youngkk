@@ -2,14 +2,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, Easing, LayoutAnimation, useWindowDimensions } from "react-native";
 
 /** 별이 꺼진 것을 먼저 보이려고 멈추는 시간. */
-export const SLIDE_HOLD_MS = 250;
+const SLIDE_HOLD_MS = 250;
 /** 오른쪽으로 밀려 나가며 흐려지는 시간. */
-export const SLIDE_OUT_MS = 280;
+const SLIDE_OUT_MS = 280;
 
 /**
  * leaving 이 참이 되면 잠깐 멈췄다가 오른쪽으로 밀려 나가며 흐려지고, 끝나면 onGone 을 부른다.
  * onGone 직전에 다음 레이아웃을 부드럽게 해서 아래 줄들이 빈자리로 올라온다.
- * 기기의 「동작 줄이기」가 켜져 있으면 밀지 않고 흐려지기만 한다.
+ * 기기의 「동작 줄이기」가 켜져 있으면 밀지 않고 흐려지기만 하고, 아래 줄도 움직이지 않고 바로 올라선다.
  * 다 끝나기 전에 leaving 이 거짓이 되면(별을 다시 켬) 멈추고 제자리로 돌아온다.
  */
 export function SlideAway({ leaving, onGone, children }: { leaving: boolean; onGone: () => void; children: ReactNode }) {
@@ -40,7 +40,7 @@ export function SlideAway({ leaving, onGone, children }: { leaving: boolean; onG
         ]);
         animation.start(({ finished }) => {
           if (!finished || cancelled) return;
-          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+          if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
           gone.current();
         });
       });

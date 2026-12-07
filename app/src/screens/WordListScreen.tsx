@@ -2,7 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { match } from "ts-pattern";
-import { loadHistory, toggleFavorite } from "../history/history";
+import { loadHistory, recordOf, toggleFavorite } from "../history/history";
 import { useRoundStarter } from "../navigation/actions";
 import type { TabScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
@@ -70,8 +70,9 @@ export function WordListScreen({ navigation }: TabScreenProps<"WordList">) {
     setFilterState(next);
   };
   const onStar = (row: WordbookRow) => {
-    setHistory(toggleFavorite(store, row.id));
-    const favoriteNow = !row.favorite;
+    const next = toggleFavorite(store, row.id);
+    setHistory(next);
+    const favoriteNow = recordOf(next, row.id)?.favorite === true;
     setLeaving((set) => (leavesOnToggle(filter, favoriteNow) ? withId(set, row.id) : withoutId(set, row.id)));
   };
   const { start } = useRoundStarter();
