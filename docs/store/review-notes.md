@@ -15,7 +15,7 @@ WHAT THE APP DOES. A quiz about Korean slang. All quiz screens are native screen
 - Home: start a 10-question round, resume an unfinished round, or replay the words you got wrong ("틀린 단어 다시 풀기").
 - Question: a slang word and four meanings. Answering gives haptic feedback.
 - Word card: after each answer, the meaning, examples, origin, source links and Share. A word's detail screen (tap a word on the Result screen, in the Wordbook, or the word of the day on Home) shows the same with all examples.
-- Result: score and a one-line message, Share (the system share sheet), "한 판 더" (play again), "처음으로" (home), the list of this round's words, and the Monday reminder row.
+- Result: score and a one-line message, Share (the system share sheet with a score card image made on the device, plus the text and a link), "한 판 더" (play again), "처음으로" (home), the list of this round's words, and the Monday reminder row.
 - Wordbook tab ("단어장", bottom bar): every word answered so far, with filters All / Wrong / Favorites, a star to keep a word, and a replay of wrong words.
 - Settings (gear at the top right of Home): privacy policy, contact, the usage-records switch, the Monday reminder, app version.
 The words are bundled in the app, so a full round works without a network connection.
@@ -29,6 +29,8 @@ TRACKING PROMPT. On launch, after the Home screen has appeared, the app requests
 USAGE RECORDS (OPT-IN). After the tracking step, Home shows a card asking whether to send usage records (which screen was opened, whether an answer was right). Records are sent only after the user taps "보내기" (Send). "안 보내기" (Don't send) sends nothing. The choice can be changed at any time in Settings ("사용 기록 보내기").
 
 NOTIFICATIONS. Permission is asked only when the user turns on the switch "월요일마다 새 단어로 한 판 하자고 알려 줄게요" (We'll remind you every Monday to play a round) on the Result screen or in Settings. The same switch turns the reminder off. The app then schedules one local notification for every Monday around 9:00 AM. No push server and no push token are used. If the user declines, every quiz feature still works.
+
+PHOTOS (ADD ONLY). The app never reads the photo library. iOS asks for add-only access only if the user picks "Save Image" in the share sheet of the Result screen's score card.
 
 HOW TO REACH EVERYTHING. On Home, tap "시작" and answer 10 questions to reach the Result screen (banner, Share, reminder). Tap a word in its list for the word's detail screen (sources, Share). "단어장" in the bottom bar for the wordbook. The gear on Home for Settings.
 

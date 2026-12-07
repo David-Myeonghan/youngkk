@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { THEME } from "../src/theme";
+import { EYE, MOUTH } from "../src/ui/faceMark";
 
 const ACCENT = THEME.light.accent;
 const ON_ACCENT = THEME.light.onAccent;
@@ -12,9 +13,9 @@ const CENTER = SIZE / 2;
 /**
  * 얼굴 표식 「ㅇㅁㅇ」: 모르는 말을 들었을 때의 얼굴. 눈은 고리 둘(ㅇ), 입은 둥근 네모(ㅁ)다.
  * 선만 긋고 채우지 않는다. 글자 · 글꼴 · 그림자 · 흐림 · 그라디언트는 쓰지 않는다(Apple 「App icons」: 도형 몇 개, 또렷한 가장자리).
+ * 숫자(EYE · MOUTH)는 결과 카드도 쓰므로 src/ui/faceMark.ts 에 있다.
  */
-export const EYE = { cy: 469, r: 80, stroke: 64, cx: [284, 740] } as const;
-export const MOUTH = { x: 459, y: 533, side: 106, radius: 32, stroke: 56 } as const;
+export { EYE, MOUTH };
 
 const MARK = [
   ...EYE.cx.map((cx) => `<circle cx="${cx}" cy="${EYE.cy}" r="${EYE.r}" stroke-width="${EYE.stroke}"/>`),

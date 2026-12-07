@@ -5,6 +5,7 @@ import { SKAD_NETWORK_ITEMS } from "./src/ads/skAdNetworks.ts";
 import { BLOCKED_PERMISSIONS } from "./src/androidPermissions.ts";
 import { ADS_TRACKING_TEXT, present, resolveAdsConfig } from "./src/adsConfig.ts";
 import { PLACEHOLDER_IDENTIFIER, adsCheckDeferred, assertReleaseReady } from "./src/releaseCheck.ts";
+import { PHOTO_ADD_TEXT } from "./src/share.ts";
 import { THEME } from "./src/theme.ts";
 import { readBundledWordCount, readBundledWordSource } from "./src/words/countFile.ts";
 
@@ -58,7 +59,13 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
-  ios: { bundleIdentifier: APP_IDENTIFIER, supportsTablet: false, config: { usesNonExemptEncryption: false } },
+  ios: {
+    bundleIdentifier: APP_IDENTIFIER,
+    supportsTablet: false,
+    config: { usesNonExemptEncryption: false },
+    // 결과 카드를 공유 창의 「이미지 저장」으로 사진 보관함에 넣을 때만 쓴다(쓰기 전용). 사진을 읽는 문구는 넣지 않는다.
+    infoPlist: { NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT },
+  },
   android: {
     package: APP_IDENTIFIER,
     // 값을 안 주면 프리빌드가 자동 백업을 켠다. 푼 기록이 계정 백업에 실려 다시 깔 때 돌아오지 않게 끈다(방침의 「안드로이드 앱은 자동 백업을 꺼 두었다」).
