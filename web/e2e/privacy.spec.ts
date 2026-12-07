@@ -18,7 +18,7 @@ test("방침 페이지는 스크립트 없이 오고 밖으로 요청하지 않�
   expect(await page.locator("script").count()).toBe(0);
 });
 
-test("홈의 처리방침 링크로 가고, 돌아가기 링크로 홈에 돌아온다", async ({ context, page }) => {
+test("홈의 처리방침 링크로 가고, 페이지에 돌아가기 링크는 없으며, 브라우저 뒤로로 홈에 돌아온다", async ({ context, page }) => {
   await stubNetwork(context);
   await page.goto("/");
   const link = page.getByRole("link", { name: "개인정보 처리방침" });
@@ -27,9 +27,8 @@ test("홈의 처리방침 링크로 가고, 돌아가기 링크로 홈에 돌아
   await link.click();
   await expect(page).toHaveURL(/\/privacy\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("뭔말이야 개인정보 처리방침");
-  const back = page.getByRole("link", { name: "← 뭔말이야로 돌아가기" });
-  await expect(back).toHaveCount(2);
-  await back.first().click();
+  await expect(page.getByRole("link")).toHaveCount(0);
+  await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "뭔말이야" })).toBeVisible();
 });
