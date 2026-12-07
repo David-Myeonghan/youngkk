@@ -13,7 +13,7 @@ const CENTER = SIZE / 2;
 /**
  * 얼굴 표식 「ㅇㅁㅇ」: 모르는 말을 들었을 때의 얼굴. 눈은 고리 둘(ㅇ), 입은 둥근 네모(ㅁ)다.
  * 선만 긋고 채우지 않는다. 글자 · 글꼴 · 그림자 · 흐림 · 그라디언트는 쓰지 않는다(Apple 「App icons」: 도형 몇 개, 또렷한 가장자리).
- * 숫자(EYE · MOUTH)는 결과 카드도 쓰므로 src/ui/faceMark.ts 에 있다.
+ * 숫자(EYE · MOUTH)는 공유 카드도 쓰므로 src/ui/faceMark.ts 에 있다.
  */
 export { EYE, MOUTH };
 

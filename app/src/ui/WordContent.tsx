@@ -1,30 +1,34 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, View, type HostInstance } from "react-native";
 import type { Word } from "../../../quiz-core/types";
 import { WEB_ORIGIN } from "../config";
 import { openExternal } from "../native/links";
-import { shareResult } from "../native/share";
+import { captureCard, shareCard } from "../native/share";
 import { CARD_COPY } from "../quiz/questionModel";
+import { wordCard } from "../quiz/shareCard";
 import { WORD_COPY, sourceLinks, wordShare } from "../quiz/wordContentModel";
 import { Button } from "./Button";
 import { Row } from "./Row";
+import { WordCard } from "./ShareCard";
 import { Text } from "./Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "./tokens";
 
 /**
  * 단어 · 뜻 · 예문 · 유래 · 출처와 맨 끝의 「공유하기」. 판의 단어 카드와 단어 상세가 같이 쓴다.
  * 예문은 부르는 쪽이 고른다: 단어 카드는 웹 카드처럼 둘까지, 단어 상세는 전부.
- * 출처 줄은 기기 브라우저로 열고(출처가 없는 단어는 칸이 없다), 「공유하기」는 웹 단어 페이지 주소를 기기 공유 창으로 보낸다.
+ * 출처 줄은 기기 브라우저로 열고(출처가 없는 단어는 칸이 없다), 「공유하기」는 앱이 그린 단어 카드 그림과 「단어: 뜻」 글 · 웹 단어 페이지
+ * 주소를 기기 공유 창으로 보낸다(결과 화면의 공유와 같은 길. 그림을 못 만들면 글과 주소만).
  * 공유는 사용 기록을 보내지 않는다(결과 화면의 공유만 보낸다).
  */
 export function WordContent({ word, examples }: { word: Word; examples: readonly string[] }) {
   const palette = usePalette();
   const [sharing, setSharing] = useState(false);
+  const cardRef = useRef<HostInstance>(null);
   const sources = sourceLinks(word);
   const onShare = () => {
     if (sharing) return;
     setSharing(true);
-    void shareResult(wordShare(word, WEB_ORIGIN)).then(() => setSharing(false));
+    void shareCard(captureCard(cardRef), wordShare(word, WEB_ORIGIN)).then(() => setSharing(false));
   };
   return (
     <>
@@ -107,6 +111,16 @@ export function WordContent({ word, examples }: { word: Word; examples: readonly
 
       <View style={{ marginTop: SPACE.xl }}>
         <Button testID="word-share" kind="secondary" label={WORD_COPY.share} onPress={onShare} disabled={sharing} />
+      </View>
+
+      {/* 공유 그림. 화면 왼쪽 바깥에 그려 두고 찍기만 한다. 보이지도, 화면 읽기에 읽히지도, 눌리지도 않는다. */}
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ position: "absolute", top: 0, right: "100%" }}
+      >
+        <WordCard ref={cardRef} card={wordCard(word, WEB_ORIGIN)} />
       </View>
     </>
   );

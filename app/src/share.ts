@@ -1,8 +1,8 @@
 /**
- * iOS 사진 보관함 쓰기(추가) 권한 문구(NSPhotoLibraryAddUsageDescription). 결과 카드를 공유 창에서 「이미지 저장」하려면 이 문구가 있어야 한다:
+ * iOS 사진 보관함 쓰기(추가) 권한 문구(NSPhotoLibraryAddUsageDescription). 공유 카드(결과 · 단어)를 공유 창에서 「이미지 저장」하려면 이 문구가 있어야 한다:
  * 없으면 공유 창에 그 칸이 아예 나오지 않았다(2026-12-08 yk-agent 시뮬레이터). 앱은 사진을 읽지 않으므로 읽기 문구는 넣지 않는다.
  */
-export const PHOTO_ADD_TEXT = "공유 창에서 「이미지 저장」을 고르면 결과 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.";
+export const PHOTO_ADD_TEXT = "공유 창에서 「이미지 저장」을 고르면 공유 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.";
 
 /** 기기 공유 창(React Native 의 Share.share)이 받는 내용. */
 export type ShareContent = { title?: string } & ({ message: string; url?: string } | { url: string });
@@ -44,7 +44,7 @@ export function cardShareContent(pieces: SharePieces, imageUrl: string): ShareCo
 /** 누른 뒤 그림을 기다리는 상한. 넘으면 글만 공유한다(버튼이 오래 멈춰 보이지 않게). */
 export const CAPTURE_TIMEOUT_MS = 3000;
 
-/** 기기 공유 창과 플랫폼. native/share.ts 가 한 번만 만들어 단어 공유(shareText)와 결과 공유(shareWithCard)가 같이 쓴다. */
+/** 기기 공유 창과 플랫폼. native/share.ts 가 한 번만 만들어 단어 공유와 결과 공유가 같이 쓴다(둘 다 shareWithCard). */
 export interface ShareEnv {
   platform: string;
   /** 기기 공유 창(React Native 의 Share.share). */
@@ -65,7 +65,7 @@ function openSheet(content: ShareContent, env: ShareEnv): Promise<{ opened: bool
 }
 
 /**
- * 글과 주소만 공유한다(shareContentFor 의 플랫폼 모양). 단어 화면의 공유와 결과 공유의 글만 길이 이 하나를 쓴다.
+ * 글과 주소만 공유한다(shareContentFor 의 플랫폼 모양). 카드 그림을 못 만들었을 때와 Android 에서 shareWithCard 가 이 길로 간다.
  * completed 는 shareCompleted 의 판정(Android 는 닫아도 true)이고, 창을 못 열면 false 다. 던지지 않는다.
  */
 export async function shareText(pieces: SharePieces, env: ShareEnv): Promise<{ completed: boolean }> {
@@ -74,7 +74,7 @@ export async function shareText(pieces: SharePieces, env: ShareEnv): Promise<{ c
 }
 
 /**
- * 결과 카드 그림과 글을 공유한다. 그림을 못 만들면(null · 던짐 · 시간 넘김) 지금처럼 글만 공유한다(shareText). 그림을 넣은 창이
+ * 카드 그림(결과 카드 · 단어 카드)과 글을 공유한다. 그림을 못 만들면(null · 던짐 · 시간 넘김) 지금처럼 글만 공유한다(shareText). 그림을 넣은 창이
  * 열리지 못하면 글만으로 한 번 더 연다. 어느 길이든 던지지 않고 끝나므로 버튼이 눌린 채 남지 않는다.
  * Android 의 Share 는 파일을 받지 않아(글과 제목만) 찍지 않고 글만 공유한다.
  */

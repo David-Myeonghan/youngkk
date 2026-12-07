@@ -1,5 +1,5 @@
 # 단어 화면 흐름: 판 도중의 단어 카드에도 출처 줄과 「공유하기」가 있고 「더 보기」는 없다 → 판을 끝까지 → 결과의 단어를 누르면
-# 단어 상세에 「출처」와 출처 줄 → 「공유하기」를 누르면 기기 공유 창 → 닫으면 같은 단어 → 출처 줄을 누르면 앱 밖(사파리) →
+# 단어 상세에 「출처」와 출처 줄 → 「공유하기」를 누르면 단어 카드 그림이 붙은 기기 공유 창 → 닫으면 같은 단어 → 출처 줄을 누르면 앱 밖(사파리) →
 # 앱으로 돌아오면 같은 단어 → 뒤로 가면 결과.
 # 꾸러미 단어에 출처가 있어야 한다(출처가 든 공개 응답으로 만든 꾸러미, README 「시뮬레이터에서 돌려 보기」).
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/word-detail.yaml` 로 돌린다.
@@ -62,15 +62,21 @@ appId: app.example.youngkk
     text: "[a-z0-9-]+(\\.[a-z0-9-]+)+"
 - assertNotVisible: "더 보기"
 - takeScreenshot: word-detail
-# 「공유하기」는 기기 공유 창을 연다. 바깥을 눌러 닫으면 같은 단어 상세다.
+# 「공유하기」는 단어 카드 그림(PNG)과 글을 기기 공유 창에 넘긴다. 바깥을 눌러 닫으면 같은 단어 상세다.
 - tapOn:
     id: "word-share"
 - extendedWaitUntil:
     visible:
       id: "ShareSheet.RemoteContainerView"
     timeout: 15000
+# 창 머리에 PNG 그림 파일이 붙어 있다(글과 주소만 넘기면 이 줄은 웹 페이지 미리보기가 된다). 영어 시뮬레이터의 글이다.
+- assertVisible:
+    id: "LP.CaptionBar.BottomCaption"
+    text: "PNG .*"
+- takeScreenshot: word-share-sheet
+# 창 바깥의 빈 바탕(단어 제목 오른쪽)을 눌러 닫는다. 바깥 영역의 가운데를 누르면 그 밑의 줄까지 눌린다(round.yaml).
 - tapOn:
-    id: "PopoverDismissRegion"
+    point: "85%,20%"
 - assertNotVisible:
     id: "ShareSheet.RemoteContainerView"
 - assertVisible:
