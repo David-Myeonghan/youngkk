@@ -1,5 +1,5 @@
-# 한 판 흐름: 시작 → 열 문제 → 마지막 카드에서 닫기 → 홈 「결과 보기」(앱을 껐다 켜도) → 결과 → 「한 판 더」 → 한 문제
-# → 닫기 → 홈에 「이어 풀기 (1/10)」.
+# 한 판 흐름: 시작 → 열 문제 → 마지막 카드에서 닫기 → 홈 「결과 보기」(앱을 껐다 켜도) → 결과 → 「공유하기」(카드 그림이 든 공유 창) → 닫기
+# → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/round.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 appId: app.example.youngkk
 ---
@@ -62,6 +62,25 @@ appId: app.example.youngkk
     text: "\\d+ / 10"
 - assertVisible: "공유하기"
 - assertVisible: "처음으로"
+# 「공유하기」는 결과 카드 그림(PNG)과 글을 기기 공유 창에 넘긴다. 바깥을 눌러 닫으면 결과 화면 그대로이고 버튼은 다시 눌린다.
+- tapOn:
+    id: "result-share"
+- extendedWaitUntil:
+    visible:
+      id: "ShareSheet.RemoteContainerView"
+    timeout: 15000
+# 창 머리에 PNG 그림 파일이 붙어 있다(글만 넘기면 이 줄은 링크 미리보기가 된다). 영어 시뮬레이터의 글이다.
+- assertVisible:
+    id: "LP.CaptionBar.BottomCaption"
+    text: "PNG .*"
+- takeScreenshot: round-share-sheet
+- tapOn:
+    id: "PopoverDismissRegion"
+- assertNotVisible:
+    id: "ShareSheet.RemoteContainerView"
+- assertVisible:
+    id: "result-share"
+    enabled: true
 - tapOn:
     id: "result-again"
 - tapOn:
