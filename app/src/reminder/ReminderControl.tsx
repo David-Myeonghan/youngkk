@@ -33,6 +33,8 @@ export function ReminderControl({ id, reminder }: { id: string; reminder: Remind
           <Switch
             testID={`${id}-reminder-switch`}
             accessibilityLabel={REMINDER_COPY.label}
+            // iOS 의 Switch 는 disabled 를 접근성 상태로 넘기지 않는다. 화면 읽기 프로그램이 「흐리게 표시됨」을 읽게 직접 준다.
+            accessibilityState={{ disabled: !toggle.enabled }}
             value={toggle.value}
             disabled={!toggle.enabled}
             onValueChange={(on) => (on ? reminder.turnOn() : reminder.turnOff())}
