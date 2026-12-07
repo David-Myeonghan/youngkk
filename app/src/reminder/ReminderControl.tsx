@@ -1,7 +1,8 @@
 import { Switch, View } from "react-native";
 import { match } from "ts-pattern";
+import { Row } from "../ui/Row";
 import { Text } from "../ui/Text";
-import { SPACE, TAP, usePalette } from "../ui/tokens";
+import { SPACE, usePalette } from "../ui/tokens";
 import { REMINDER_COPY, reminderSwitch } from "./model";
 import type { Reminder } from "./useReminder";
 
@@ -19,14 +20,13 @@ export function ReminderControl({ id, reminder }: { id: string; reminder: Remind
   const toggle = reminderSwitch(view, reminder.pending);
   if (toggle === null) return null;
   const note = (testID: string, text: string) => (
-    <Text testID={`${id}-reminder-${testID}`} style={{ color: palette.muted, paddingBottom: SPACE.md }}>
+    <Text testID={`${id}-reminder-${testID}`} style={{ color: palette.muted, paddingHorizontal: SPACE.md, paddingBottom: SPACE.md }}>
       {text}
     </Text>
   );
   return (
-    <View style={{ paddingHorizontal: SPACE.md }}>
-      {/* 설정의 Row 와 같은 줄: 큰 글자에서는 이름과 스위치가 두 줄로 나뉜다(flexWrap). 줄이 하나든 둘이든 위아래 가운데에 둔다. */}
-      <View style={{ minHeight: TAP.choice, flexDirection: "row", alignItems: "center", alignContent: "center", flexWrap: "wrap", columnGap: SPACE.md }}>
+    <View>
+      <Row>
         <Text style={{ flex: 1, fontWeight: "600", paddingVertical: SPACE.sm }}>{REMINDER_COPY.label}</Text>
         {/* 감싼 칸을 가운데에 둔다. 스위치만 두면 이름이 두 줄일 때 스위치가 줄 맨 위에 그려진다(iOS). */}
         <View style={{ alignSelf: "center" }}>
@@ -41,7 +41,7 @@ export function ReminderControl({ id, reminder }: { id: string; reminder: Remind
             trackColor={{ true: palette.accent }}
           />
         </View>
-      </View>
+      </Row>
       {match(view)
         .with({ kind: "blocked" }, () => note("blocked", REMINDER_COPY.blocked))
         .with({ kind: "failed" }, () => note("failed", REMINDER_COPY.failed))

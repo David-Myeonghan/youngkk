@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Pressable, Switch, View } from "react-native";
 import pkg from "../../package.json";
 import { PRIVACY_CONTACT } from "../../../tools/privacy/contact";
@@ -9,19 +8,11 @@ import type { StackScreenProps } from "../navigation/types";
 import { ReminderControl } from "../reminder/ReminderControl";
 import { useReminder } from "../reminder/useReminder";
 import { SETTINGS_COPY, mailtoUrl, privacyUrl } from "../settings/model";
+import { Row } from "../ui/Row";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
-import { FONT, RADIUS, SPACE, TAP, usePalette } from "../ui/tokens";
+import { FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
 import { useUsage } from "../usage/UsageContext";
-
-function Row({ children }: { children: ReactNode }) {
-  // 큰 글자에서는 이름과 값이 두 줄로 나뉜다(flexWrap). 줄이 하나든 둘이든 위아래 가운데에 둔다.
-  return (
-    <View style={{ minHeight: TAP.choice, flexDirection: "row", alignItems: "center", alignContent: "center", flexWrap: "wrap", columnGap: SPACE.md, paddingHorizontal: SPACE.md }}>
-      {children}
-    </View>
-  );
-}
 
 export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
   const palette = usePalette();
