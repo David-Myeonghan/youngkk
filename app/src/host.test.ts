@@ -103,9 +103,9 @@ describe("share", () => {
 
 describe("shareContentFor", () => {
   it("앱 화면이 직접 부를 때도 웹 공유와 같은 플랫폼 매핑을 쓴다", () => {
-    const pieces = { title: "뭔말이야", text: "7점 — 거의 영크크", url: "https://q.example/?r=7" };
-    expect(shareContentFor(pieces, "ios")).toEqual({ title: "뭔말이야", message: "7점 — 거의 영크크", url: "https://q.example/?r=7" });
-    expect(shareContentFor(pieces, "android")).toEqual({ title: "뭔말이야", message: "7점 — 거의 영크크 https://q.example/?r=7" });
+    const pieces = { title: "뭔말이야", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
+    expect(shareContentFor(pieces, "ios")).toEqual({ title: "뭔말이야", message: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" });
+    expect(shareContentFor(pieces, "android")).toEqual({ title: "뭔말이야", message: "7점 — 요즘 말 중급자 https://q.example/?r=7" });
   });
 
   it("url 만 있으면 iOS 는 url, Android 는 message", () => {

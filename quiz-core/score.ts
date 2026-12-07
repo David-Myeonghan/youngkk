@@ -16,14 +16,6 @@ export function resultTier(correct: number, total: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 export const RESULT_COPY: Record<"ko-KR", [string, string, string, string, string]> = {
-  "ko-KR": [
-    // 임시 문구 — David 확정 전
-    "요즘 말이 외국어",
-    "회식 2차 가실 분",
-    // 임시 문구 — David 확정 전
-    "반은 알아듣는 중",
-    // 임시 문구 — David 확정 전
-    "거의 영크크",
-    "이미 영크크",
-  ],
+  // 맞힌 비율 30% 미만 · 50% 미만 · 70% 미만 · 100% 미만 · 다 맞힘 (2026-12-07 David 확정)
+  "ko-KR": ["단톡방에서 읽씹당하는 중", "눈치로 버티는 중", "절반은 MZ", "요즘 말 중급자", "너 젠지?"],
 };
