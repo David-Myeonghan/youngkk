@@ -31,13 +31,18 @@ export const MAX_DAYS = 60;
 
 /** 날짜 모양인 것만, 중복 없이, 날짜 순으로. 맨 끝에 하루씩 이어진 구간은 전부, 그 앞은 최근 MAX_DAYS 개. */
 function tidyDays(days: readonly string[]): string[] {
-  const sorted = [...new Set(days.filter((d) => utcDay(d) !== null))].sort();
-  const numbers = sorted.map(utcDay);
+  // 날짜마다 한 번만 읽어 글자와 날 번호를 짝으로 든다. 날짜 모양이 아닌 것은 여기서 빠진다.
+  const parsed = [...new Set(days)]
+    .flatMap((d) => {
+      const n = utcDay(d);
+      return n === null ? [] : [{ d, n }];
+    })
+    .sort((a, b) => a.n - b.n);
   // 맨 끝 구간의 첫 번째 칸. 앞 칸이 바로 전날이면 구간을 한 칸 넓힌다.
-  let runStart = sorted.length - 1;
-  while (runStart > 0 && numbers[runStart - 1] === (numbers[runStart] ?? 0) - 1) runStart--;
-  if (runStart <= 0) return sorted;
-  return [...sorted.slice(Math.max(0, runStart - MAX_DAYS), runStart), ...sorted.slice(runStart)];
+  let runStart = parsed.length - 1;
+  while (runStart > 0 && parsed[runStart - 1].n === parsed[runStart].n - 1) runStart--;
+  const kept = runStart <= 0 ? parsed : [...parsed.slice(Math.max(0, runStart - MAX_DAYS), runStart), ...parsed.slice(runStart)];
+  return kept.map(({ d }) => d);
 }
 
 const isBest = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= ROUND_SIZE;
