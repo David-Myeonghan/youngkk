@@ -2,7 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { match } from "ts-pattern";
-import { loadHistory, toggleFavorite } from "../history/history";
+import { loadHistory, recordOf, toggleFavorite } from "../history/history";
 import { useRoundStarter } from "../navigation/actions";
 import type { TabScreenProps } from "../navigation/types";
 import { useQuizSession } from "../navigation/QuizSession";
@@ -11,11 +11,12 @@ import { reviewEntry } from "../quiz/review";
 import { beginReview, beginRound } from "../quiz/roundFlow";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
+import { SlideAway } from "../ui/SlideAway";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Text } from "../ui/Text";
 import { FONT, SPACE, TAP, usePalette } from "../ui/tokens";
 import { WordRow } from "../ui/WordRow";
-import { FILTERS, WORDBOOK_COPY, emptyReason, wordbookRows, type WordFilter, type WordbookRow } from "../wordbook/model";
+import { FILTERS, WORDBOOK_COPY, emptyReason, leavesOnToggle, wordbookRows, type WordFilter, type WordbookRow } from "../wordbook/model";
 
 function Star({ wordId, word, on, onPress }: { wordId: string; word: string; on: boolean; onPress: () => void }) {
   const palette = usePalette();
@@ -46,22 +47,38 @@ function Empty({ text }: { text: string }) {
 }
 
 const keyOf = (row: WordbookRow) => row.id;
+const NONE: ReadonlySet<string> = new Set();
+const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set, id]);
+const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set].filter((x) => x !== id));
 const Gap = () => <View style={{ height: SPACE.sm }} />;
 
 export function WordListScreen({ navigation }: TabScreenProps<"WordList">) {
   const { store, words } = useQuizSession();
-  const [filter, setFilter] = useState<WordFilter>("all");
+  const [filter, setFilterState] = useState<WordFilter>("all");
   // 판을 풀고 돌아오면 줄이 늘어 있어야 하므로 탭에 올 때마다 저장소에서 다시 읽는다.
   const [history, setHistory] = useState(() => loadHistory(store));
+  // 「즐겨찾기」에서 별을 끈 줄. 밀려 나가는 동안만 목록에 남는다.
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(NONE);
   useFocusEffect(
     useCallback(() => {
       setHistory(loadHistory(store));
+      setLeaving(NONE);
     }, [store]),
   );
+  const setFilter = (next: WordFilter) => {
+    setLeaving(NONE);
+    setFilterState(next);
+  };
+  const onStar = (row: WordbookRow) => {
+    const next = toggleFavorite(store, row.id);
+    setHistory(next);
+    const favoriteNow = recordOf(next, row.id)?.favorite === true;
+    setLeaving((set) => (leavesOnToggle(filter, favoriteNow) ? withId(set, row.id) : withoutId(set, row.id)));
+  };
   const { start } = useRoundStarter();
 
   const all = wordbookRows(words, history, "all");
-  const rows = wordbookRows(words, history, filter);
+  const rows = wordbookRows(words, history, filter, leaving);
   const empty = emptyReason(all, filter);
   // 「다시 풀기」는 「틀린 것」에서만, 홈 · 결과의 「틀린 단어 다시 풀기」와 같은 단어로 판을 만든다
   const review = filter === "wrong" ? reviewEntry(history, words) : null;
@@ -102,14 +119,16 @@ export function WordListScreen({ navigation }: TabScreenProps<"WordList">) {
             .exhaustive()}
           ItemSeparatorComponent={Gap}
           renderItem={({ item: row }) => (
-            <WordRow
-              testID={`word-row-${row.id}`}
-              word={row.word}
-              meaning={row.meaning}
-              correct={row.last === "correct"}
-              onPress={() => navigation.navigate("WordDetail", { wordId: row.id })}
-              accessory={<Star wordId={row.id} word={row.word} on={row.favorite} onPress={() => setHistory(toggleFavorite(store, row.id))} />}
-            />
+            <SlideAway leaving={leaving.has(row.id)} onGone={() => setLeaving((set) => withoutId(set, row.id))}>
+              <WordRow
+                testID={`word-row-${row.id}`}
+                word={row.word}
+                meaning={row.meaning}
+                correct={row.last === "correct"}
+                onPress={() => navigation.navigate("WordDetail", { wordId: row.id })}
+                accessory={<Star wordId={row.id} word={row.word} on={row.favorite} onPress={() => onStar(row)} />}
+              />
+            </SlideAway>
           )}
         />
       )}

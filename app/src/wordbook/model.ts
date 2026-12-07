@@ -36,14 +36,15 @@ const matches = (row: WordbookRow, filter: WordFilter): boolean =>
 /**
  * 단어장의 줄. 기록은 답한 단어에만 생기므로 풀어 본 단어만 나온다. 지금 목록에서 사라진 단어는
  * 뜻을 보일 수 없어서 기록이 남아 있어도 뺀다. 가나다순이다.
+ * leaving 에 든 아이디는 거르기에 맞지 않아도 남긴다 — 즐겨찾기에서 별을 끈 줄이 밀려 나가는 동안 자리를 지킨다.
  */
-export function wordbookRows(words: Word[], history: History, filter: WordFilter): WordbookRow[] {
+export function wordbookRows(words: Word[], history: History, filter: WordFilter, leaving: ReadonlySet<string> = new Set()): WordbookRow[] {
   return words
     .flatMap((w): WordbookRow[] => {
       const record = recordOf(history, w.id);
       return record === undefined ? [] : [{ id: w.id, word: w.word, meaning: w.meaning, last: record.last, favorite: record.favorite }];
     })
-    .filter((row) => matches(row, filter))
+    .filter((row) => matches(row, filter) || leaving.has(row.id))
     .sort((a, b) => a.word.localeCompare(b.word, "ko"));
 }
 
@@ -56,3 +57,7 @@ export function emptyReason(rows: WordbookRow[], filter: WordFilter): "none-yet"
   return rows.some((row) => matches(row, filter)) ? null : "no-match";
 }
 
+/** 별을 눌러 즐겨찾기에서 빠진 줄을 밀어낼지. 「즐겨찾기」 거르기에서 별을 끈 경우뿐이다. */
+export function leavesOnToggle(filter: WordFilter, favoriteNow: boolean): boolean {
+  return filter === "favorite" && !favoriteNow;
+}
