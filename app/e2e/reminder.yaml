@@ -53,9 +53,9 @@ appId: app.example.youngkk
       id: "result-reminder-status"
       text: "월요일에 알려 줄게요"
     timeout: 15000
-- assertVisible:
+# 결과 화면에는 끄기 버튼이 없다(끄기는 설정에서)
+- assertNotVisible:
     id: "result-reminder-off"
-    text: "알림 끄기"
 - assertNotVisible:
     id: "result-reminder-failed"
 - takeScreenshot: reminder-03-result-on
