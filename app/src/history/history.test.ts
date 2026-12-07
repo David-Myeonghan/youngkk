@@ -141,15 +141,40 @@ describe("recordRoundDone", () => {
     expect(recordRoundDone(store, ten(1, "2026-12-07")).days).toEqual(["2026-12-06", "2026-12-07"]);
   });
 
-  it("날짜는 최근 60개만 남긴다", () => {
-    // 2026-09-01 부터 하루씩 60일
-    const sixty = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 8, 1 + i)).toISOString().slice(0, 10));
-    const store = memoryStore({ [HISTORY_KEY]: JSON.stringify({ rounds: 60, words: {}, days: sixty }) });
+  // from 부터 step 일 간격으로 count 개의 날짜
+  const dates = (from: string, count: number, step = 1) => {
+    const start = Date.parse(`${from}T00:00:00Z`);
+    return Array.from({ length: count }, (_, i) => new Date(start + i * step * 86_400_000).toISOString().slice(0, 10));
+  };
+
+  it("끝에 이어진 날 앞쪽(끊긴 날들)은 최근 60개만 남긴다", () => {
+    const scattered = dates("2026-08-01", 61, 2); // 이틀 간격이라 서로 이어지지 않는다
+    const store = memoryStore({ [HISTORY_KEY]: JSON.stringify({ rounds: 61, words: {}, days: scattered }) });
     const after = recordRoundDone(store, ten(1, "2026-12-07")).days ?? [];
-    expect(after).toHaveLength(60);
-    expect(after[0]).toBe(sixty[1]);
+    expect(after).toHaveLength(61);
+    expect(after[0]).toBe(scattered[1]);
     expect(after.at(-1)).toBe("2026-12-07");
     expect(loadHistory(store).days).toEqual(after);
+  });
+
+  it("61일 이어 풀면 61일을 다 남기고 연속으로 푼 날도 61이다", () => {
+    const sixty = dates("2026-10-08", 60); // 10-08 ~ 12-06
+    expect(sixty.at(-1)).toBe("2026-12-06");
+    const store = memoryStore({ [HISTORY_KEY]: JSON.stringify({ rounds: 60, words: {}, days: sixty }) });
+    const after = recordRoundDone(store, ten(1, "2026-12-07")).days ?? [];
+    expect(after).toHaveLength(61);
+    expect(streak(after, "2026-12-07")).toBe(61);
+    expect(streak(loadHistory(store).days ?? [], "2026-12-07")).toBe(61);
+  });
+
+  it("오래 이어진 구간은 전부, 그 앞의 끊긴 날들은 60개까지 남긴다", () => {
+    const before = dates("2026-01-01", 70, 2); // 01-01 ~ 05-19, 이틀 간격
+    const run = dates("2026-08-04", 125); // 08-04 ~ 12-06, 매일
+    expect(run.at(-1)).toBe("2026-12-06");
+    const store = memoryStore({ [HISTORY_KEY]: JSON.stringify({ rounds: 195, words: {}, days: [...before, ...run] }) });
+    const after = recordRoundDone(store, ten(1, "2026-12-07")).days ?? [];
+    expect(after).toEqual([...before.slice(-60), ...run, "2026-12-07"]);
+    expect(streak(after, "2026-12-07")).toBe(126);
   });
 });
 
