@@ -9,7 +9,6 @@ import { SettingsScreen } from "../screens/SettingsScreen";
 import { WordCardScreen } from "../screens/WordCardScreen";
 import { WordDetailScreen } from "../screens/WordDetailScreen";
 import { WordListScreen } from "../screens/WordListScreen";
-import { WordStoryScreen } from "../screens/WordStoryScreen";
 import { paletteFor } from "../theme";
 import { BubbleMark, ListMark } from "../ui/Marks";
 import { Text } from "../ui/Text";
@@ -78,7 +77,7 @@ function Tabs() {
  * 맨 아래는 탭 둘(퀴즈 · 단어장)이고, 나머지 화면은 그 위에 쌓여 탭 막대를 덮는다(React Navigation 의 「탭 위에 쌓기」 구조).
  * 머리줄은 쓰지 않는다(화면마다 Screen 이 그린다). 판을 푸는 화면(문제 · 단어 카드)은 가장자리 밀기로 뒤로 가지 않는다 —
  * 뒤 화면이 이미 바뀐(replace) 문제라서 밀어도 탭이 나오고, 닫기 버튼과 같은 일을 몰래 하게 된다.
- * 결과 · 단어 상세 · 단어 이야기 · 설정은 밀면 아래 화면으로 돌아간다(판 도중에 연 단어 이야기는 그 단어 카드로).
+ * 결과 · 단어 상세 · 설정은 밀면 아래 화면으로 돌아간다.
  */
 export function RootNavigator() {
   const scheme = useColorScheme();
@@ -91,7 +90,6 @@ export function RootNavigator() {
         <Stack.Screen name="WordCard" component={WordCardScreen} options={{ gestureEnabled: false }} />
         <Stack.Screen name="Result" component={ResultScreen} />
         <Stack.Screen name="WordDetail" component={WordDetailScreen} />
-        <Stack.Screen name="WordStory" component={WordStoryScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
       </Stack.Navigator>
     </NavigationContainer>

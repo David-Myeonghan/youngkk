@@ -41,8 +41,27 @@ describe("GET /words.<로케일>.json", () => {
     expect(await body()).toEqual({
       locale: "ko-KR",
       count: 1,
-      words: [{ id: w.id, word: w.word, meaning: w.meaning, examples: w.examples, origin: w.origin, funnyWrong: w.funnyWrong, addedAt: w.addedAt }],
+      words: [{ id: w.id, word: w.word, meaning: w.meaning, examples: w.examples, origin: w.origin, funnyWrong: w.funnyWrong, addedAt: w.addedAt, sources: w.sources }],
     });
+  });
+
+  it("출처는 DB 에 적힌 주소 그대로, 적힌 순서대로 나간다(앱의 단어 화면이 그린다)", async () => {
+    const sources = ["https://ko.wikipedia.org/wiki/%EA%B0%93%EC%83%9D", "https://www.example.com/b?x=1", "https://example.org/c"];
+    await putWord(sampleWord({ sources }));
+    await publish("gatsaeng");
+    expect((await body()).words[0].sources).toEqual(sources);
+    expect((await readPublicWords(env, "ko-KR"))[0].sources).toEqual(sources);
+  });
+
+  it("출처가 실려도 초안 · 은퇴 단어는 나가지 않는다", async () => {
+    await putWord(sampleWord({ id: "draft-word", word: "초안말", examples: ["초안말 하나", "초안말 둘"] }));
+    await putWord(sampleWord({ id: "gone-word", word: "은퇴말", examples: ["은퇴말 하나", "은퇴말 둘"] }));
+    await putWord(sampleWord());
+    await publish("gone-word", "gatsaeng");
+    expect((await setStatus(["gone-word"], "retired")).status).toBe(200);
+    const { words } = await body();
+    expect(words.map((w) => w.id)).toEqual(["gatsaeng"]);
+    expect(JSON.stringify(words)).not.toMatch(/초안말|은퇴말/);
   });
 
   it("유래가 없는 단어는 origin 칸이 없다", async () => {

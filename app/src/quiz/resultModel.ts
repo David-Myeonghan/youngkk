@@ -2,7 +2,7 @@ import { ROUND_SIZE } from "../../../quiz-core/round";
 import { RESULT_COPY, resultTier, score } from "../../../quiz-core/score";
 import type { Word } from "../../../quiz-core/types";
 import type { Progress } from "../../../quiz-state/progress";
-import type { SharePieces } from "../host";
+import type { SharePieces } from "../share";
 
 export const RESULT_ACTIONS = { share: "공유하기", again: "한 판 더", home: "처음으로" } as const;
 

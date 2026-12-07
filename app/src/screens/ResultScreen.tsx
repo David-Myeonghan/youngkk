@@ -5,7 +5,7 @@ import { score } from "../../../quiz-core/score";
 import { isFinished } from "../../../quiz-state/session";
 import { roundStartProps } from "../../../telemetry/props";
 import { WEB_ORIGIN } from "../config";
-import type { SharePieces } from "../host";
+import type { SharePieces } from "../share";
 import { shareResult } from "../native/share";
 import { nativeNotify } from "../nativeNotify";
 import { loadHistory } from "../history/history";

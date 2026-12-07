@@ -25,7 +25,7 @@
 - 익명 번호(기기에서 만든 무작위 값), 언어(ko-KR), 열린 곳(앱), 앱 버전, 받은 시각.
 - 행동: `app_open` · `round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`과 딸린 값(`quiz-core/events.ts`, 값은 `docs/privacy.md`에 모두 적었다). 실험 묶음은 싣지 않는다.
 - 「요즘 들은 말 알려 주기」 글은 웹에만 있다. 앱에는 이 칸이 없다.
-- 「단어 이야기」 화면(앱 안의 유일한 웹뷰)은 웹의 단어 페이지(`/w/<아이디>`)를 연다. 이 페이지는 사용 기록을 보내지 않는다(`web/app/w/[id]/ShareButton.tsx`, `web/e2e/word.spec.ts`의 「/api/events 요청은 한 건도 없다」). 서버는 페이지를 그려 줄 뿐 요청에 관해 아무것도 저장하지 않는다. Apple 페이지는 「Data collected via web traffic must be declared」라고 적는다. 이 페이지로는 우리가 모으는 것이 없다.
+- 앱에는 웹뷰가 없다(2026-12-08에 「단어 이야기」 화면을 걷었다). 단어 카드 · 단어 상세의 출처 줄은 기기 브라우저로 그 사이트를 열고, 「공유하기」는 기기 공유 창에 단어 · 뜻 · 웹 단어 페이지 주소(`/w/<아이디>`)를 넘길 뿐 사용 기록을 보내지 않는다(`app/src/ui/WordContent.tsx`. 결과 화면의 공유만 `share_click` · `share_done`을 보낸다). 공유받은 사람이 여는 웹 단어 페이지도 사용 기록을 보내지 않는다(`web/app/w/[id]/ShareButton.tsx`, `web/e2e/word.spec.ts`의 「/api/events 요청은 한 건도 없다」).
 - 위치, 연락처, 사진, 이름, 이메일, 전화번호, IP, User-Agent는 서버가 받지 않는다(`tools/privacy/privacy.test.ts`가 서버가 읽는 머리글과 표 칸을 지킨다).
 - 보낼 때는 HTTPS다(스토어 빌드는 https 주소만 연다. `app/src/releaseCheck.ts`).
 

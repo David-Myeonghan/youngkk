@@ -19,7 +19,7 @@ describe("BLOCKED_PERMISSIONS", () => {
     );
   });
 
-  it("앱이 쓰는 권한은 막지 않는다 (알림 · 진동 · 웹뷰 · 광고)", () => {
+  it("앱이 쓰는 권한은 막지 않는다 (알림 · 진동 · 인터넷 · 광고)", () => {
     for (const kept of KEPT_PERMISSIONS) expect(BLOCKED_PERMISSIONS).not.toContain(kept);
     expect(KEPT_PERMISSIONS).toEqual(
       expect.arrayContaining([

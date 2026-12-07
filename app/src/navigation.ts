@@ -16,8 +16,3 @@ export function originOf(url: string): string | null {
   const keepPort = port !== undefined && port !== DEFAULT_PORTS[scheme];
   return `${scheme}//${host}${keepPort ? `:${port}` : ""}`;
 }
-
-export function isSameOrigin(url: string, webOrigin: string): boolean {
-  const expected = originOf(webOrigin);
-  return expected !== null && originOf(url) === expected;
-}

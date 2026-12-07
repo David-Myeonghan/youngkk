@@ -1,0 +1,95 @@
+# 단어 화면 흐름: 판 도중의 단어 카드에도 출처 줄과 「공유하기」가 있고 「더 보기」는 없다 → 판을 끝까지 → 결과의 단어를 누르면
+# 단어 상세에 「출처」와 출처 줄 → 「공유하기」를 누르면 기기 공유 창 → 닫으면 같은 단어 → 출처 줄을 누르면 앱 밖(사파리) →
+# 앱으로 돌아오면 같은 단어 → 뒤로 가면 결과.
+# 꾸러미 단어에 출처가 있어야 한다(출처가 든 공개 응답으로 만든 꾸러미, README 「시뮬레이터에서 돌려 보기」).
+# 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/word-detail.yaml` 로 돌린다.
+appId: app.example.youngkk
+---
+# 새로 깐 앱처럼 추적 창이 뜨게 하고 먼저 답한다. 사용 기록 카드는 「안 보내기」로 닫는다(consent.yaml 이 카드를 본다).
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+- tapOn:
+    id: "home-start"
+- assertVisible:
+    id: "question-prompt"
+- tapOn:
+    id: "choice-0"
+# 판 도중의 단어 카드: 출처 줄과 「공유하기」가 있고, 웹뷰를 열던 「더 보기」는 없다.
+- assertVisible:
+    id: "card-next"
+    text: "다음"
+- scrollUntilVisible:
+    element:
+      id: "word-share"
+    direction: DOWN
+- assertVisible:
+    id: "word-source-0"
+- assertNotVisible: "더 보기"
+- tapOn:
+    id: "card-next"
+- repeat:
+    times: 9
+    commands:
+      - assertVisible:
+          id: "question-prompt"
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- assertVisible:
+    id: "result-score"
+    text: "\\d+ / 10"
+# 결과의 이번 판 단어 → 단어 상세
+- tapOn:
+    id: "result-row-.*"
+    index: 0
+- copyTextFrom:
+    id: "word-title"
+- evalScript: ${output.word = maestro.copiedText}
+- scrollUntilVisible:
+    element:
+      id: "word-share"
+    direction: DOWN
+# 「출처」 칸과 줄. 줄은 사이트 이름(호스트에서 www. 를 뺀 것)으로 읽힌다.
+- assertVisible: "출처"
+- assertVisible:
+    id: "word-source-0"
+    text: "[a-z0-9-]+(\\.[a-z0-9-]+)+"
+- assertNotVisible: "더 보기"
+- takeScreenshot: word-detail
+# 「공유하기」는 기기 공유 창을 연다. 바깥을 눌러 닫으면 같은 단어 상세다.
+- tapOn:
+    id: "word-share"
+- extendedWaitUntil:
+    visible:
+      id: "ShareSheet.RemoteContainerView"
+    timeout: 15000
+- tapOn:
+    id: "PopoverDismissRegion"
+- assertNotVisible:
+    id: "ShareSheet.RemoteContainerView"
+- assertVisible:
+    id: "word-title"
+    text: ${output.word}
+# 출처 줄은 앱 안이 아니라 기기 브라우저(사파리)로 연다.
+- tapOn:
+    id: "word-source-0"
+- extendedWaitUntil:
+    visible:
+      id: "SafariWindow.*"
+    timeout: 15000
+# 앱으로 돌아오면(다시 띄우지 않고 앞으로만) 같은 단어 상세 그대로다.
+- launchApp:
+    stopApp: false
+- assertVisible:
+    id: "word-title"
+    text: ${output.word}
+- tapOn:
+    id: "screen-back"
+- assertVisible:
+    id: "result-score"

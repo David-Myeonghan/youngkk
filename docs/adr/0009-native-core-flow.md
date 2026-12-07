@@ -1,6 +1,6 @@
 # 0009 앱의 한 판과 단어장은 네이티브 화면으로 그린다
 
-> 결론: 앱은 홈 · 문제 · 단어 카드 · 결과 · 단어장 · 틀린 단어 다시 풀기 · 설정을 React Native 화면으로 그린다. 웹뷰는 「단어 이야기」 화면 하나만 남긴다. [0001](0001-webview-shell-app.md)의 「앱은 웹뷰 껍데기」를 뒤집는다.
+> 결론: 앱은 홈 · 문제 · 단어 카드 · 결과 · 단어장 · 틀린 단어 다시 풀기 · 설정을 React Native 화면으로 그린다. 웹뷰는 「단어 이야기」 화면 하나만 남겼다가 2026-12-08에 걷었다(아래 「덧붙임」). [0001](0001-webview-shell-app.md)의 「앱은 웹뷰 껍데기」를 뒤집는다.
 > 첫 App Store 심사에서 「웹사이트를 감싼 앱」(지침 4.2)으로 읽힐 여지를 없애려는 결정이다. 심사를 아직 받지 않았고 진짜 폰에서 돌린 적이 없어서 확신은 중간이다.
 
 상태: 채택 · 정한 날 2026-11-29 · 적은 날 2026-12-02(AI가 씀. David 확인 전) · 확신: 중간
@@ -39,7 +39,7 @@
 - 화면: React Navigation(아래 탭 「퀴즈」 · 「단어장」, 그 위의 화면 쌓기). 홈 · 문제 · 단어 카드 · 결과 · 단어장 · 단어 상세 · 설정이 네이티브 화면이다(`app/src/screens/`).
 - 로직: 판 구성 · 문제 · 채점은 `quiz-core/`, 진행 저장 · 판 시작 · 단어 파일 읽기는 `quiz-state/`, 사용 기록 보내기는 `telemetry/`를 웹과 같이 쓴다. 화면이 내리는 판단은 `app/src/` 안의 순수 모듈로 뺀다.
 - 단어: 앱 꾸러미(`app/assets/words.ko-KR.json`, `npm run words -w app`)에 넣어 연결 없이 켜진다. 뒤에서 받은 단어는 다음 실행부터 쓴다.
-- 웹뷰: 「단어 이야기」(`app/src/screens/WordStoryScreen.tsx`) 하나다. 앱이 그린 머리줄(「뒤로」와 그 단어) 아래에 웹의 단어 페이지(`/w/<아이디>`)를 연다. 같은 출처의 다른 경로로 가려 하면 화면을 닫아, 웹 퀴즈가 앱 안에서 돌지 않게 한다.
+- 웹뷰: 「단어 이야기」(`app/src/screens/WordStoryScreen.tsx`) 하나다. 앱이 그린 머리줄(「뒤로」와 그 단어) 아래에 웹의 단어 페이지(`/w/<아이디>`)를 연다. 같은 출처의 다른 경로로 가려 하면 화면을 닫아, 웹 퀴즈가 앱 안에서 돌지 않게 한다. (2026-12-08에 걷었다. 아래 「덧붙임」.)
 - 기기 기능(진동 · 공유 · 알림 · 광고 · 저장소)은 화면이 직접 부른다. 브릿지를 거치지 않는다.
 
 ## 그대로 둔 것
@@ -66,8 +66,8 @@
 ## 확인 방법
 
 - 로직이 한 벌인지: `quiz-core/*.test.ts`, `quiz-state/*.test.ts`, `telemetry/*.test.ts`를 웹과 앱이 같이 쓴다. 앱 쪽 순수 모듈은 `app/src/**/*.test.ts`(루트 `npm test`).
-- 화면: `app/e2e/round.yaml` · `wordbook.yaml` · `word-story.yaml` · `consent.yaml` · `ads.yaml` · `reminder.yaml` · `reminder-denied.yaml`(iOS 시뮬레이터). 결과는 `docs/device-checklist.md`.
-- 「단어 이야기」가 웹 퀴즈로 새지 않는지: `app/src/story/gate.test.ts`.
+- 화면: `app/e2e/round.yaml` · `wordbook.yaml` · `word-detail.yaml`(2026-12-08 전에는 `word-story.yaml`) · `home.yaml` · `consent.yaml` · `ads.yaml` · `reminder.yaml` · `reminder-denied.yaml`(iOS 시뮬레이터). 결과는 `docs/device-checklist.md`.
+- 「단어 이야기」가 웹 퀴즈로 새지 않는지: `app/src/story/gate.test.ts`(2026-12-08에 화면과 함께 지웠다).
 - 심사에서 4.2로 거절되지 않는지: 사람. 아직 없음.
 - 진짜 폰: 사람. 아직 없음.
 
@@ -82,3 +82,12 @@
 - PR #26(공용 `quiz-state` · `telemetry`), #28(앱 바탕: 기기 저장소 · 꾸러미 단어 · 푼 기록 · 스토어 빌드의 단어 수 검사), #30(전체 화면 웹뷰를 걷고 홈 · 문제 · 단어 카드 · 결과), #33(단어장 · 틀린 단어 다시 풀기 · 설정), #36(「단어 이야기」 웹뷰), #38(사용 기록 동의), #40(결과 화면 배너), #41(월요일 알림). 모두 합침.
 - 이전 결정: [0001](0001-webview-shell-app.md). 관련: [0005](0005-capability-asking-bridge.md).
 - `docs/store/review-notes.md`(심사 메모), `app/README.md`.
+
+## 덧붙임 (2026-12-08): 남겨 둔 웹뷰 하나를 걷었다
+
+- 무엇: 「단어 이야기」 웹뷰(`WordStoryScreen`, `app/src/story/`, 앱의 브릿지 호스트, `react-native-webview` 의존)를 지웠다. 그 화면이 웹 단어 페이지보다 더 보여 주던 것은 「출처」 목록과 「공유하기」 둘뿐이었다. 이 둘을 단어 카드 · 단어 상세(`app/src/ui/WordContent.tsx`)에 네이티브로 넣었다. 출처 줄은 기기 브라우저로 열고, 「공유하기」는 웹 단어 페이지(`/w/<아이디>`) 주소를 기기 공유 창으로 보낸다.
+- 그래서 바뀐 것: 공개 단어 응답(`/words.<로케일>.json`)이 단어마다 `sources`(DB에 적힌 https 주소)를 싣는다. 앱 꾸러미와 뒤에서 받는 단어에 출처가 들어간다. 출처가 없는 옛 꾸러미 · 옛 보관 단어는 「출처」 칸이 없다.
+- 왜: 주인 결정(2026-12-07, 「더 보기」를 네이티브로, 단어를 누르면 그 화면이 바로 나오게). 심사 지침 4.2(「다시 포장한 웹 사이트」를 넘는 기능)에도 웹뷰가 없는 편이 낫다.
+- 그대로 둔 것: 웹의 `bridge/` 패키지와 웹 단어 페이지(`/w/<아이디>`). 공유받은 사람이 브라우저로 연다. 2026-12-08 이전에 만든 앱 판은 여전히 이 페이지를 앱 안에서 연다.
+- 잃는 것: 출처를 보여 주는 모양을 바꾸려면 앱 업데이트가 필요하다(전에는 웹 배포로 바뀌었다).
+- 확인: `app/src/quiz/wordContentModel.test.ts`, `quiz-state/words.test.ts`, `api/src/words.test.ts`, `app/e2e/word-detail.yaml`(iOS 시뮬레이터).

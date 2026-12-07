@@ -1,7 +1,7 @@
 # 뭔말이야
 
 요즘 10~20대 신조어를 퀴즈로 맞히는 앱이다. GitHub 저장소 · 코드 · Worker · DB 이름은 모두 `youngkk`다.
-웹 퀴즈가 먼저고, Worker 하나가 웹 파일과 API를 같이 내준다. 앱(`app/`, Expo)은 한 판(홈 · 문제 · 단어 카드 · 결과)과 단어장 · 틀린 단어 다시 풀기 · 설정을 네이티브 화면으로 그리고, 단어는 앱 꾸러미에 들어 있어 연결 없이도 한 판이 된다. 웹뷰는 「단어 이야기」 화면 하나뿐이다([ADR 0009](docs/adr/0009-native-core-flow.md)). 빌드 프로필 · 스토어 빌드 설정 검사 · 개인정보 처리방침 · 스토어 등록 초안은 준비돼 있다. 지금의 네이티브 앱은 iOS 시뮬레이터에서만 돌려 봤다(`docs/device-checklist.md`). 안드로이드는 웹뷰 껍데기 때(2026-11-27) 에뮬레이터에서 돌린 것이 마지막이다. 진짜 폰은 아직이다. iOS 스토어 빌드는 EAS로 만들어 TestFlight에 올렸다(2026-12-04). 안드로이드 EAS 빌드는 아직이다.
+웹 퀴즈가 먼저고, Worker 하나가 웹 파일과 API를 같이 내준다. 앱(`app/`, Expo)은 한 판(홈 · 문제 · 단어 카드 · 결과)과 단어장 · 틀린 단어 다시 풀기 · 설정을 네이티브 화면으로 그리고, 단어는 앱 꾸러미에 들어 있어 연결 없이도 한 판이 된다. 단어 화면의 출처 · 공유하기까지 네이티브로 그리고 앱에 웹뷰는 없다([ADR 0009](docs/adr/0009-native-core-flow.md), 2026-12-08 덧붙임). 빌드 프로필 · 스토어 빌드 설정 검사 · 개인정보 처리방침 · 스토어 등록 초안은 준비돼 있다. 지금의 네이티브 앱은 iOS 시뮬레이터에서만 돌려 봤다(`docs/device-checklist.md`). 안드로이드는 웹뷰 껍데기 때(2026-11-27) 에뮬레이터에서 돌린 것이 마지막이다. 진짜 폰은 아직이다. iOS 스토어 빌드는 EAS로 만들어 TestFlight에 올렸다(2026-12-04). 안드로이드 EAS 빌드는 아직이다.
 
 ## 아직 없는 것
 
@@ -19,7 +19,7 @@
 - `telemetry/` 사용 기록 보내기(대기열 · 묶어 보내기 · 익명 아이디 · 이벤트 속성 모양). 웹과 앱이 같이 쓴다. 앱은 홈의 카드나 설정에서 「보내기」를 고른 경우에만 보낸다(`app/src/usage/telemetry.ts`).
 - `bridge/` 웹과 앱이 주고받는 메시지 규약. 자세한 것은 `bridge/README.md`.
 - `web/` 퀴즈 웹. Next 16(App Router)을 `@opennextjs/cloudflare`로 Worker에 올린다. 퀴즈 화면(`web/src`)은 브라우저에서만 도는 클라이언트 화면이고, Worker 진입점은 `web/worker.ts`, 배포 설정은 `web/wrangler.jsonc`다([ADR 0007](docs/adr/0007-next-on-cloudflare-workers.md)).
-- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 아이콘 · 스플래시 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. 웹뷰는 「단어 이야기」 화면 하나다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`, 단어 이야기 `app/e2e/word-story.yaml`, 사용 기록 동의 `app/e2e/consent.yaml`, 광고 `app/e2e/ads.yaml`, 월요일 알림 `app/e2e/reminder.yaml` · `app/e2e/reminder-denied.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
+- `app/` 한 판과 단어장 · 설정을 네이티브 화면으로 그리는 Expo 앱(`eas.json` 빌드 프로필, 아이콘 · 스플래시 포함). 퀴즈 로직과 진행 저장은 `quiz-core/` · `quiz-state/`를 웹과 같이 쓴다. 웹뷰는 없다. iOS 시뮬레이터에서 Maestro 흐름(한 판 `app/e2e/round.yaml`, 단어장 `app/e2e/wordbook.yaml`, 단어 화면 `app/e2e/word-detail.yaml`, 홈 카드 `app/e2e/home.yaml`, 사용 기록 동의 `app/e2e/consent.yaml`, 광고 `app/e2e/ads.yaml`, 월요일 알림 `app/e2e/reminder.yaml` · `app/e2e/reminder-denied.yaml`)을 돌린다. 자세한 것은 `app/README.md`.
 - `api/` 서버 처리 코드(`/api/*`: 이벤트 · 제보 · 통계 · 단어 관리, 그리고 `/words.<로케일>.json`의 응답)와 D1 마이그레이션. Next의 `web/app/api/[...path]/route.ts`가 그대로 부른다. `api/wrangler.jsonc`는 workerd 테스트 전용이다.
 - `tools/` 린트 룰, JS 소스 금지 테스트, 로컬 PR 리뷰 틀(`tools/review/`), 개인정보 처리방침을 문서와 웹 페이지로 만드는 도구(`tools/privacy/`, `npm run privacy`), 지원 페이지의 글과 문의처(`tools/support/`), 관리 API로 단어를 넣고 게시하는 명령(`tools/words/`, `npm run word`).
 - `scripts/` CI용 스크립트.
@@ -35,7 +35,7 @@
 - `GET /api/admin/words?locale=ko-KR&status=all`은 목록이다(`draft` · `active` · `retired`로 거를 수 있다).
 
 웹과 앱은 `/words.ko-KR.json`에서 게시된(`active`) 단어만 받는다. 이 응답은 표에서 읽으므로 게시에 배포가 필요 없다.
-게시된 단어는 한 장짜리 단어 페이지 `/w/<아이디>`(예: `/w/gatsaeng`)로도 보인다. 단어 · 뜻 · 예문 · 유래 · 출처 링크와 공유하기 버튼이 있고, 초안 · 내린 단어 · 없는 아이디 · 아이디 모양(영문 소문자 · 숫자 · `-`)이 아닌 주소는 404다. 이 페이지는 사용 기록을 보내지 않고 퀴즈로 가는 링크도 두지 않는다(앱 안의 웹뷰에 담아도 퀴즈가 웹으로 열리지 않게). 지원 페이지는 `/support/`다.
+게시된 단어는 한 장짜리 단어 페이지 `/w/<아이디>`(예: `/w/gatsaeng`)로도 보인다. 단어 · 뜻 · 예문 · 유래 · 출처 링크와 공유하기 버튼이 있고, 초안 · 내린 단어 · 없는 아이디 · 아이디 모양(영문 소문자 · 숫자 · `-`)이 아닌 주소는 404다. 이 페이지는 사용 기록을 보내지 않고 퀴즈로 가는 링크도 두지 않는다(2026-12-08 이전 앱은 이 페이지를 앱 안 웹뷰로 열었다. 그 판이 깔린 기기에서도 퀴즈가 웹으로 열리지 않게). 앱의 단어 화면 「공유하기」가 보내는 주소가 이 페이지다. 지원 페이지는 `/support/`다.
 Worker가 단어 응답과 단어 페이지를 데이터 센터마다 60초씩 담아 두므로(`web/server/edge-cache.ts`, DB가 죽으면 하루까지 묵은 것을 준다) 게시하거나 내린 단어가 보이고 사라지기까지 최대 60초가 걸린다. 내린 단어의 404를 아직 받지 못한 데이터 센터는 그 사이 DB가 죽으면 내리기 전의 단어 페이지를 하루까지 묵은 것으로 줄 수 있다.
 
 사람은 `npm run word`로 관리 API를 부른다.

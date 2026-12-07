@@ -9,6 +9,7 @@
       "examples": ["발표 자료는 네가 알잘딱깔센으로 부탁해.", "포장까지 알잘딱깔센이네."],
       "origin": "문장 첫 글자를 이어 붙인 줄임말",
       "funnyWrong": ["알람을 잘 끄고 딱 깔끔하게 센터로 출근"],
+      "sources": ["https://www.example.com/words/al-jal-ttak-kkal-sen", "https://example.org/dictionary?q=al-jal-ttak-kkal-sen"],
       "addedAt": "2026-03-02"
     },
     {
@@ -18,6 +19,7 @@
       "examples": ["그것까지 줄여? 진짜 별다줄이다.", "별다줄 소리 들을 만큼 줄였네."],
       "origin": "‘별걸 다 줄인다’를 다시 줄인 말",
       "funnyWrong": ["별을 다 줄 세운다"],
+      "sources": ["https://www.example.com/words/byeol-da-jul", "https://example.org/dictionary?q=byeol-da-jul"],
       "addedAt": "2026-02-11"
     },
     {
@@ -27,6 +29,7 @@
       "examples": ["주말에 분좋카 가서 책 읽자.", "여기 완전 분좋카다."],
       "origin": "‘분위기 좋은 카페’의 줄임말",
       "funnyWrong": ["분식이 좋은 카레집"],
+      "sources": ["https://www.example.com/words/boon-jo-ka", "https://example.org/dictionary?q=boon-jo-ka"],
       "addedAt": "2026-11-22"
     },
     {
@@ -36,6 +39,7 @@
       "examples": ["피곤한데 억텐으로 버티는 중.", "그 반응 좀 억텐 같은데?"],
       "origin": "‘억지 텐션’에서 왔어요",
       "funnyWrong": ["억 단위로 버는 텐트"],
+      "sources": ["https://www.example.com/words/eok-ten", "https://example.org/dictionary?q=eok-ten"],
       "addedAt": "2026-05-14"
     },
     {
@@ -45,6 +49,7 @@
       "examples": ["새벽 여섯 시 기상, 오늘도 갓생.", "이번 달은 갓생 살아 보려고."],
       "origin": "‘갓(God)’과 ‘인생’을 합친 말",
       "funnyWrong": ["갓 태어난 생선"],
+      "sources": ["https://www.example.com/words/god-saeng", "https://example.org/dictionary?q=god-saeng"],
       "addedAt": "2026-11-20"
     },
     {
@@ -54,6 +59,7 @@
       "examples": ["점메추 좀, 국물 있는 걸로.", "단톡방에 점메추 올라왔다."],
       "origin": "‘점심 메뉴 추천’의 줄임말",
       "funnyWrong": ["점점 메워지는 추억"],
+      "sources": ["https://www.example.com/words/jeom-me-chu", "https://example.org/dictionary?q=jeom-me-chu"],
       "addedAt": "2026-11-21"
     },
     {
@@ -63,6 +69,7 @@
       "examples": ["퇴근길인데 저메추 부탁.", "저메추 받고 떡볶이로 결정."],
       "origin": "‘저녁 메뉴 추천’의 줄임말",
       "funnyWrong": ["저 멀리 메아리 추적"],
+      "sources": ["https://www.example.com/words/jeo-me-chu", "https://example.org/dictionary?q=jeo-me-chu"],
       "addedAt": "2026-04-08"
     },
     {
@@ -72,6 +79,7 @@
       "examples": ["졌지만 괜찮아, 중꺾마.", "시험 망쳐도 중꺾마로 다시 간다."],
       "origin": "경기 뒤 인터뷰 한마디가 줄임말로 퍼졌어요",
       "funnyWrong": ["중간에 꺾어 먹는 마카롱"],
+      "sources": ["https://www.example.com/words/jung-kkeok-ma", "https://example.org/dictionary?q=jung-kkeok-ma"],
       "addedAt": "2026-01-19"
     },
     {
@@ -81,6 +89,7 @@
       "examples": ["버스 눈앞에서 놓쳐서 킹받네.", "그 표정 왜 이렇게 킹받지?"],
       "origin": "‘킹(King)’과 ‘열받다’를 합친 말",
       "funnyWrong": ["왕에게 상을 받다"],
+      "sources": ["https://www.example.com/words/king-bat-da", "https://example.org/dictionary?q=king-bat-da"],
       "addedAt": "2026-06-30"
     },
     {
@@ -90,6 +99,7 @@
       "examples": ["스쿼트 백 개 끝, 오운완.", "오운완 사진 올렸어."],
       "origin": "‘오늘 운동 완료’의 줄임말",
       "funnyWrong": ["오늘 운세 완벽"],
+      "sources": ["https://www.example.com/words/o-un-wan", "https://example.org/dictionary?q=o-un-wan"],
       "addedAt": "2026-11-18"
     },
     {
@@ -99,6 +109,7 @@
       "examples": ["밤새 게임하고 지각, 완전 스불재.", "일 벌인 건 나니까 스불재지."],
       "origin": "‘스스로 불러온 재앙’의 줄임말",
       "funnyWrong": ["스프를 불에 올린 재료"],
+      "sources": ["https://www.example.com/words/seu-bul-jae", "https://example.org/dictionary?q=seu-bul-jae"],
       "addedAt": "2026-07-25"
     },
     {
@@ -108,6 +119,7 @@
       "examples": ["이 옷 색깔 완내스.", "노래 듣자마자 완내스였어."],
       "origin": "‘완전 내 스타일’의 줄임말",
       "funnyWrong": ["완두콩 내놓는 스님"],
+      "sources": ["https://www.example.com/words/wan-nae-seu", "https://example.org/dictionary?q=wan-nae-seu"],
       "addedAt": "2026-08-03"
     }
   ]
