@@ -44,14 +44,13 @@ describe("문서와 웹 페이지가 어긋나지 않는다", () => {
   it("웹 페이지는 스크립트 · 외부 파일 · 폼이 없다", () => {
     const html = renderHtml(policy("X"));
     expect(html).not.toMatch(/<script|<link|<form|<iframe|<img|src=/i);
-    expect([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])).toEqual(["/", "/"]);
+    // 앱은 이 페이지를 기기 브라우저로 연다. 웹 퀴즈로 빠지는 링크를 두지 않는다(2026-12-07 주인 요청)
+    expect([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])).toEqual([]);
     expect(html).toContain("prefers-color-scheme:dark");
   });
 
-  it("웹 페이지는 제목 위와 맨 아래에 홈(/)으로 돌아가는 링크가 있고, 문서 사본에는 없다", () => {
-    const html = renderHtml(policy("X"));
-    expect(html.match(/<a href="\/">← 뭔말이야로 돌아가기<\/a>/g)).toHaveLength(2);
-    expect(html.indexOf("돌아가기")).toBeLessThan(html.indexOf("<h1>"));
+  it("웹 페이지에도 문서 사본에도 「돌아가기」 링크가 없다", () => {
+    expect(renderHtml(policy("X"))).not.toContain("돌아가기");
     expect(renderMarkdown(policy("X"))).not.toContain("돌아가기");
   });
 
