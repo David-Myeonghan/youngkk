@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExpoConfig } from "expo/config";
 import { ADS_TRACKING_TEXT, GOOGLE_TEST_IDS } from "./adsConfig";
 import { SKAD_NETWORK_ITEMS } from "./ads/skAdNetworks";
+import { PHOTO_ADD_TEXT } from "./share";
 
 const VALID = {
   EAS_BUILD_PROFILE: "production",
@@ -163,5 +164,11 @@ describe("app.config.ts", () => {
     expect(config.android?.adaptiveIcon?.foregroundImage).toBe("./assets/adaptive-icon.png");
     expect(config.ios?.config?.usesNonExemptEncryption).toBe(false);
     expect(config.ios?.supportsTablet).toBe(false);
+  });
+
+  it("iOS 사진 보관함은 쓰기(추가) 문구만 있고 읽기 문구는 없다 (뜻: 공유 창의 「이미지 저장」이 빠지거나, 사진을 읽는 권한을 더하면 잡힘)", async () => {
+    const config = await load({});
+    expect(config.ios?.infoPlist).toEqual({ NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT });
+    expect(PHOTO_ADD_TEXT).toBe("공유 창에서 「이미지 저장」을 고르면 결과 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.");
   });
 });
