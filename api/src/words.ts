@@ -9,10 +9,10 @@ export type { PublicWord };
 export const WORDS_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
 type PublicRow = {
-  id: string; word: string; meaning: string; examples: string; origin: string | null; funny_wrong: string; added_at: string;
+  id: string; word: string; meaning: string; examples: string; origin: string | null; funny_wrong: string; added_at: string; sources: string;
 };
 
-const PUBLIC_COLUMNS = "id, word, meaning, examples, origin, funny_wrong, added_at";
+const PUBLIC_COLUMNS = "id, word, meaning, examples, origin, funny_wrong, added_at, sources";
 
 const toPublic = (row: PublicRow): PublicWord => ({
   id: row.id,
@@ -22,6 +22,7 @@ const toPublic = (row: PublicRow): PublicWord => ({
   ...(row.origin === null ? {} : { origin: row.origin }),
   funnyWrong: JSON.parse(row.funny_wrong) as string[],
   addedAt: row.added_at,
+  sources: JSON.parse(row.sources) as string[],
 });
 
 export async function readPublicWords(env: Env, locale: string): Promise<PublicWord[]> {
@@ -31,13 +32,12 @@ export async function readPublicWords(env: Env, locale: string): Promise<PublicW
   return results.map(toPublic);
 }
 
-/** 단어 페이지(/w/<id>)가 그리는 한 단어. 게시된(active) 것만 읽고 출처를 붙인다. 초안 · 은퇴 · 없는 아이디는 null. DB 가 실패하면 던진다. */
-export async function readPublicWord(env: Env, locale: string, id: string): Promise<(PublicWord & { sources: string[] }) | null> {
+/** 단어 페이지(/w/<id>)가 그리는 한 단어. 게시된(active) 것만 읽는다. 초안 · 은퇴 · 없는 아이디는 null. DB 가 실패하면 던진다. */
+export async function readPublicWord(env: Env, locale: string, id: string): Promise<PublicWord | null> {
   const row = await env.DB.prepare(
-    `SELECT ${PUBLIC_COLUMNS}, sources FROM words WHERE locale = ? AND id = ? AND status = 'active'`,
-  ).bind(locale, id).first<PublicRow & { sources: string }>();
-  if (row === null) return null;
-  return { ...toPublic(row), sources: JSON.parse(row.sources) as string[] };
+    `SELECT ${PUBLIC_COLUMNS} FROM words WHERE locale = ? AND id = ? AND status = 'active'`,
+  ).bind(locale, id).first<PublicRow>();
+  return row === null ? null : toPublic(row);
 }
 
 /** GET /words.<locale>.json 의 응답. `{ locale, count, words }`, `Cache-Control: public, max-age=0, must-revalidate`, 본문 SHA-256 앞 16자리의 약한 ETag, `If-None-Match` 가 같으면 304. */

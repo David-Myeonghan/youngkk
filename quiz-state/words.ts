@@ -4,6 +4,17 @@ import { isRecord, isString } from "./guards";
 /** 단어 파일을 받는 시간 제한. 웹의 첫 화면과 앱의 뒤에서 받기가 같이 쓴다. */
 export const WORDS_TIMEOUT_MS = 8_000;
 
+/**
+ * 출처로 받는 주소: https:// 뒤에 호스트(글자 · 숫자 · 점 · 붙임표)와 포트가 오고, 그 뒤는 공백 없는 경로 · 쿼리 · 해시뿐이다.
+ * 호스트 앞에 사용자 정보(`이름@`)가 든 주소는 받지 않는다 — 화면에 보이는 사이트 이름과 실제로 열리는 곳이 달라진다(경로 안의 @ 는 된다).
+ */
+const SOURCE_URL = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?(?:[/?#]\S*)?$/i;
+const isSourceUrl = (value: unknown): value is string => isString(value) && value.startsWith("https://") && SOURCE_URL.test(value);
+
+/** 출처 목록. https 주소만 든 배열일 때만 쓰고, 하나라도 틀리면(또는 비었으면) 없는 것으로 본다. 단어 자체는 버리지 않는다. */
+const sourcesOf = (value: unknown): string[] | undefined =>
+  Array.isArray(value) && value.length > 0 && value.every(isSourceUrl) ? [...value] : undefined;
+
 function toWord(raw: unknown): Word | null {
   if (!isRecord(raw)) return null;
   const { id, word, meaning, examples, origin, funnyWrong, addedAt } = raw;
@@ -12,6 +23,8 @@ function toWord(raw: unknown): Word | null {
   const result: Word = { id, word, meaning, examples: [...examples], addedAt };
   if (isString(origin)) result.origin = origin;
   if (Array.isArray(funnyWrong)) result.funnyWrong = funnyWrong.filter(isString);
+  const sources = sourcesOf(raw.sources);
+  if (sources !== undefined) result.sources = sources;
   return result;
 }
 

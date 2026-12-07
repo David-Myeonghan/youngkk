@@ -40,6 +40,33 @@ describe("parseWords", () => {
     expect(parseWords({ words: [{ ...bare, funnyWrong: ["a", 1, "b"] }] })).toEqual([{ ...bare, funnyWrong: ["a", "b"] }]);
   });
 
+  it("sources 는 https 주소 배열이면 그대로(새 배열로) 옮긴다", () => {
+    const sources = ["https://ko.wikipedia.org/wiki/x", "https://www.example.com:8443/a?b=1#c", "https://example.org", "https://video.example.com/@someone/1"];
+    const [word] = parseWords({ words: [{ ...good, sources }] }) ?? [];
+    expect(word).toEqual({ ...good, sources });
+    expect(word.sources).not.toBe(sources);
+  });
+
+  it("sources 가 없으면 칸을 만들지 않는다(옛 꾸러미 · 옛 저장 단어)", () => {
+    expect(parseWords({ words: [good] })?.[0]).not.toHaveProperty("sources");
+  });
+
+  it.each([
+    ["빈 배열", []],
+    ["문자열", "https://example.com"],
+    ["숫자가 섞임", ["https://example.com", 3]],
+    ["http", ["http://example.com"]],
+    ["대문자 스킴", ["HTTPS://example.com"]],
+    ["javascript:", ["javascript:alert(1)"]],
+    ["호스트 없음", ["https://"]],
+    ["사용자 정보가 든 주소", ["https://example.com@evil.example/"]],
+    ["공백", ["https://exa mple.com"]],
+    ["앞 공백", [" https://example.com"]],
+    ["객체", { 0: "https://example.com" }],
+  ])("sources 가 %s 이면 단어는 남기고 sources 만 뺀다 (단어를 버리거나 그대로 옮기면 잡힘)", (_name, sources) => {
+    expect(parseWords({ words: [{ ...good, sources }, { ...good, id: "w2" }] })).toEqual([good, { ...good, id: "w2" }]);
+  });
+
   it("모르는 필드는 옮기지 않는다", () => {
     expect(parseWords({ words: [{ ...good, extra: "x" }] })).toEqual([good]);
   });

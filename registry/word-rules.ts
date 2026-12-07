@@ -12,8 +12,8 @@ export interface Word {
   addedBy: "auto" | "human" | "report"; addedAt: string; status: WordStatus;
 }
 
-/** 웹 · 앱에 내주는 칸만 남긴 단어. 출처 · 상태 · 등록한 쪽은 밖으로 나가지 않는다. */
-export interface PublicWord { id: string; word: string; meaning: string; examples: string[]; origin?: string; funnyWrong: string[]; addedAt: string }
+/** 웹 · 앱에 내주는 칸만 남긴 단어. 상태 · 등록한 쪽 · 로케일은 밖으로 나가지 않는다. sources 는 DB 에 적힌 https 주소 그대로다(앱의 단어 화면 · 웹 단어 페이지가 그린다). */
+export interface PublicWord { id: string; word: string; meaning: string; examples: string[]; origin?: string; funnyWrong: string[]; addedAt: string; sources: string[] }
 
 export interface RuleProblem { rule: "형식" | "출처" | "금지어" | "퀴즈" | "개인정보"; message: string }
 
