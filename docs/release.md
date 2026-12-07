@@ -134,7 +134,7 @@
    EAS_PROJECT_ID=31578e3b-f18b-44ac-96e5-8866295aecd3 npx eas-cli device:create        # iPhone 등록(iOS 내부 배포는 기기를 등록해야 한다). 프로필의 env를 읽지 않아 아이디를 직접 붙인다
    npx eas-cli build --profile preview --platform all
    ```
-   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고(파일의 `source`에 `https://mwonmal.mydav.dev`를 적는다) 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 80개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계).
+   첫 줄은 `https://mwonmal.mydav.dev/words.ko-KR.json`을 받아 `app/assets/words.ko-KR.json`에 쓰고(파일의 `source`에 `https://mwonmal.mydav.dev`를 적는다) 단어 수와 SHA-256을 찍는다. 이 파일은 저장소에 넣지 않는다(`.gitignore`). 저장소 루트의 `.easignore`가 이 파일만 다시 넣어 `eas build`가 빌드 서버로 올린다. 파일이 없으면 번들 만들기가 `Unable to resolve "../../assets/words.ko-KR.json"`로 실패한다. `preview` 검사는 단어 수를 보지 않지만 출시와 같은 단어로 점검하려고 같은 명령을 쓴다. 단어가 80개가 안 되면 이 명령이 1로 끝나고 파일을 쓰지 않는다(3단계). 공개 단어 응답에 출처(`sources`)가 실린 서버(2026-12-08 이후 배포)에서 받아야 앱의 단어 화면에 「출처」 줄이 나온다. 그 전에 만든 꾸러미에는 출처가 없어 칸째 빠지므로, 스토어 빌드 전에 이 명령으로 다시 만든다.
    Expo 문서: iOS 내부 배포는 유료 Apple 계정과 기기 등록이 필요하고, 새 계정은 등록한 기기가 설치 가능해지기까지 24~72시간이 걸릴 수 있다. 안드로이드는 APK다.
    성공하면: 두 빌드가 끝나고 설치 주소와 QR이 나온다.
 2. 「사람」 실제 iPhone 한 대와 안드로이드 폰 한 대에 설치한다.
@@ -203,7 +203,7 @@
 릴리스 전에 알아 둘 것이다. 고치지 않았고, 고칠지는 그때 정한다. 2026-12-02 `yk-agent` 시뮬레이터의 릴리스 빌드에서 다시 봤다.
 
 - 릴리스 `Info.plist`에 `NSAllowsLocalNetworking`(로컬 주소 http 허용)과 URL 스킴 `exp+youngkk`(개발 클라이언트가 더한다)가 남아 있다. `NSAllowsArbitraryLoads`는 꺼져 있다. 스토어 빌드에서 이 둘을 빼는지는 아직 정하지 않았다.
-- iOS 공유는 글과 링크를 두 항목으로 보낸다(`app/src/host.ts`의 `shareContentFor`). 공유창의 「복사」는 글만 복사하고 링크는 들어가지 않았다(2026-11-28 확인). 안드로이드는 한 덩어리 글이다.
+- iOS 공유는 글과 링크를 두 항목으로 보낸다(`app/src/share.ts`의 `shareContentFor`). 공유창의 「복사」는 글만 복사하고 링크는 들어가지 않았다(2026-11-28 확인). 안드로이드는 한 덩어리 글이다.
 - 기기 설정에서 이 앱의 알림을 끄면 iOS가 예약된 요청을 지운다. 그 뒤 결과 화면이나 설정을 열면 알림 스위치가 꺼져 있고, 켜면 권한 창 없이 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」가 나오며 스위치는 꺼진 채 누를 수 없다(`app/e2e/reminder-denied.yaml`).
 - 권한 창(알림 · 추적)의 문구는 시뮬레이터에서 영어였다. 앱 번들의 `CFBundleDevelopmentRegion`은 `en`이고 `CFBundleLocalizations`와 `.lproj` 폴더가 없으며, 시뮬레이터의 언어 목록은 `en-KR`이 먼저였다. 한국어가 첫 언어인 기기에서도 영어인지는 보지 않았다. 앱이 정한 추적 이유 문장(`NSUserTrackingUsageDescription`)만 한국어로 보인다.
 - 알림 예약이 실패한 적이 두 번 있다(2026-11-28, `UNErrorDomain` 2003 「Source is not authorized」). 처음 설치해 「허용」을 누른 직후였고, 지우고 다시 깔자 정상으로 예약됐다. 두 번 다 SpringBoard가 「Dropping records because local client does not exist」를 남겼다. 원인은 확인하지 못했다. 2026-11-30 이후의 점검에서는 다시 나지 않았다. 실패하면 알림 줄의 스위치가 꺼진 채 「지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.」가 붙고, 스위치를 다시 켤 수 있다. 진짜 기기에서 나는지는 모른다.

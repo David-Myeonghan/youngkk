@@ -131,8 +131,10 @@ describe("방침이 코드와 맞는다", () => {
     expect(text).toContain("추적 허용 창");
   });
 
-  it("「단어 이야기」 화면과 웹의 단어 페이지는 사용 기록을 보내지 않는다고 적었다 (web/app/w/[id], web/e2e/word.spec.ts)", () => {
-    expect(text).toContain("「단어 이야기」 화면");
+  it("앱의 단어 화면(출처 줄 · 「공유하기」)과 웹의 단어 페이지는 사용 기록을 보내지 않는다고 적었다 (app/src/ui/WordContent.tsx, web/app/w/[id], web/e2e/word.spec.ts)", () => {
+    expect(text).not.toContain("「단어 이야기」");
+    expect(text).toMatch(/출처 줄을 누르면 그 사이트가 기기 브라우저로 열린다/);
+    expect(text).toMatch(/단어 화면의 「공유하기」는 사용 기록을 보내지 않는다/);
     expect(text).toMatch(/단어 페이지\(\/w\/<아이디>\)는 「보내기」를 골랐는지와 상관없이 사용 기록을 보내지 않는다/);
   });
 
