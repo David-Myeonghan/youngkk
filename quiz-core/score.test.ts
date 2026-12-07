@@ -35,9 +35,8 @@ describe("resultTier — 10문제 기준", () => {
 });
 
 describe("RESULT_COPY", () => {
-  it("정해진 문구", () => {
-    expect(RESULT_COPY["ko-KR"][4]).toBe("이미 영크크");
-    expect(RESULT_COPY["ko-KR"][1]).toBe("회식 2차 가실 분");
+  it("정해진 문구 다섯(2026-12-07 확정)", () => {
+    expect(RESULT_COPY["ko-KR"]).toEqual(["단톡방에서 읽씹당하는 중", "눈치로 버티는 중", "절반은 MZ", "요즘 말 중급자", "너 젠지?"]);
   });
 
   it("다섯 문구 모두 빈 글이 아니다", () => {
