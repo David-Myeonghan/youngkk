@@ -11,7 +11,7 @@ export interface PrivacyDoc {
   sections: Section[];
 }
 
-export const POLICY_UPDATED = "2026-12-02";
+export const POLICY_UPDATED = "2026-12-07";
 
 const EVENT_DESCRIPTIONS: Record<(typeof EVENT_NAMES)[number], string> = {
   app_open: "앱이나 웹을 열었다. 공유 링크로 들어왔는지(예/아니오)를 함께 담는다.",
