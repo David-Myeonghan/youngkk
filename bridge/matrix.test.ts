@@ -51,7 +51,7 @@ function connect(shell?: Shell): { bridge: WebBridge; sent: string[] } {
 const webShare = vi.fn(async () => undefined);
 const clipboard = vi.fn(async () => undefined);
 const env = () => ({ webShare, clipboardWrite: clipboard });
-const card = { title: "영크크", text: "10점 — 이미 영크크", url: "https://youngkk.example/r/1" };
+const card = { title: "뭔말이야", text: "10점 — 너 젠지?", url: "https://youngkk.example/r/1" };
 
 beforeEach(() => { vi.useFakeTimers(); shared.length = 0; webShare.mockClear(); clipboard.mockClear(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -171,7 +171,7 @@ describe("공유 — 앱 → 웹 공유 → 복사 순으로 대신한다", () =
     const { bridge } = connect();
     await ready(bridge);
     expect(await share(bridge, card, { clipboardWrite: clipboard })).toEqual({ via: "clipboard", completed: true });
-    expect(clipboard).toHaveBeenCalledWith("10점 — 이미 영크크 https://youngkk.example/r/1");
+    expect(clipboard).toHaveBeenCalledWith("10점 — 너 젠지? https://youngkk.example/r/1");
   });
 
   it("아무것도 없으면 none — 던지지 않는다", async () => {
