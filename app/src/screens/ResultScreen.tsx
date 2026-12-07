@@ -110,7 +110,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
 
       {reminder.view.kind !== "hidden" && (
         <View style={{ marginTop: SPACE.sm }}>
-          <ReminderControl id="result" reminder={reminder} />
+          <ReminderControl id="result" reminder={reminder} canTurnOff={false} />
         </View>
       )}
 
