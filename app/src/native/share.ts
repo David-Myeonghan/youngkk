@@ -2,14 +2,19 @@ import type { RefObject } from "react";
 import { PixelRatio, Platform, Share, findNodeHandle, type HostInstance } from "react-native";
 import { captureRef, releaseCapture } from "react-native-view-shot";
 import { captureSize } from "../quiz/resultCard";
-import { shareCompleted, shareContentFor, shareWithCard, type SharePieces } from "../share";
+import { shareText, shareWithCard, type ShareEnv, type SharePieces } from "../share";
 
-/** 기기 공유 창을 연다. 닫거나 실패해도 결과 화면은 그대로다. completed 는 shareCompleted 의 판정(Android 는 닫아도 true)이고, 창을 못 열면 false 다. */
+/** 이 기기의 공유 창. 단어 공유와 결과 공유가 같은 것을 쓴다. */
+const DEVICE: ShareEnv = {
+  platform: Platform.OS,
+  open: (content) => Share.share(content),
+  dismissedAction: Share.dismissedAction,
+  release: releaseCapture,
+};
+
+/** 기기 공유 창에 글과 주소를 넘긴다(단어 화면). 닫거나 실패해도 화면은 그대로다. share.ts 의 shareText 를 보라. */
 export function shareResult(pieces: SharePieces): Promise<{ completed: boolean }> {
-  return Share.share(shareContentFor(pieces, Platform.OS)).then(
-    (result) => ({ completed: shareCompleted(result.action, Share.dismissedAction) }),
-    () => ({ completed: false }),
-  );
+  return shareText(pieces, DEVICE);
 }
 
 /** 화면 밖에 그려 둔 결과 카드를 1080 x 1350 PNG 임시 파일로 찍는다. 카드가 아직 없으면 null. */
@@ -23,10 +28,5 @@ export const captureCard = (ref: RefObject<HostInstance | null>) => (): Promise<
  * 이 함수는 던지지 않는다.
  */
 export function shareResultCard(capture: () => Promise<string | null>, pieces: SharePieces): Promise<{ completed: boolean; withImage: boolean }> {
-  return shareWithCard(capture, pieces, {
-    platform: Platform.OS,
-    open: (content) => Share.share(content),
-    dismissedAction: Share.dismissedAction,
-    release: releaseCapture,
-  });
+  return shareWithCard(capture, pieces, DEVICE);
 }

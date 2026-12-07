@@ -44,7 +44,8 @@ export function cardShareContent(pieces: SharePieces, imageUrl: string): ShareCo
 /** 누른 뒤 그림을 기다리는 상한. 넘으면 글만 공유한다(버튼이 오래 멈춰 보이지 않게). */
 export const CAPTURE_TIMEOUT_MS = 3000;
 
-export interface CardShareEnv {
+/** 기기 공유 창과 플랫폼. native/share.ts 가 한 번만 만들어 단어 공유(shareText)와 결과 공유(shareWithCard)가 같이 쓴다. */
+export interface ShareEnv {
   platform: string;
   /** 기기 공유 창(React Native 의 Share.share). */
   open: (content: ShareContent) => Promise<{ action: string }>;
@@ -53,31 +54,45 @@ export interface CardShareEnv {
   release?: (path: string) => void;
 }
 
+/** 공유 창을 연다. 열렸으면 shareCompleted 로 판정하고, 거절되거나 던지면 opened: false · completed: false. 던지지 않는다. */
+function openSheet(content: ShareContent, env: ShareEnv): Promise<{ opened: boolean; completed: boolean }> {
+  return Promise.resolve()
+    .then(() => env.open(content))
+    .then(
+      (result) => ({ opened: true, completed: shareCompleted(result.action, env.dismissedAction) }),
+      () => ({ opened: false, completed: false }),
+    );
+}
+
 /**
- * 결과 카드 그림과 글을 공유한다. 그림을 못 만들면(null · 던짐 · 시간 넘김) 지금처럼 글만 공유한다. 그림을 넣은 창이 열리지 못하면
- * 글만으로 한 번 더 연다. 어느 길이든 던지지 않고 끝나므로 버튼이 눌린 채 남지 않는다. completed 는 shareCompleted 의 판정이다.
+ * 글과 주소만 공유한다(shareContentFor 의 플랫폼 모양). 단어 화면의 공유와 결과 공유의 글만 길이 이 하나를 쓴다.
+ * completed 는 shareCompleted 의 판정(Android 는 닫아도 true)이고, 창을 못 열면 false 다. 던지지 않는다.
+ */
+export async function shareText(pieces: SharePieces, env: ShareEnv): Promise<{ completed: boolean }> {
+  const { completed } = await openSheet(shareContentFor(pieces, env.platform), env);
+  return { completed };
+}
+
+/**
+ * 결과 카드 그림과 글을 공유한다. 그림을 못 만들면(null · 던짐 · 시간 넘김) 지금처럼 글만 공유한다(shareText). 그림을 넣은 창이
+ * 열리지 못하면 글만으로 한 번 더 연다. 어느 길이든 던지지 않고 끝나므로 버튼이 눌린 채 남지 않는다.
  * Android 의 Share 는 파일을 받지 않아(글과 제목만) 찍지 않고 글만 공유한다.
  */
 export async function shareWithCard(
   capture: () => Promise<string | null>,
   pieces: SharePieces,
-  env: CardShareEnv,
+  env: ShareEnv,
 ): Promise<{ completed: boolean; withImage: boolean }> {
   const release = (path: string | null) => {
     if (path !== null) env.release?.(path);
   };
-  const tryOpen = (content: ShareContent) =>
-    env.open(content).then(
-      (result) => ({ opened: true, completed: shareCompleted(result.action, env.dismissedAction) }),
-      () => ({ opened: false, completed: false }),
-    );
-  const textOnly = async () => ({ completed: (await tryOpen(shareContentFor(pieces, env.platform))).completed, withImage: false });
+  const textOnly = async () => ({ ...(await shareText(pieces, env)), withImage: false });
 
   if (env.platform !== "ios") return textOnly();
 
   const path = await captureWithin(capture, CAPTURE_TIMEOUT_MS, release);
   if (path === null) return textOnly();
-  const withImage = await tryOpen(cardShareContent(pieces, fileUrl(path)));
+  const withImage = await openSheet(cardShareContent(pieces, fileUrl(path)), env);
   release(path);
   return withImage.opened ? { completed: withImage.completed, withImage: true } : textOnly();
 }

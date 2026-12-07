@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CAPTURE_TIMEOUT_MS, cardShareContent, fileUrl, shareCompleted, shareContentFor, shareWithCard, type ShareContent } from "./share";
+import { CAPTURE_TIMEOUT_MS, cardShareContent, fileUrl, shareCompleted, shareContentFor, shareText, shareWithCard, type ShareContent } from "./share";
 
 describe("shareContentFor", () => {
   it("iOS: 글은 message, 주소는 url 로 넘긴다 (필드 매핑이 바뀌면 잡힘)", () => {
@@ -73,6 +73,30 @@ function fakeOpen(...results: Array<string | Error>) {
   return { calls, open };
 }
 
+describe("shareText", () => {
+  it("글과 주소를 플랫폼 모양으로 한 번 넘기고, 보냈으면 completed: true", async () => {
+    for (const platform of ["ios", "android"]) {
+      const { calls, open } = fakeOpen("sharedAction");
+      expect(await shareText(PIECES, { platform, open, dismissedAction: DISMISSED })).toEqual({ completed: true });
+      expect(calls).toEqual([shareContentFor(PIECES, platform)]);
+    }
+  });
+
+  it("닫으면 completed: false (shareCompleted 의 판정)", async () => {
+    const { open } = fakeOpen(DISMISSED);
+    expect(await shareText(PIECES, { platform: "ios", open, dismissedAction: DISMISSED })).toEqual({ completed: false });
+  });
+
+  it("창이 거절되거나 동기로 던져도 던지지 않고 completed: false", async () => {
+    const { open } = fakeOpen(new Error("no sheet"));
+    expect(await shareText(PIECES, { platform: "ios", open, dismissedAction: DISMISSED })).toEqual({ completed: false });
+    const throwing = (): Promise<{ action: string }> => {
+      throw new Error("no module");
+    };
+    expect(await shareText(PIECES, { platform: "ios", open: throwing, dismissedAction: DISMISSED })).toEqual({ completed: false });
+  });
+});
+
 describe("shareWithCard", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -132,10 +156,6 @@ describe("shareWithCard", () => {
     expect(released).toEqual(["/tmp/late.png"]);
   });
 
-  it("CAPTURE_TIMEOUT_MS 는 몇 초 (누른 뒤 창이 늦게 뜨는 상한)", () => {
-    expect(CAPTURE_TIMEOUT_MS).toBe(3000);
-  });
-
   it("그림을 넣은 창이 열리지 못하면 글만으로 한 번 더 연다", async () => {
     const { calls, open } = fakeOpen(new Error("bad file"), "sharedAction");
     const result = await shareWithCard(() => Promise.resolve("/tmp/card.png"), PIECES, { platform: "ios", open, dismissedAction: DISMISSED });
@@ -155,6 +175,17 @@ describe("shareWithCard", () => {
       const { open } = fakeOpen(outcome, "sharedAction");
       await shareWithCard(() => Promise.resolve("/tmp/card.png"), PIECES, { platform: "ios", open, dismissedAction: DISMISSED, release: (p) => released.push(p) });
       expect(released).toEqual(["/tmp/card.png"]);
+    }
+  });
+
+  it("글만 길은 shareText 와 같은 내용 · 같은 판정이다 (단어 공유와 결과 공유가 갈라지면 잡힘)", async () => {
+    for (const outcome of ["sharedAction", DISMISSED, new Error("x")]) {
+      const card = fakeOpen(outcome);
+      const text = fakeOpen(outcome);
+      const viaCard = await shareWithCard(() => Promise.resolve(null), PIECES, { platform: "ios", open: card.open, dismissedAction: DISMISSED });
+      const viaText = await shareText(PIECES, { platform: "ios", open: text.open, dismissedAction: DISMISSED });
+      expect(card.calls).toEqual(text.calls);
+      expect(viaCard).toEqual({ ...viaText, withImage: false });
     }
   });
 

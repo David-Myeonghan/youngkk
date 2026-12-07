@@ -16,8 +16,9 @@ export interface ResultCardContent {
 /** 공유가 없는 판(열 문제가 아닌 작은 복습 판)은 카드도 없다. */
 export function resultCard(model: ResultModel): ResultCardContent | null {
   if (model.share === null) return null;
-  const host = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]+)/i.exec(model.share.url)?.[1] ?? model.share.url;
-  return { score: model.score, copy: model.copy, site: host };
+  // 공유 주소는 config 가 검사한 출처(스킴://호스트[:포트])에 `/?r=` 를 붙인 것이다. 스킴과 경로 이하를 떼면 호스트가 남는다.
+  const site = model.share.url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/[/?#].*$/, "");
+  return { score: model.score, copy: model.copy, site };
 }
 
 /**
