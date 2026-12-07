@@ -11,7 +11,7 @@
 - iPad: 시뮬레이터 `yk-agent-ipad`(iPad Pro 13-inch (M5), iOS 27.2). 이번 점검에만 만들고 끝난 뒤 지웠다. 같은 iPhone 빌드를 깔았다(`supportsTablet: false`, `UIDeviceFamily` [1]).
 - 저장소의 Maestro 흐름 일곱(`round` · `wordbook` · `word-story` · `consent` · `ads` · `reminder` · `reminder-denied`)은 점검 처음(00:27~00:38)과, 진짜 광고 아이디 빌드를 지우고 일반 빌드를 다시 깐 끝(01:09~01:18)에 두 번 돌려 모두 첫 실행에 통과했다.
 - 2026-12-08: 웹뷰를 걷은 Release 빌드(꾸러미 100개, 로컬 미리 보기 4183의 출처가 실린 공개 응답에서 받음)에서 `word-detail` · `home` · `round` · `wordbook` · `consent` · `reminder` · `reminder-denied` · `ads` 여덟 흐름이 모두 첫 실행에 통과했다. 그날 바뀐 줄은 D20 · D22 · D24 · D25 · D51 · D54 · D58 · D59 · D64다.
-- 2026-12-08: 결과 카드 공유를 넣은 Release 빌드(`EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev`, 꾸러미 85개는 실서버 공개 응답에서 받음)에서 바뀐 줄은 D09 · D10 · D65다. 여덟 흐름의 결과는 아래 줄에 적지 않고 이 줄에 둔다: FLOWS_RESULT
+- 2026-12-08: 결과 카드 공유를 넣은 Release 빌드(`EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev`, 꾸러미 85개는 실서버 공개 응답에서 받음)에서 바뀐 줄은 D09 · D10 · D65다. 여덟 흐름의 결과는 아래 줄에 적지 않고 이 줄에 둔다: `word-detail` · `home` · `wordbook` · `consent` · `reminder` · `reminder-denied` · `ads` 는 첫 실행에 통과했다. `round` 는 공유 창을 닫는 단계에서 두 번 실패하고 세 번째에 통과했다. 첫 번째는 바깥 영역의 가운데를 누르자 창이 닫히면서 그 밑의 「한 판 더」까지 눌렸고, 두 번째는 맨 위 상태 막대를 눌러 창이 닫히지 않았다. 흐름이 점수 말풍선 오른쪽 빈 바탕을 누르게 고친 뒤 통과했다(앱 코드는 같다).
 - 화면 조작은 Maestro 흐름(`app/e2e/*.yaml`과 이번 점검용 흐름)과 `xcrun simctl`로 했다. 스크린샷과 로그는 저장소에 넣지 않았다. 점검을 돌린 쪽의 작업 폴더에만 있다.
 - 시뮬레이터는 진짜 기기가 아니다. 진짜 진동, 알림이 실제로 오는 것, 와이파이 · LTE · 비행기 모드, 재부팅, 실제 메모리 부족, 메일 · 전화 앱, 서명한 아카이브의 권한, TestFlight, 광고 채우기(시뮬레이터는 시험 기기로 다뤄진다), 유럽의 동의 창은 볼 수 없다. 연결 끊김은 웹 주소에 아무것도 듣지 않게 해서 갈음했다.
 

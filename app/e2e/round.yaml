@@ -74,8 +74,10 @@ appId: app.example.youngkk
     id: "LP.CaptionBar.BottomCaption"
     text: "PNG .*"
 - takeScreenshot: round-share-sheet
+# 창 바깥의 빈 바탕(점수 말풍선 오른쪽)을 눌러 닫는다. 바깥 영역(PopoverDismissRegion)의 가운데를 누르면 창이 닫히면서 그 밑의
+# 「한 판 더」까지 눌렸고, 맨 위 상태 막대를 누르면 창이 닫히지 않았다.
 - tapOn:
-    id: "PopoverDismissRegion"
+    point: "85%,20%"
 - assertNotVisible:
     id: "ShareSheet.RemoteContainerView"
 - assertVisible:
