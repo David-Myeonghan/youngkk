@@ -4,7 +4,7 @@ import { useQuizSession } from "../navigation/QuizSession";
 import { Screen } from "../ui/Screen";
 import { WordContent } from "../ui/WordContent";
 
-/** 단어장 · 결과에서 누른 단어. 예문은 전부 보인다(판의 단어 카드는 둘까지). */
+/** 단어장 · 결과에서 누른 단어, 홈의 오늘의 단어. 예문은 전부 보인다(판의 단어 카드는 둘까지). */
 export function WordDetailScreen({ navigation, route }: StackScreenProps<"WordDetail">) {
   const { words } = useQuizSession();
   const word = words.find((w) => w.id === route.params.wordId);

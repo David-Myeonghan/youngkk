@@ -1,7 +1,9 @@
+import { ROUND_SIZE } from "../../../quiz-core/round";
+import { seededRng } from "../../../quiz-core/rng";
 import type { Word } from "../../../quiz-core/types";
 import { match } from "ts-pattern";
 import type { UsageConsent } from "../consent/usage";
-import { summary, type History } from "../history/history";
+import { streak, summary, type History } from "../history/history";
 import { CARD_COPY } from "./questionModel";
 import { reviewEntry, type ReviewEntry } from "./review";
 import type { RoundState } from "./roundFlow";
@@ -26,26 +28,93 @@ export const CONSENT_COPY = {
  */
 export const showConsentCard = (consent: UsageConsent, trackingPromptSettled: boolean): boolean => consent === "unasked" && trackingPromptSettled;
 
+/** 홈의 「오늘의 단어」 카드. 카드 전체가 단어 상세를 여는 버튼이다. */
+export const TODAY_WORD_COPY = { title: "오늘의 단어", hint: "단어를 열어요" } as const;
+
+/** 홈의 「내 기록」 카드의 제목과 칸 이름. */
+export const RECORD_COPY = { title: "내 기록", rounds: "푼 판", known: "아는 말", best: "최고 점수", streak: "연속으로 푼 날" } as const;
+
+/**
+ * 오늘의 단어. 같은 날(today, 기기 현지 날짜 YYYY-MM-DD)에는 늘 같은 단어다.
+ * 날짜를 씨앗으로 아이디 순으로 늘어놓은 목록에서 하나를 고른다(목록이 오는 순서와 상관없게).
+ * 목록이 바뀌면 같은 날이라도 다른 단어가 될 수 있다. 빈 목록이면 null.
+ */
+export function todayWord(words: readonly Word[], today: string): Word | null {
+  if (words.length === 0) return null;
+  const sorted = [...words].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return sorted[Math.floor(seededRng(today)() * sorted.length)] ?? null;
+}
+
 export interface HomeInput {
   words: Word[];
   round: RoundState;
   history: History;
   notice: string | null;
+  /** 기기 현지 날짜(YYYY-MM-DD). 오늘의 단어와 연속으로 푼 날을 정한다. */
+  today: string;
+}
+
+export interface TodayWordCard {
+  title: string;
+  wordId: string;
+  word: string;
+  meaning: string;
+  /** 첫 예문. 예문이 없는 단어면 null. */
+  example: string | null;
+  /** 화면 읽기 글(「오늘의 단어, 단어, 뜻」). */
+  label: string;
+  hint: string;
+}
+
+export interface RecordCell {
+  key: "rounds" | "known" | "best" | "streak";
+  name: string;
+  value: string;
+  /** 화면 읽기 글. 숫자와 이름을 한 덩어리로(「푼 판 3」). */
+  label: string;
 }
 
 export interface HomeModel {
   primary: { kind: "start"; label: string } | { kind: "resume"; label: string } | { kind: "result"; label: string };
   /** 이어 풀 판 · 결과를 못 본 판이 있을 때만 「새로 시작」을 같이 보인다. */
   restart: boolean;
-  /** 푼 판 수 · 아는 말 수 한 줄. 아무것도 풀지 않았으면 null. */
-  record: string | null;
+  /** 오늘의 단어 카드. 단어 목록이 비었으면 null. */
+  todayWord: TodayWordCard | null;
+  /** 내 기록 카드(푼 판 · 아는 말 · 최고 점수 · 연속으로 푼 날). 아무것도 풀지 않았으면 null. */
+  record: { title: string; cells: RecordCell[] } | null;
   /** 「틀린 단어 다시 풀기 (n)」과 그 단어들. 틀린 단어가 없으면 null. */
   review: ReviewEntry | null;
   notice: string | null;
 }
 
-export function homeModel({ words, round, history, notice }: HomeInput): HomeModel {
-  const { rounds, known, seen } = summary(history);
+function todayWordCard(words: Word[], today: string): TodayWordCard | null {
+  const word = todayWord(words, today);
+  if (word === null) return null;
+  return {
+    title: TODAY_WORD_COPY.title,
+    wordId: word.id,
+    word: word.word,
+    meaning: word.meaning,
+    example: word.examples[0] ?? null,
+    label: `${TODAY_WORD_COPY.title}, ${word.word}, ${word.meaning}`,
+    hint: TODAY_WORD_COPY.hint,
+  };
+}
+
+function recordCells(history: History, today: string): RecordCell[] {
+  const { rounds, known } = summary(history);
+  const best = history.best ?? 0;
+  const days = streak(history.days ?? [], today);
+  return [
+    { key: "rounds", name: RECORD_COPY.rounds, value: `${rounds}`, label: `${RECORD_COPY.rounds} ${rounds}` },
+    { key: "known", name: RECORD_COPY.known, value: `${known}`, label: `${RECORD_COPY.known} ${known}` },
+    { key: "best", name: RECORD_COPY.best, value: `${best} / ${ROUND_SIZE}`, label: `${RECORD_COPY.best} ${ROUND_SIZE}문제 중 ${best}개` },
+    { key: "streak", name: RECORD_COPY.streak, value: `${days}일`, label: `${RECORD_COPY.streak} ${days}일` },
+  ];
+}
+
+export function homeModel({ words, round, history, notice, today }: HomeInput): HomeModel {
+  const { rounds, seen } = summary(history);
   return {
     primary: match(round)
       .with({ kind: "none" }, () => ({ kind: "start" as const, label: HOME_COPY.start }))
@@ -57,7 +126,8 @@ export function homeModel({ words, round, history, notice }: HomeInput): HomeMod
       .with({ kind: "result" }, () => ({ kind: "result" as const, label: CARD_COPY.result }))
       .exhaustive(),
     restart: round.kind !== "none",
-    record: rounds > 0 || seen > 0 ? `지금까지 ${rounds}판 풀었고, 아는 말은 ${known}개예요.` : null,
+    todayWord: todayWordCard(words, today),
+    record: rounds > 0 || seen > 0 ? { title: RECORD_COPY.title, cells: recordCells(history, today) } : null,
     review: reviewEntry(history, words),
     notice,
   };

@@ -1,0 +1,76 @@
+# 홈 카드 흐름: 새로 깐 앱의 홈에 「오늘의 단어」 카드가 있고 「내 기록」 카드는 없다 → 한 판을 끝까지 → 홈에 기록 카드
+# (푼 판 1, 최고 점수, 연속으로 푼 날 1일) → 오늘의 단어 카드를 누르면 그 단어의 상세 → 뒤로 오면 같은 단어.
+# 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/home.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+appId: app.example.youngkk
+---
+# 새로 깐 앱처럼 추적 창이 뜨게 하고 먼저 답한다. 사용 기록 카드는 「안 보내기」로 닫는다(consent.yaml 이 카드를 본다).
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+- assertVisible: "요즘 말, 얼마나 알아요?"
+# 오늘의 단어: 카드 전체가 버튼 하나로 「오늘의 단어, 단어, 뜻」을 읽는다. 아무것도 안 풀었으니 기록 카드는 없다.
+- assertVisible:
+    id: "home-today-word"
+    text: "오늘의 단어, .+, .+"
+- assertNotVisible:
+    id: "home-record"
+- copyTextFrom:
+    id: "home-today-word"
+- evalScript: ${output.today = maestro.copiedText.split(", ")[1]}
+- takeScreenshot: home-01-first
+# 한 판(열 문제)을 끝까지 풀고 결과에서 홈으로 돌아온다.
+- tapOn:
+    id: "home-start"
+- repeat:
+    times: 9
+    commands:
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- tapOn:
+    id: "choice-0"
+- tapOn:
+    id: "card-next"
+    text: "결과 보기"
+- assertVisible:
+    id: "result-score"
+    text: "\\d+ / 10"
+- tapOn:
+    id: "result-home"
+# 기록 카드: 칸마다 숫자와 이름을 한 덩어리로 읽는다.
+- assertVisible:
+    id: "home-record"
+- assertVisible:
+    id: "home-record-rounds"
+    text: "푼 판 1"
+- assertVisible:
+    id: "home-record-known"
+    text: "아는 말 \\d+"
+- assertVisible:
+    id: "home-record-best"
+    text: "최고 점수 10문제 중 \\d+개"
+- assertVisible:
+    id: "home-record-streak"
+    text: "연속으로 푼 날 1일"
+# 같은 날에는 오늘의 단어가 그대로다.
+- assertVisible:
+    id: "home-today-word"
+    text: "오늘의 단어, ${output.today}, .+"
+- takeScreenshot: home-02-record
+# 오늘의 단어 카드를 누르면 그 단어의 상세가 열린다.
+- tapOn:
+    id: "home-today-word"
+- assertVisible:
+    id: "word-title"
+    text: ${output.today}
+- assertVisible: "예문"
+- tapOn:
+    id: "screen-back"
+- assertVisible:
+    id: "home-today-word"
+    text: "오늘의 단어, ${output.today}, .+"

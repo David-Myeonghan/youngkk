@@ -14,7 +14,8 @@ const NEW_WITHIN_DAYS = 7;
 /** 한 판의 문제 수. 판을 만드는 곳은 모두 이 값을 쓴다. */
 export const ROUND_SIZE = 10;
 
-function utcDay(date: string): number | null {
+/** YYYY-MM-DD 이고 달력에 있는 날이면 그 날의 UTC 0시를 일 단위로(하루 차이가 1), 아니면 null. */
+export function utcDay(date: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) return null;
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];

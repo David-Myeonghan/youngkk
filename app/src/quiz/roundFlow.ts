@@ -1,4 +1,5 @@
 import type { Question } from "../../../quiz-core/question";
+import { score } from "../../../quiz-core/score";
 import type { Word } from "../../../quiz-core/types";
 import { isRoundCompleted, markRoundCompleted } from "../../../quiz-state/completed";
 import { newRoundId } from "../../../quiz-state/ids";
@@ -80,11 +81,11 @@ export function pick(
 }
 
 /**
- * 결과 화면에 들어올 때 부른다. 판의 완주를 적고, 처음이면 푼 판 수를 하나 올린다.
- * 점수는 resultModel 이 계산한다. 같은 판을 다시 보면 firstTime 이 false 이고 푼 판 수는 그대로다.
+ * 결과 화면에 들어올 때 부른다. 판의 완주를 적고, 처음이면 푼 판 수 · 끝낸 날(now 의 기기 날짜) · 최고 점수를 적는다.
+ * 화면의 점수는 resultModel 이 계산한다. 같은 판을 다시 보면 firstTime 이 false 이고 아무것도 다시 적지 않는다.
  */
-export function finish(store: KeyValue, progress: Progress): { firstTime: boolean } {
+export function finish(store: KeyValue, progress: Progress, now: number): { firstTime: boolean } {
   const firstTime = markRoundCompleted(store, progress.roundId);
-  if (firstTime) recordRoundDone(store);
+  if (firstTime) recordRoundDone(store, { ...score(progress.answers), today: localDate(new Date(now)) });
   return { firstTime };
 }
