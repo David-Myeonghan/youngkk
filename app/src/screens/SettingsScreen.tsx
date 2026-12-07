@@ -77,9 +77,7 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
         {reminder.view.kind !== "hidden" && (
           <>
             {divider}
-            <View style={{ padding: SPACE.md }}>
-              <ReminderControl id="settings" reminder={reminder} />
-            </View>
+            <ReminderControl id="settings" reminder={reminder} />
           </>
         )}
         {divider}

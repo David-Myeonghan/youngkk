@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fakeNotify } from "../testing/fakeNotify";
-import { readState, REMINDER_COPY, reminderView, rereadView, spokenAfter, turnOff, turnOn, type ReminderView } from "./model";
+import { readState, REMINDER_COPY, reminderSwitch, reminderView, rereadView, spokenAfter, turnOff, turnOn, type ReminderView } from "./model";
 
 const OFFER: ReminderView = { kind: "offer" };
 const ON: ReminderView = { kind: "on" };
@@ -119,7 +119,7 @@ describe("turnOff", () => {
     expect(log).not.toContain("request");
   });
 
-  it("지우기가 던지면 실제로 남은 예약대로 on: 「알림 끄기」를 다시 누를 수 있다", async () => {
+  it("지우기가 던지면 실제로 남은 예약대로 on: 스위치가 켜진 채 남아 다시 끌 수 있다", async () => {
     const { deps, state } = fakeNotify({ granted: true, scheduled: true, fail: { cancel: true } });
     expect(await turnOff(deps)).toEqual(ON);
     expect(state.live).toBe(1);
@@ -160,23 +160,60 @@ describe("rereadView: 화면에 돌아오거나 앱이 앞으로 올 때 다시 
   });
 });
 
+describe("reminderSwitch: 스위치의 값과 누를 수 있는지", () => {
+  it("켜짐은 실제 예약이 있는 on 일 때만이다", () => {
+    expect(reminderSwitch(ON, null)).toEqual({ value: true, enabled: true });
+    expect(reminderSwitch(OFFER, null)).toEqual({ value: false, enabled: true });
+  });
+
+  it("failed 는 꺼진 채 누를 수 있어 다시 시도한다", () => {
+    expect(reminderSwitch(FAILED, null)).toEqual({ value: false, enabled: true });
+  });
+
+  it("blocked 는 꺼진 채 누를 수 없다(기기 설정에서 켜야 한다)", () => {
+    expect(reminderSwitch(BLOCKED, null)).toEqual({ value: false, enabled: false });
+  });
+
+  it("hidden 은 스위치가 없다", () => {
+    expect(reminderSwitch(HIDDEN, null)).toBeNull();
+  });
+
+  it("누르는 중에는 누른 쪽 값을 보이고 누를 수 없다(뜻: 답을 기다리는 동안 스위치가 되돌아가면 잡힘)", () => {
+    expect(reminderSwitch(OFFER, "on")).toEqual({ value: true, enabled: false });
+    expect(reminderSwitch(FAILED, "on")).toEqual({ value: true, enabled: false });
+    expect(reminderSwitch(ON, "off")).toEqual({ value: false, enabled: false });
+  });
+});
+
 describe("글", () => {
-  it("웹과 같은 글 다섯과 새 실패 글", () => {
+  it("줄 이름 · 켠 뒤 · 끈 뒤 · 끄기 실패 글과, 웹과 같은 거절 글 · 실패 글", () => {
     expect(REMINDER_COPY).toEqual({
-      offer: "월요일에 알려 줄까요?",
-      on: "월요일에 알려 줄게요",
-      turnOff: "알림 끄기",
+      label: "월요일마다 새 단어로 한 판 하자고 알려 줄게요",
+      turnedOn: "알림을 켰어요",
       turnedOff: "알림을 껐어요",
+      turnOffFailed: "지금은 알림을 끄지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
       blocked: "기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.",
       failed: "지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
     });
   });
 
+  it("줄 이름은 새 단어가 있을 때만 온다고 약속하지 않는다(알림은 매주 월요일에 온다)", () => {
+    expect(REMINDER_COPY.label).toContain("월요일마다");
+    expect(REMINDER_COPY.label).not.toMatch(/찾으면|생기면|올라오면/);
+  });
+
   it("누른 뒤 화면 읽기 프로그램에 알리는 글", () => {
-    expect(spokenAfter("on", ON)).toBe("월요일에 알려 줄게요");
+    expect(spokenAfter("on", ON)).toBe("알림을 켰어요");
     expect(spokenAfter("on", BLOCKED)).toBe("기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.");
     expect(spokenAfter("on", FAILED)).toBe("지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.");
     expect(spokenAfter("off", OFFER)).toBe("알림을 껐어요");
-    expect(spokenAfter("off", ON)).toBeNull();
+    // 끄려고 했는데 예약이 남아 스위치가 다시 켜지면, 말없이 되돌아가지 않게 알린다.
+    expect(spokenAfter("off", ON)).toBe("지금은 알림을 끄지 못했어요. 잠시 뒤에 다시 눌러 주세요.");
+  });
+
+  it("알리는 글은 버튼을 말하지 않는다", () => {
+    const views = [OFFER, ON, BLOCKED, FAILED, HIDDEN];
+    for (const pressed of ["on", "off"] as const)
+      for (const view of views) expect(spokenAfter(pressed, view) ?? "").not.toMatch(/버튼|월요일에 알려 줄까요|알림 끄기/);
   });
 });
