@@ -60,11 +60,7 @@ export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard
       <Text>{model.answerLine}</Text>
       {model.pickedLine !== null && <Text style={{ color: palette.muted, fontSize: FONT.sm }}>{model.pickedLine}</Text>}
 
-      <WordContent
-        word={word}
-        examples={word.examples.slice(0, 2)}
-        onMore={() => navigation.navigate("WordStory", { wordId: word.id, word: word.word })}
-      />
+      <WordContent word={word} examples={word.examples.slice(0, 2)} />
     </Screen>
   );
 }

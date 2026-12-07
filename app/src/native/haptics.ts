@@ -1,5 +1,6 @@
 import * as Haptics from "expo-haptics";
-import type { HapticKind } from "../host";
+/** 진동의 종류: 맞힘 · 틀림. */
+export type HapticKind = "success" | "error";
 
 const FEEDBACK: Record<HapticKind, Haptics.NotificationFeedbackType> = {
   success: Haptics.NotificationFeedbackType.Success,

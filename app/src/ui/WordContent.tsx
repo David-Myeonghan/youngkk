@@ -1,17 +1,31 @@
-import { View } from "react-native";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 import type { Word } from "../../../quiz-core/types";
+import { WEB_ORIGIN } from "../config";
+import { openExternal } from "../native/links";
+import { shareResult } from "../native/share";
 import { CARD_COPY } from "../quiz/questionModel";
-import { STORY_COPY } from "../story/model";
+import { WORD_COPY, sourceLinks, wordShare } from "../quiz/wordContentModel";
 import { Button } from "./Button";
+import { Row } from "./Row";
 import { Text } from "./Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "./tokens";
 
 /**
- * 단어 · 뜻 · 예문 · 유래와 맨 끝의 「더 보기」(단어 이야기). 판의 단어 카드와 단어 상세가 같이 쓴다.
- * 예문은 부르는 쪽이 고른다: 단어 카드는 웹 카드처럼 둘까지, 단어 상세는 전부. 「더 보기」를 누른 뒤 갈 곳도 부르는 쪽이 정한다.
+ * 단어 · 뜻 · 예문 · 유래 · 출처와 맨 끝의 「공유하기」. 판의 단어 카드와 단어 상세가 같이 쓴다.
+ * 예문은 부르는 쪽이 고른다: 단어 카드는 웹 카드처럼 둘까지, 단어 상세는 전부.
+ * 출처 줄은 기기 브라우저로 열고(출처가 없는 단어는 칸이 없다), 「공유하기」는 웹 단어 페이지 주소를 기기 공유 창으로 보낸다.
+ * 공유는 사용 기록을 보내지 않는다(결과 화면의 공유만 보낸다).
  */
-export function WordContent({ word, examples, onMore }: { word: Word; examples: readonly string[]; onMore: () => void }) {
+export function WordContent({ word, examples }: { word: Word; examples: readonly string[] }) {
   const palette = usePalette();
+  const [sharing, setSharing] = useState(false);
+  const sources = sourceLinks(word);
+  const onShare = () => {
+    if (sharing) return;
+    setSharing(true);
+    void shareResult(wordShare(word, WEB_ORIGIN)).then(() => setSharing(false));
+  };
   return (
     <>
       <Text
@@ -59,8 +73,40 @@ export function WordContent({ word, examples, onMore }: { word: Word; examples: 
         </View>
       )}
 
+      {sources.length > 0 && (
+        <View style={{ marginTop: SPACE.xl }}>
+          <Text accessibilityRole="header" style={{ marginBottom: SPACE.sm, color: palette.muted, fontSize: FONT.sm, fontWeight: "700" }}>
+            {WORD_COPY.sources}
+          </Text>
+          <View style={{ borderRadius: RADIUS.md, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface, overflow: "hidden" }}>
+            {sources.map((source, i) => (
+              <Pressable
+                key={`${i}-${source.url}`}
+                testID={`word-source-${i}`}
+                accessibilityRole="link"
+                accessibilityLabel={source.site}
+                accessibilityHint={WORD_COPY.sourceHint}
+                onPress={() => openExternal(source.url)}
+                style={({ pressed }) => ({
+                  borderTopWidth: i === 0 ? 0 : 1,
+                  borderTopColor: palette.line,
+                  backgroundColor: pressed ? palette.sunken : "transparent",
+                })}
+              >
+                <Row>
+                  <Text style={{ flex: 1, fontWeight: "600" }}>{source.site}</Text>
+                  <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: palette.muted, fontSize: FONT.lg }}>
+                    ›
+                  </Text>
+                </Row>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+
       <View style={{ marginTop: SPACE.xl }}>
-        <Button testID="story-more" kind="secondary" label={STORY_COPY.more} accessibilityHint="출처까지 담긴 단어 이야기를 열어요" onPress={onMore} />
+        <Button testID="word-share" kind="secondary" label={WORD_COPY.share} onPress={onShare} disabled={sharing} />
       </View>
     </>
   );
