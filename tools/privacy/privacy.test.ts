@@ -138,6 +138,13 @@ describe("방침이 코드와 맞는다", () => {
     expect(text).toMatch(/단어 페이지\(\/w\/<아이디>\)는 「보내기」를 골랐는지와 상관없이 사용 기록을 보내지 않는다/);
   });
 
+  it("결과 카드 그림은 기기 안에서 만들고, 사진 보관함은 「이미지 저장」을 고를 때 쓰기만 한다고 적었다 (app/src/native/share.ts, app/app.config.ts)", () => {
+    expect(text).toMatch(/결과 화면의 「공유하기」는 점수 카드 그림을 기기 안에서 만들어/);
+    expect(text).toMatch(/그림은 서버로 보내지 않는다/);
+    expect(text).toMatch(/「이미지 저장」을 고르면[^.]*사진 보관함에 추가해도 되는지 묻는다/);
+    expect(text).toMatch(/앱은 사진 보관함의 사진을 읽지 않는다/);
+  });
+
   it("쓰는 곳 · 연령 · 문의처 절이 있다", () => {
     const titles = policy("X").sections.map((s) => s.title);
     for (const t of ["함께 쓰는 곳", "어린이", "삭제를 요청하려면", "문의", "얼마나 오래 보관하나"]) expect(titles).toContain(t);
