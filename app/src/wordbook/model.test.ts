@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
 import type { History, WordRecord } from "../history/history";
-import { FILTERS, WORDBOOK_COPY, emptyReason, wordbookRows } from "./model";
+import { FILTERS, WORDBOOK_COPY, emptyReason, leavesOnToggle, wordbookRows } from "./model";
 
 const word = (id: string, text: string): Word => ({ id, word: text, meaning: `${text} 뜻`, examples: [], addedAt: "2026-11-01" });
 // 목록 순서는 가나다순이 아니다: 정렬을 빼면 순서 시험이 잡는다.
@@ -88,5 +88,24 @@ describe("글", () => {
       review: "다시 풀기",
       favorite: "즐겨찾기",
     });
+  });
+});
+
+describe("즐겨찾기에서 별을 끈 줄이 밀려 나가는 동안", () => {
+  // w1 은 즐겨찾기가 아니다(방금 별을 끈 줄과 같은 모양)
+  it("leaving 에 든 줄은 거르기에 안 맞아도 제자리(가나다순)에 남는다", () => {
+    expect(ids(wordbookRows(WORDS, HISTORY, "favorite", new Set(["w1"])))).toEqual(["w2", "w3", "w1"]);
+    expect(ids(wordbookRows(WORDS, HISTORY, "favorite"))).toEqual(["w2", "w3"]);
+  });
+
+  it("leaving 이 있어도 풀지 않은 단어나 사라진 단어는 생기지 않는다", () => {
+    expect(ids(wordbookRows(WORDS, HISTORY, "favorite", new Set(["w4", "gone"])))).toEqual(["w2", "w3"]);
+  });
+
+  it("밀어내는 것은 즐겨찾기 거르기에서 별을 끌 때뿐이다", () => {
+    expect(leavesOnToggle("favorite", false)).toBe(true);
+    expect(leavesOnToggle("favorite", true)).toBe(false);
+    expect(leavesOnToggle("all", false)).toBe(false);
+    expect(leavesOnToggle("wrong", false)).toBe(false);
   });
 });

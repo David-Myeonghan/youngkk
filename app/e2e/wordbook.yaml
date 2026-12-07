@@ -80,6 +80,14 @@ appId: app.example.youngkk
 - assertVisible:
     id: "word-row-.*"
 - assertNotVisible: "여기에 해당하는 단어가 아직 없어요"
+# 즐겨찾기에서 별을 끄면 별만 꺼진 채 잠깐 남았다가 옆으로 밀려 나가고, 끝나면 빈 안내가 보인다
+# (남아 있는 0.25초는 Maestro 의 다음 단언보다 짧아 여기서 보지 않는다)
+- tapOn:
+    id: "word-star-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "여기에 해당하는 단어가 아직 없어요"
+    timeout: 5000
 - tapOn:
     id: "filter-wrong"
 - assertVisible:
