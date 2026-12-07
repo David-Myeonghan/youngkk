@@ -22,7 +22,7 @@ import { Button } from "../ui/Button";
 import { ResultBanner } from "../ui/ResultBanner";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
-import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
+import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
 import { useUsage } from "../usage/UsageContext";
 import { WordRow } from "../ui/WordRow";
 
@@ -109,8 +109,8 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
       )}
 
       {reminder.view.kind !== "hidden" && (
-        <View style={{ marginTop: SPACE.sm }}>
-          <ReminderControl id="result" reminder={reminder} canTurnOff={false} />
+        <View style={{ marginTop: SPACE.sm, borderRadius: RADIUS.md, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface }}>
+          <ReminderControl id="result" reminder={reminder} />
         </View>
       )}
 

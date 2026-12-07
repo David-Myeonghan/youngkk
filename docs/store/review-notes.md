@@ -28,7 +28,7 @@ TRACKING PROMPT. On launch, after the Home screen has appeared, the app requests
 
 USAGE RECORDS (OPT-IN). After the tracking step, Home shows a card asking whether to send usage records (which screen was opened, whether an answer was right). Records are sent only after the user taps "보내기" (Send). "안 보내기" (Don't send) sends nothing. The choice can be changed at any time in Settings ("사용 기록 보내기").
 
-NOTIFICATIONS. Permission is asked only when the user taps "월요일에 알려 줄까요?" (Remind me on Mondays?) on the Result screen or in Settings. The app then schedules one local notification for every Monday around 9:00 AM. No push server and no push token are used. If the user declines, every quiz feature still works.
+NOTIFICATIONS. Permission is asked only when the user turns on the switch "월요일마다 새 단어로 한 판 하자고 알려 줄게요" (We'll remind you every Monday to play a round) on the Result screen or in Settings. The same switch turns the reminder off. The app then schedules one local notification for every Monday around 9:00 AM. No push server and no push token are used. If the user declines, every quiz feature still works.
 
 HOW TO REACH EVERYTHING. On Home, tap "시작" and answer 10 questions to reach the Result screen (banner, Share, reminder). Tap a word in its list, then "더 보기" for the web view. "단어장" in the bottom bar for the wordbook. The gear on Home for Settings.
 
