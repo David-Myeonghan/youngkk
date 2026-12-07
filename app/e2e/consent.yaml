@@ -12,6 +12,11 @@ appId: app.example.youngkk
 - runFlow: subflows/answer-tracking.yaml
 - assertVisible:
     id: "consent-card"
+# 한 번만 묻는 카드라 오늘의 단어 카드보다 위에 있다(작은 화면 · 큰 글자에서도 스크롤 없이 보이게).
+- assertVisible:
+    id: "consent-card"
+    above:
+      id: "home-today-word"
 - assertVisible: "사용 기록을 보내서 문제를 고르는 데 써도 될까요?"
 - assertVisible: "어느 화면을 열었는지와 문제를 맞혔는지만 보내요. 이름 · 연락처 · 위치는 없어요."
 - assertVisible:

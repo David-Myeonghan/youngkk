@@ -116,6 +116,12 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           <Text style={{ fontSize: FONT.lg, fontWeight: "700" }}>{HOME_COPY.reply}</Text>
         </Bubble>
       </View>
+      {/* 동의 카드는 한 번만 묻는 것이라 두 카드보다 위에 둔다. 작은 화면 · 큰 글자에서도 스크롤 없이 보이게. */}
+      {showConsentCard(usage.consent, usage.trackingPromptSettled) && (
+        <View style={{ marginTop: SPACE.lg }}>
+          <ConsentCard onAnswer={usage.setConsent} />
+        </View>
+      )}
       {todayWord !== null && (
         <View style={{ marginTop: SPACE.lg }}>
           <TodayWordCard card={todayWord} onPress={() => navigation.navigate("WordDetail", { wordId: todayWord.wordId })} />
@@ -124,11 +130,6 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
       {record !== null && (
         <View style={{ marginTop: SPACE.md }}>
           <RecordCard record={record} />
-        </View>
-      )}
-      {showConsentCard(usage.consent, usage.trackingPromptSettled) && (
-        <View style={{ marginTop: SPACE.lg }}>
-          <ConsentCard onAnswer={usage.setConsent} />
         </View>
       )}
       {model.notice !== null && (
