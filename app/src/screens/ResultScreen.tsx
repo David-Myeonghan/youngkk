@@ -43,7 +43,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
       return;
     }
     // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. round_complete 도 그 처음 한 번에만 부른다.
-    const { firstTime } = finish(store, progress);
+    const { firstTime } = finish(store, progress, Date.now());
     if (firstTime) trackRound(progress.startedAt, "round_complete", score(progress.answers));
   }, [progress, store, navigation, trackRound]);
 

@@ -1,3 +1,4 @@
+import { ROUND_SIZE } from "../../../quiz-core/round";
 import type { Word } from "../../../quiz-core/types";
 import type { KeyValue } from "../../../quiz-state/progress";
 import { isRecord } from "../../../quiz-state/guards";
@@ -13,7 +14,33 @@ export interface WordRecord {
 export interface History {
   rounds: number;
   words: Record<string, WordRecord>;
+  /** 열 문제 판에서 가장 많이 맞힌 수. 이 필드가 생기기 전의 기록에는 없고, 없으면 0으로 본다. */
+  best?: number;
+  /** 판을 끝낸 기기 현지 날짜(YYYY-MM-DD). 중복 없이 날짜 순, 최근 MAX_DAYS 개만. 없으면 빈 목록으로 본다. */
+  days?: string[];
 }
+
+/** 판을 끝낸 날을 이만큼만 남긴다. 연속으로 푼 날을 세는 데만 쓰므로 두 달이면 넉넉하다. */
+export const MAX_DAYS = 60;
+
+const DAY_MS = 86_400_000;
+
+/** YYYY-MM-DD 이고 달력에 있는 날이면 그 날의 UTC 0시(일 단위), 아니면 null. */
+function dayNumber(date: string): number | null {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (parts === null) return null;
+  const [year, month, day] = [Number(parts[1]), Number(parts[2]), Number(parts[3])];
+  const ms = Date.UTC(year, month - 1, day);
+  const back = new Date(ms);
+  if (back.getUTCFullYear() !== year || back.getUTCMonth() !== month - 1 || back.getUTCDate() !== day) return null;
+  return ms / DAY_MS;
+}
+
+/** 날짜 모양인 것만, 중복 없이, 날짜 순으로, 최근 MAX_DAYS 개. */
+const tidyDays = (days: readonly string[]): string[] =>
+  [...new Set(days.filter((d) => dayNumber(d) !== null))].sort().slice(-MAX_DAYS);
+
+const isBest = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= ROUND_SIZE;
 
 const empty = (): History => ({ rounds: 0, words: {} });
 
@@ -59,6 +86,9 @@ export function loadHistory(store: KeyValue): History {
   const { rounds } = raw;
   if (typeof rounds !== "number" || !Number.isInteger(rounds) || rounds < 0) return empty();
   let history: History = { rounds, words: {} };
+  // 최고 점수 · 날짜는 모양이 틀리면 그것만 버린다. 없는 옛 기록에는 필드를 만들지 않는다.
+  if (isBest(raw.best)) history.best = raw.best;
+  if (Array.isArray(raw.days)) history.days = tidyDays(raw.days.filter((d): d is string => typeof d === "string"));
   for (const [wordId, value] of Object.entries(raw.words)) {
     const record = toRecord(value);
     if (record !== null) history = withRecord(history, wordId, record);
@@ -73,9 +103,33 @@ export function recordAnswer(store: KeyValue, wordId: string, correct: boolean, 
   return save(store, withRecord(history, wordId, { last: correct ? "correct" : "wrong", at: now, favorite }));
 }
 
-export function recordRoundDone(store: KeyValue): History {
+/**
+ * 판을 끝냈을 때 부른다. 판 수를 하나 올리고, 끝낸 날(today, 기기 현지 날짜)을 적는다.
+ * 최고 점수는 열 문제 판일 때만 바꾼다. 작은 복습 판의 「3 / 3」은 열 문제 판의 점수와 견줄 수 없다.
+ */
+export function recordRoundDone(store: KeyValue, done: { correct: number; total: number; today: string }): History {
   const history = loadHistory(store);
-  return save(store, { ...history, rounds: history.rounds + 1 });
+  const best = done.total === ROUND_SIZE ? Math.max(history.best ?? 0, done.correct) : history.best;
+  return save(store, {
+    ...history,
+    rounds: history.rounds + 1,
+    ...(best === undefined ? {} : { best }),
+    days: tidyDays([...(history.days ?? []), done.today]),
+  });
+}
+
+/** 연속으로 푼 날. 오늘 풀었으면 오늘부터, 아직 안 풀었으면 어제부터 거꾸로 이어진 날 수. 어제도 없으면 0. */
+export function streak(days: readonly string[], today: string): number {
+  const end = dayNumber(today);
+  if (end === null) return 0;
+  const solved = new Set(days.map(dayNumber));
+  let day = solved.has(end) ? end : end - 1;
+  let count = 0;
+  while (solved.has(day)) {
+    count++;
+    day--;
+  }
+  return count;
 }
 
 /** 풀어 본 단어만 즐겨찾기할 수 있다. 기록이 없으면 그대로 돌려준다(마지막 결과 없이 기록을 만들지 않는다). */

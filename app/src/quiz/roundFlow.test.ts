@@ -91,7 +91,7 @@ describe("checkResume", () => {
 
   it("결과까지 본 판은 none (지우지는 않는다 — 다음 새 판이 덮는다)", () => {
     const store = memoryStore();
-    finish(store, solved(store, beginRound(store, WORDS, NOW), 10));
+    finish(store, solved(store, beginRound(store, WORDS, NOW), 10), NOW);
     expect(checkResume(store, WORDS, NOW)).toEqual({ kind: "none" });
     expect(store.data.has(PROGRESS_KEY)).toBe(true);
   });
@@ -138,7 +138,7 @@ describe("roundState", () => {
     const store = memoryStore();
     const progress = progressOf(["w1"], [{ wordId: "w1", choice: 0, correct: true }]);
     expect(roundState(store, progress)).toEqual({ kind: "result", progress });
-    finish(store, progress);
+    finish(store, progress, NOW);
     expect(roundState(store, progress)).toEqual({ kind: "none" });
   });
 });
@@ -206,7 +206,7 @@ describe("finish", () => {
   it("처음 끝내면 firstTime 이고 푼 판 수를 하나 올린다", () => {
     const store = memoryStore();
     const done = solved(store, beginRound(store, WORDS, NOW), 10);
-    expect(finish(store, done)).toEqual({ firstTime: true });
+    expect(finish(store, done, NOW)).toEqual({ firstTime: true });
     expect(loadHistory(store).rounds).toBe(1);
     expect(store.data.get(COMPLETED_KEY)).toBe(done.roundId);
   });
@@ -214,8 +214,32 @@ describe("finish", () => {
   it("같은 판을 다시 끝내도 푼 판 수는 그대로다", () => {
     const store = memoryStore();
     const done = solved(store, beginRound(store, WORDS, NOW), 10);
-    finish(store, done);
-    expect(finish(store, done)).toEqual({ firstTime: false });
+    finish(store, done, NOW);
+    expect(finish(store, done, NOW)).toEqual({ firstTime: false });
     expect(loadHistory(store).rounds).toBe(1);
+  });
+
+  it("끝낸 열 문제 판의 맞힌 수를 최고 점수로, 기기 날짜를 판을 끝낸 날로 적는다", () => {
+    const store = memoryStore();
+    finish(store, solved(store, beginRound(store, WORDS, NOW), 10), NOW);
+    expect(loadHistory(store)).toMatchObject({ rounds: 1, best: 10, days: ["2026-11-23"] });
+  });
+
+  it("복습 판(열 문제보다 작음)은 판 수와 날짜만 적고 최고 점수는 그대로다", () => {
+    const store = memoryStore();
+    const review = beginReview(store, ["w0", "w1", "w2"], NOW);
+    finish(store, solved(store, review, 3), NOW + 24 * HOUR);
+    const history = loadHistory(store);
+    expect(history.rounds).toBe(1);
+    expect(history.best ?? 0).toBe(0);
+    expect(history.days).toEqual(["2026-11-24"]);
+  });
+
+  it("같은 판을 다시 끝내도 날짜 · 최고 점수를 다시 적지 않는다", () => {
+    const store = memoryStore();
+    const done = solved(store, beginRound(store, WORDS, NOW), 10);
+    finish(store, done, NOW);
+    finish(store, done, NOW + 24 * HOUR);
+    expect(loadHistory(store).days).toEqual(["2026-11-23"]);
   });
 });
