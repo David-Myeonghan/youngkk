@@ -64,6 +64,23 @@ function CardFrame({ site, ref, children }: { site: string; ref?: Ref<HostInstan
   );
 }
 
+/**
+ * 공유 그림을 화면 왼쪽 바깥에 그려 둔다. 찍기만 하고 보이지도, 화면 읽기에 읽히지도, 눌리지도 않는다.
+ * 화면의 맨 바깥 View(flex: 1) 바로 아래에 둔다. 스크롤 안에 두면 내용 칸을 기준으로 자리가 잡혀 화면 왼쪽에 그림이 보였다(2026-12-08 시뮬레이터).
+ */
+export function Offscreen({ children }: { children: ReactNode }) {
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: "absolute", top: 0, right: "100%" }}
+    >
+      {children}
+    </View>
+  );
+}
+
 /** 흰 말풍선(꼬리는 왼쪽 아래). 결과 카드의 등급 문구와 단어 카드의 뜻이 쓴다. */
 function CardBubble({ children, lines, fontSize }: { children: string; lines: number; fontSize: number }) {
   return (

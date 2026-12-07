@@ -21,7 +21,7 @@ import { useReminder } from "../reminder/useReminder";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
 import { ResultBanner } from "../ui/ResultBanner";
-import { ResultCard } from "../ui/ShareCard";
+import { Offscreen, ResultCard } from "../ui/ShareCard";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
@@ -133,16 +133,10 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
           ))}
         </View>
       </Screen>
-      {/* 공유 그림. 화면 왼쪽 바깥에 그려 두고 찍기만 한다. 보이지도, 화면 읽기에 읽히지도, 눌리지도 않는다. */}
       {card !== null && (
-        <View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ position: "absolute", top: 0, right: "100%" }}
-        >
+        <Offscreen>
           <ResultCard ref={cardRef} card={card} />
-        </View>
+        </Offscreen>
       )}
     </View>
   );
