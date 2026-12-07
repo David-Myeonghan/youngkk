@@ -11,7 +11,7 @@ export interface PrivacyDoc {
   sections: Section[];
 }
 
-export const POLICY_UPDATED = "2026-12-07";
+export const POLICY_UPDATED = "2026-12-08";
 
 const EVENT_DESCRIPTIONS: Record<(typeof EVENT_NAMES)[number], string> = {
   app_open: "앱이나 웹을 열었다. 공유 링크로 들어왔는지(예/아니오)를 함께 담는다.",
@@ -112,7 +112,7 @@ export const policy = (contact: string): PrivacyDoc => ({
         {
           ul: [
             "푼 문제 진행(yk.progress.v1)과 끝낸 판 목록(yk.completed.v1). 웹과 같은 내용이다.",
-            "푼 기록(yk.history.v1). 단어마다 마지막 답이 맞았는지 틀렸는지, 그 답을 한 시각, 즐겨찾기 표시, 그리고 끝낸 판 수를 담는다.",
+            "푼 기록(yk.history.v1). 단어마다 마지막 답이 맞았는지 틀렸는지, 그 답을 한 시각, 즐겨찾기 표시, 그리고 끝낸 판 수, 열 문제 판의 최고 점수, 판을 끝낸 날짜(최근 60개까지)를 담는다. 홈 화면의 「내 기록」 카드가 이 값으로 그린다.",
             "서버에서 마지막으로 받은 단어 목록(yk.words.v1). 단어와 뜻 같은 퀴즈 내용뿐이다.",
             "사용 기록을 보내도 되는지를 담는 설정(yk.consent.usage.v1). 홈 화면의 카드나 설정의 「사용 기록 보내기」 스위치에서 고른 값이다. 「보내기」를 고르면 고른 시각(yk.consent.usage-granted-at.v1)도 함께 두고, 그 뒤에 시작한 판만 기록한다. 다른 값으로 바꾸면 이 시각을 지운다.",
             "「보내기」를 고른 경우에만: 익명 번호(yk.anon.v1)와 아직 못 보낸 행동 기록 대기열(yk.events.v1). 웹과 같은 내용이고, 「안 보내기」로 바꾸면 둘 다 지운다.",

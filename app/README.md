@@ -16,7 +16,9 @@
 
 React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 · 「단어장」, bottom tabs)을 두고, 나머지 화면(문제 · 단어 카드 · 결과 · 단어 상세 · 단어 이야기 · 설정)은 그 위에 쌓여 탭 막대를 덮는다(React Navigation 문서의 「탭 위에 쌓기」 구조). 머리줄은 쓰지 않고 화면마다 `src/ui/Screen.tsx`가 안전 영역과 위쪽 막대(판 화면은 「닫기」, 단어 상세 · 단어 이야기 · 설정은 「뒤로」)를 그린다. 탭 안의 화면은 탭 막대가 홈 표시줄 자리를 차지하므로 아래 안전 영역을 더하지 않는다.
 
-- 홈(퀴즈 탭): 오른쪽 위 설정 톱니, 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 사용 기록을 아직 묻지 않았으면 동의 카드(아래 「사용 기록」 절), 알림 한 줄(있을 때), 주 버튼(「시작」, 「이어 풀기 (n/N)」, 또는 다 풀었지만 결과를 못 본 판이면 「결과 보기」), 그 둘일 때 「새로 시작」, 마지막에 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 기록이 있으면 푼 판 수와 아는 말 수 한 줄. 틀린 단어 다시 풀기 판도 끝까지 풀면 푼 판 수에 하나로 센다(끝낸 판이다).
+- 홈(퀴즈 탭): 오른쪽 위 설정 톱니, 제목, 말풍선 「요즘 말, 얼마나 알아요?」, 「오늘의 단어」 카드, 기록이 있으면 「내 기록」 카드, 사용 기록을 아직 묻지 않았으면 동의 카드(아래 「사용 기록」 절), 알림 한 줄(있을 때), 그 아래 빈 칸, 맨 아래 버튼 자리에 주 버튼(「시작」, 「이어 풀기 (n/N)」, 또는 다 풀었지만 결과를 못 본 판이면 「결과 보기」), 그 둘일 때 「새로 시작」, 마지막에 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」. 내용이 화면보다 길면(작은 화면 · 큰 글자) 내용만 스크롤되고 버튼 자리는 그대로다(`src/ui/Screen.tsx`).
+  - 「오늘의 단어」: 지금 단어 목록을 아이디 순으로 늘어놓고, 기기 현지 날짜(YYYY-MM-DD)를 씨앗으로 하나 고른다(`todayWord`, `quiz-core`의 `seededRng`). 같은 날에는 늘 같은 단어고 날이 바뀌면 대체로 다른 단어다. 단어 목록이 바뀌면 같은 날이라도 다른 단어가 될 수 있다. 단어 · 뜻 · 첫 예문을 보이고, 카드 전체가 버튼 하나라 누르면 단어 상세가 열린다(화면 읽기: 「오늘의 단어, 단어, 뜻」, 힌트 「단어를 열어요」). 날짜는 홈을 그릴 때마다 다시 재므로 자정을 넘겨 켜 둔 앱도 홈에 다시 오면 새 날의 단어다. 홈에 머문 채로 자정을 넘기면 다음에 홈에 올 때까지 그대로다. 단어 목록이 비면 카드가 없다.
+  - 「내 기록」: 칸 넷(푼 판, 아는 말, 최고 점수 `n / 10`, 연속으로 푼 날 `n일`)을 두 줄로 놓는다. 칸마다 숫자와 이름을 한 덩어리로 읽는다(「푼 판 3」, 「최고 점수 10문제 중 7개」). 최고 점수는 열 문제 판에서 가장 많이 맞힌 수다. 열 문제보다 작은 복습 판은 넣지 않는다(열 문제 복습 판은 넣는다). 연속으로 푼 날은 판을 끝낸 날이 오늘(오늘 아직 안 풀었으면 어제)부터 거꾸로 며칠 이어졌는지다(`streak`). 아무 문제도 풀지 않았으면 카드가 없다. 판을 끝내기 전이라도 답한 단어가 있으면 카드가 있다. 틀린 단어 다시 풀기 판도 끝까지 풀면 푼 판 수에 하나로 센다(끝낸 판이다).
 - 문제: 왼쪽 위 「닫기」, 가운데 「n / N」, 진행 막대, 묻는 글, 말풍선, 보기 넷. 고르면 진동(맞음 · 틀림)과 정답 표시를 보이고 650ms 뒤 단어 카드로 바뀐다.
 - 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래 · 「더 보기」, 「다음」 또는 마지막에 「결과 보기」.
 - 결과: 점수, 등급 문구, 그 바로 아래 버튼들 「공유하기」(기기 공유 창에 「{점수}점 — {문구}」와 `{웹 출처}/?r={점수}`. 둘 다 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세). 맨 아래 붙박이 자리에 광고 배너(아래 「광고」 절). 버튼은 화면 위쪽에 있어서 배너가 뜨고 사라져도 움직이지 않는다.
@@ -27,7 +29,7 @@ React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 ·
 
 틀린 단어 다시 풀기는 지금 단어 목록에 있는, 마지막에 틀린 단어로 판을 만든다(`beginReview`. 열 개가 넘으면 그중 열 개). 판이 열 문제보다 작아도 위쪽 「n / N」, 진행 막대, 결과의 점수와 등급 문구(맞힌 비율)는 판 크기를 따른다. 풀던 판이 있어도 묻지 않고 새 판으로 바꾼다(「새로 시작」과 같다).
 
-문제와 단어 카드는 서로를 바꿔(replace) 가며 탭 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 단어장 탭에서 시작한 판도 닫거나 「처음으로」를 누르면 퀴즈 탭의 홈이다(`src/navigation/actions.ts`의 `goHome`). 마지막 카드에서 닫거나 그때 앱이 꺼져도 홈의 「결과 보기」가 그 판의 결과로 보내고, 결과 화면에 들어갈 때 푼 판 수를 한 번 센다. 결과에서 밀면 판을 시작한 탭이다. 단어 상세 · 단어 이야기 · 설정은 밀거나 「뒤로」를 누르면 연 화면으로 돌아간다. 판 도중에 단어 카드에서 연 단어 이야기도 닫으면 그 단어 카드 그대로다(카드는 밑에 남아 있다).
+문제와 단어 카드는 서로를 바꿔(replace) 가며 탭 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 단어장 탭에서 시작한 판도 닫거나 「처음으로」를 누르면 퀴즈 탭의 홈이다(`src/navigation/actions.ts`의 `goHome`). 마지막 카드에서 닫거나 그때 앱이 꺼져도 홈의 「결과 보기」가 그 판의 결과로 보내고, 결과 화면에 들어갈 때 푼 판 수를 한 번 세고, 그때 판을 끝낸 날(기기 현지 날짜)과 최고 점수도 적는다(`finish`). 결과에서 밀면 판을 시작한 탭이다. 단어 상세 · 단어 이야기 · 설정은 밀거나 「뒤로」를 누르면 연 화면으로 돌아간다. 판 도중에 단어 카드에서 연 단어 이야기도 닫으면 그 단어 카드 그대로다(카드는 밑에 남아 있다).
 웃긴 오답은 늘 켠다(앱에는 실험 배정이 없다). 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
 
 ## 시뮬레이터에서 돌려 보기 (Release 빌드)
@@ -50,7 +52,7 @@ xcrun simctl launch <시뮬레이터 UDID> app.example.youngkk
 
 광고 · 추적 허용 모듈은 네이티브 코드라, 이 둘이 처음 들어가는 빌드나 플러그인 설정을 바꾼 뒤에는 `expo prebuild --clean`으로 다시 만든다. 추적 허용 창을 다시 보려면 앱을 지우는 것만으로는 모자랄 수 있다. `xcrun simctl privacy <UDID> reset all app.example.youngkk`로 그 앱의 권한 기록도 지운다. Maestro의 `launchApp`은 따로 적지 않으면 추적 허용까지 모든 권한을 미리 허용한다. 그래서 흐름들은 처음 켤 때 `permissions: { userTracking: unset }`으로 그 값을 비워 새로 깐 앱처럼 추적 창이 뜨게 한다.
 
-한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)과 단어장 흐름(처음 켠 단어장은 빈 안내 → 「시작」으로 한 판 → 결과의 단어를 열고 돌아오기 → 홈에 「틀린 단어 다시 풀기 (n)」 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 n문제 판 → 끝내면 홈 → 설정의 문의 주소)은 Maestro로 돌린다.
+한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)과 단어장 흐름(처음 켠 단어장은 빈 안내 → 「시작」으로 한 판 → 결과의 단어를 열고 돌아오기 → 홈에 「틀린 단어 다시 풀기 (n)」 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 n문제 판 → 끝내면 홈 → 설정의 문의 주소), 홈 카드 흐름(새로 깐 앱의 홈에 「오늘의 단어」만 있고 「내 기록」은 없음 → 한 판 → 홈에 「내 기록」(푼 판 1, 최고 점수, 연속으로 푼 날 1일) → 오늘의 단어를 누르면 같은 단어의 상세)은 Maestro로 돌린다.
 
 단어 이야기 흐름(첫 단어 카드 → 「더 보기」 → 웹 페이지 → 「뒤로」 · 가장자리 밀기로 같은 카드 → 판을 끝까지 → 결과의 단어 상세에서도 「더 보기」)은 꾸러미의 단어를 그대로 주는 웹 서버가 있어야 한다. 가짜 단어(`--fixture`)는 서버 DB에 없어 페이지가 404다. 이 저장소의 웹을 로컬 미리 보기로 띄우고, 관리 API로 단어를 넣고 게시한 뒤, 그 서버의 단어로 꾸러미를 만든다. 시뮬레이터는 맥의 `localhost`에 닿는다. iOS 빌드의 `Info.plist`는 `NSAllowsLocalNetworking: true`(Expo 템플릿 기본값)라서 Release 빌드도 `http://localhost`를 연다.
 
@@ -74,6 +76,7 @@ maestro --device <시뮬레이터 UDID> test app/e2e/consent.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/ads.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/reminder.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/reminder-denied.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/home.yaml
 ```
 
 ## 폰 · 시뮬레이터에서 돌려 보기
@@ -144,7 +147,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - `src/navigation/RootNavigator.tsx` 아래 탭(퀴즈 · 단어장)과 그 위의 화면 쌓기(문제 · 단어 카드 · 결과 · 단어 상세 · 단어 이야기 · 설정), 밀기 설정. `src/navigation/types.ts` 화면 이름과 인자. `src/navigation/actions.ts` 홈으로 가기(`goHome`)와 탭 화면에서 판을 여는 훅(`useRoundStarter`, 두 번 눌러도 판 하나). `src/navigation/QuizSession.tsx` 이번 실행의 단어 목록 · 풀던 판 · 홈 알림 한 줄을 화면들이 함께 본다.
 - `src/screens/` 화면 여덟(홈 · 문제 · 단어 카드 · 결과 · 단어장 · 단어 상세 · 단어 이야기 · 설정). 그리기만 하고 판단은 아래 `src/quiz/` · `src/wordbook/` · `src/settings/` · `src/story/`의 순수 함수에 맡긴다.
 - `src/quiz/roundFlow.ts` 한 판의 동작: `beginRound` · `beginReview`(판을 만들어 저장), `checkResume`(저장된 판이 이어 풀 판 · 결과를 못 본 판 · 없음인지, 단어가 사라진 판은 지운다) · `roundState`(메모리의 판으로 같은 판정), `questionFor`(웃긴 오답을 켠 문제), `pick`(답을 판과 단어 기록에 남긴다), `finish`(완주를 적고 처음 끝낸 판만 판 수를 센다. 점수는 `resultModel`이 계산한다).
-- `src/quiz/homeModel.ts` · `questionModel.ts` · `resultModel.ts` 화면이 그릴 글과 상태(주 버튼 글, 보기마다의 상태와 읽어 줄 글, 단어 카드의 다음 화면, 점수 · 공유 글 · 단어 목록, 단어 줄의 맞힘 · 틀림 표시 `markOf`). `src/quiz/review.ts` 「틀린 단어 다시 풀기 (n)」과 그 단어들(`reviewEntry`. 홈 · 결과 · 단어장의 「다시 풀기」가 모두 이것을 쓴다).
+- `src/quiz/homeModel.ts` · `questionModel.ts` · `resultModel.ts` 화면이 그릴 글과 상태(주 버튼 글, 홈의 오늘의 단어(`todayWord`) · 내 기록 카드 글, 보기마다의 상태와 읽어 줄 글, 단어 카드의 다음 화면, 점수 · 공유 글 · 단어 목록, 단어 줄의 맞힘 · 틀림 표시 `markOf`). `src/quiz/review.ts` 「틀린 단어 다시 풀기 (n)」과 그 단어들(`reviewEntry`. 홈 · 결과 · 단어장의 「다시 풀기」가 모두 이것을 쓴다).
 - `src/wordbook/model.ts` 단어장의 줄(`wordbookRows`: 풀어 본 단어만, 지금 목록에 있는 것만, 가나다순, 거르기 셋), 빈 이유(`emptyReason`), 글. `src/settings/model.ts` 설정의 글, 개인정보 처리방침 주소, 문의 메일 주소.
 - `src/ui/` 공용 조각: `tokens.ts`(간격 · 글자 크기 · 글자 크기 상한 · 색 훅), `Text`, `Bubble`, `Button`, `ChoiceButton`, `Segments`, `Screen`(안전 영역 · 위쪽 막대 · 오른쪽 위 자리 · 아래 버튼 자리. 몸통은 스크롤되는 내용, 스스로 스크롤되는 목록, 또는 여백 없이 꽉 채우는 웹뷰), `WordRow`(단어 한 줄, 결과 · 단어장), `WordContent`(단어 · 뜻 · 예문 · 유래 · 「더 보기」, 단어 카드 · 단어 상세), `SegmentedControl`(단어장 거르기), `Marks`(톱니 · 탭 표시를 상자로 그린 것).
 - `src/theme.ts` 색 13개(웹의 `theme.css.ts`와 같은 값, `theme.test.ts`가 비교한다).
@@ -160,13 +163,13 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - `src/releaseCheck.ts` 스토어 빌드 설정 검사. `scripts/` 아이콘 만들기와 PNG 읽기.
 - `src/native/storage.ts` 기기 저장소 `deviceStore`. `expo-sqlite/kv-store`의 동기 API를 공용 `../quiz-state/fallbackStore.ts`(던지면 그 키만 메모리에 둔다. 웹의 localStorage도 같은 것을 쓴다)에 잇는다.
 - `src/words/source.ts` 쓸 단어 고르기(`currentWords`: 보관한 것이 쓸 만하면 그것, 아니면 꾸러미), 받은 파일 판정(`acceptable`: 잘리지 않았고 꾸러미의 절반 이상, 4개 이상), 단어 파일 주소(`wordsUrlFor`). `src/words/refresh.ts` 뒤에서 받아 보관(8초 제한, 지금 쓰는 목록은 안 바꾼다). `src/words/bundled.ts` 꾸러미 단어. `src/words/countFile.ts` 빌드 설정이 꾸러미 파일의 단어 수를 읽는다(node 전용).
-- `src/history/history.ts` 푼 판 수와 단어별 마지막 결과 · 즐겨찾기. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`)와 「보내기」를 고른 시각, 판을 기록해도 되는지(`roundTrackable`).
+- `src/history/history.ts` 푼 판 수, 단어별 마지막 결과 · 즐겨찾기, 열 문제 판의 최고 점수(`best`), 판을 끝낸 날(`days`, 중복 없이 최근 60개)과 연속으로 푼 날(`streak`). 저장 키는 그대로 `yk.history.v1`이고, `best` · `days`가 없는 옛 기록은 그대로 읽고 0 · 빈 목록으로 본다. `src/consent/usage.ts` 사용 기록 동의(`unasked` · `granted` · `denied`)와 「보내기」를 고른 시각, 판을 기록해도 되는지(`roundTrackable`).
 - `src/usage/telemetry.ts` 동의로 감싼 사용 기록(`createUsage`). `src/usage/UsageContext.tsx` 그것을 화면들에 나눠 주고 앱을 켤 때 · 뒤로 갈 때를 잇는다. `src/native/usage.ts` 기기 저장소 · `fetch` · `expo-crypto`에 잇는다. `src/ui/ConsentCard.tsx` 홈의 동의 카드.
 - `scripts/words.ts` 꾸러미 단어 파일 만들기(`npm run words -w app -- [--fixture] [--min <n>]`). 기본은 `EXPO_PUBLIC_WEB_URL` 출처의 `/words.ko-KR.json`, `--fixture`는 `../web/e2e/fixtures/words.ko-KR.json`(개발 · 시뮬레이터용 가짜 단어). 파일의 `source`에 받은 서버의 출처(가짜 단어면 `fixture`)를 적는다. 앱은 이 칸을 읽지 않는다. 만든 `assets/words.ko-KR.json`은 저장소에 넣지 않고, 루트 `.easignore`가 EAS 빌드에만 다시 넣는다. 이 파일이 없으면 Metro 번들이 실패한다(타입 검사는 통과한다).
-- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름, 광고 흐름, 월요일 알림 켜기 · 끄기 흐름과 거절 흐름(Maestro). 모두 처음에 추적 허용 창(과 시험용 앱 아이디에 붙은 Google 설명 화면)이 뜨면 답하고, 뜨지 않으면 그냥 지나간다. 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
+- `e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml` · `e2e/home.yaml` 시뮬레이터의 한 판 흐름, 단어장 흐름, 단어 이야기 흐름, 사용 기록 동의 흐름, 광고 흐름, 월요일 알림 켜기 · 끄기 흐름과 거절 흐름, 홈 카드 흐름(Maestro). 모두 처음에 추적 허용 창(과 시험용 앱 아이디에 붙은 Google 설명 화면)이 뜨면 답하고, 뜨지 않으면 그냥 지나간다. 앞의 셋은 새로 깐 앱의 동의 카드를 「안 보내기」로 닫고 시작한다.
 
 순수 모듈(`config`, `navigation`, `host`, `notify`, `reminder/model`, `reply`, `recovery`, `adsConfig`, `adsConsent`, `ads/launch`, `releaseCheck`, `theme`, `quiz/*`, `wordbook/model`, `settings/model`, `story/gate`, `story/model`, `words/source`, `words/refresh`, `words/countFile`, `history/history`, `consent/usage`, `usage/telemetry`)과 `scripts/words.ts`, `app.config.ts`, `eas.json` 모양, `.easignore`가 `.gitignore`와 맞는지, 아이콘 파일만 루트 `npm test`가 시험한다. 이 시험은 `react-native`를 가져오지 않는다. 저장소 시험은 가짜 저장소(`src/testing/memoryStore.ts`), 알림 시험은 가짜 기기 알림(`src/testing/fakeNotify.ts`)으로 한다.
-화면(`screens/`, `ui/`, `navigation/`, `reminder/useReminder.ts` · `reminder/ReminderControl.tsx`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml`)과 스크린샷으로 확인한다.
+화면(`screens/`, `ui/`, `navigation/`, `reminder/useReminder.ts` · `reminder/ReminderControl.tsx`), `Offline.tsx`, `nativeHost.ts`, `nativeNotify.ts`, `nativeAds.ts`, `native/*`, `words/bundled.ts`는 단위 시험이 없다. 화면은 시뮬레이터에서 Maestro 흐름(`e2e/round.yaml` · `e2e/wordbook.yaml` · `e2e/word-story.yaml` · `e2e/consent.yaml` · `e2e/ads.yaml` · `e2e/reminder.yaml` · `e2e/reminder-denied.yaml` · `e2e/home.yaml`)과 스크린샷으로 확인한다.
 
 ## 빌드 프로필과 출시 설정
 
