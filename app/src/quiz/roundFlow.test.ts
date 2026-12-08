@@ -243,3 +243,26 @@ describe("finish", () => {
     expect(loadHistory(store).days).toEqual(["2026-11-23"]);
   });
 });
+
+describe("beginRound — 맞힌 단어 빼기", () => {
+  it("맞힌 단어는 다음 판에 없고, 틀린 단어는 다시 나온다", () => {
+    // 19개 중 9개를 맞히면 남은 10개(틀린 1개 + 안 푼 9개)가 그대로 다음 판이 된다.
+    const nineteen = words(19);
+    const store = memoryStore();
+    const first = beginRound(store, nineteen, NOW);
+    let next = first;
+    for (let i = 0; i < 9; i++) {
+      const question = questionFor(next, nineteen, i);
+      if (question === null) throw new Error("문제를 못 만들었다");
+      next = pick(store, next, nineteen, i, question.answerIndex, NOW).progress;
+    }
+    const last = questionFor(next, nineteen, 9);
+    if (last === null) throw new Error("문제를 못 만들었다");
+    pick(store, next, nineteen, 9, (last.answerIndex + 1) % last.choices.length, NOW);
+    const wrongId = first.wordIds[9];
+    const right = new Set(first.wordIds.slice(0, 9));
+    const second = beginRound(store, nineteen, NOW + HOUR);
+    expect(second.wordIds.filter((id) => right.has(id))).toEqual([]);
+    expect(second.wordIds).toContain(wrongId);
+  });
+});

@@ -7,12 +7,20 @@ export interface RoundOptions {
   size?: number;
   newCount?: number;
   newWithinDays?: number;
+  /**
+   * 마지막에 맞힌 단어의 아이디 → 맞힌 때(ms). 여기 있는 단어는 판에 넣지 않고, 나머지 단어로 판을 못 채울 때만
+   * 오래전에 맞힌 것부터 채운다. 틀린 단어와 안 푼 단어는 늘 고를 수 있다.
+   */
+  solvedAt?: ReadonlyMap<string, number>;
 }
 
 const DAY_MS = 86_400_000;
 const NEW_WITHIN_DAYS = 7;
 /** 한 판의 문제 수. 판을 만드는 곳은 모두 이 값을 쓴다. */
 export const ROUND_SIZE = 10;
+
+/** 아이디 순(오름차순) 비교. 목록이 오는 순서와 상관없이 늘 같은 순서를 만든다. */
+export const byId = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** YYYY-MM-DD 이고 달력에 있는 날이면 그 날의 UTC 0시를 일 단위로(하루 차이가 1), 아니면 null. */
 export function utcDay(date: string): number | null {
@@ -53,17 +61,29 @@ export function pickRound(words: Word[], opts: RoundOptions): Word[] {
     seen.add(w.id);
     return true;
   });
+  const solvedAt = opts.solvedAt ?? new Map<string, number>();
+  const open = active.filter((w) => !solvedAt.has(w.id));
   const fresh = shuffled(
-    active.filter((w) => isNewOn(w, today, withinDays)),
+    open.filter((w) => isNewOn(w, today, withinDays)),
     rng,
   );
   const old = shuffled(
-    active.filter((w) => !isNewOn(w, today, withinDays)),
+    open.filter((w) => !isNewOn(w, today, withinDays)),
     rng,
   );
 
   const chosenNew = fresh.slice(0, Math.min(newCount, size));
   const rest = [...old, ...fresh.slice(chosenNew.length)];
   const chosen = [...chosenNew, ...rest.slice(0, size - chosenNew.length)];
+  if (chosen.length < size) {
+    const solved = active
+      .flatMap((w) => {
+        const at = solvedAt.get(w.id);
+        return at === undefined ? [] : [{ w, at }];
+      })
+      .sort((a, b) => a.at - b.at || byId(a.w.id, b.w.id))
+      .map(({ w }) => w);
+    chosen.push(...solved.slice(0, size - chosen.length));
+  }
   return shuffled(chosen, rng);
 }

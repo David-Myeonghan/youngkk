@@ -140,3 +140,42 @@ describe("isNew — 최근 추가 단어", () => {
     expect(isNew(word(0, "2026-12-08"), "2026-02-30")).toBe(false);
   });
 });
+
+describe("pickRound — 맞힌 단어 빼기 (solvedAt)", () => {
+  const old20 = () => Array.from({ length: 20 }, (_, i) => word(i, "2026-01-01"));
+
+  it("맞힌 단어는 나머지로 판을 채울 수 있으면 넣지 않는다", () => {
+    const solvedAt = new Map<string, number>(Array.from({ length: 10 }, (_, i) => [`w${i}`, 1000 + i]));
+    for (const seed of ["a", "b", "c", "d"]) {
+      const ids = pickRound(old20(), { today: TODAY, rng: seededRng(seed), solvedAt }).map((w) => w.id);
+      expect(ids).toHaveLength(10);
+      expect(ids.filter((id) => solvedAt.has(id))).toEqual([]);
+    }
+  });
+
+  it("모자라면 오래전에 맞힌 것부터 채운다", () => {
+    // w0~w16 을 맞혔다. w16 이 가장 오래전, w0 이 가장 최근.
+    const solvedAt = new Map<string, number>(Array.from({ length: 17 }, (_, i) => [`w${i}`, 2000 - i]));
+    const ids = pickRound(old20(), { today: TODAY, rng: seededRng("a"), solvedAt }).map((w) => w.id);
+    expect(ids).toHaveLength(10);
+    expect(ids.filter((id) => !solvedAt.has(id)).sort()).toEqual(["w17", "w18", "w19"]);
+    expect(ids.filter((id) => solvedAt.has(id)).sort()).toEqual(["w10", "w11", "w12", "w13", "w14", "w15", "w16"]);
+  });
+
+  it("맞힌 새 단어도 새 단어 몫에 들지 않는다", () => {
+    const solvedAt = new Map([["w0", 1], ["w1", 2]] as const);
+    const round = pickRound(thirty(), { today: TODAY, rng: seededRng("a"), solvedAt });
+    expect(round.map((w) => w.id)).not.toContain("w0");
+    expect(round.map((w) => w.id)).not.toContain("w1");
+    expect(round.filter(isNewWord)).toHaveLength(3);
+  });
+
+  it("solvedAt 이 없거나 비어 있으면 이 기능 전과 같은 판", () => {
+    // solvedAt 을 넣기 전 pickRound 가 seed "z" 로 만든 판.
+    const before = ["w8", "w1", "w19", "w20", "w2", "w13", "w3", "w17", "w11", "w24"];
+    const ids = (solvedAt?: Map<string, number>) =>
+      pickRound(thirty(), { today: TODAY, rng: seededRng("z"), solvedAt }).map((w) => w.id);
+    expect(ids()).toEqual(before);
+    expect(ids(new Map())).toEqual(before);
+  });
+});

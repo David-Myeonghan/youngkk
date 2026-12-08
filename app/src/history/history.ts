@@ -145,6 +145,11 @@ export function toggleFavorite(store: KeyValue, wordId: string): History {
   return save(store, withRecord(history, wordId, { ...record, favorite: !record.favorite }));
 }
 
+/** 마지막에 맞힌 단어의 아이디 → 맞힌 때. 새 판은 이 단어들을 빼고 고른다(pickRound 의 solvedAt). */
+export function solvedAt(history: History): Map<string, number> {
+  return new Map(Object.entries(history.words).flatMap(([id, r]) => (r.last === "correct" ? [[id, r.at] as const] : [])));
+}
+
 /** 마지막에 틀린 단어. 지금 단어 목록에 있는 것만, 목록 순서로. */
 export function wrongWordIds(history: History, words: Word[]): string[] {
   return words.filter((w) => recordOf(history, w.id)?.last === "wrong").map((w) => w.id);
