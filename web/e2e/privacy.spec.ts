@@ -6,7 +6,7 @@ test("/privacy/ 는 앱이 아니라 정적 방침 페이지를 준다", async (
   await expect(page).toHaveTitle("뭔말이야 개인정보 처리방침");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("뭔말이야 개인정보 처리방침");
   await expect(page.locator("#root")).toHaveCount(0);
-  await expect(page.getByText(/개인정보에 관한 문의와 삭제 요청/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "13. 개인정보 보호책임자" })).toBeVisible();
 });
 
 test("방침 페이지는 스크립트 없이 오고 밖으로 요청하지 않는다", async ({ page }) => {

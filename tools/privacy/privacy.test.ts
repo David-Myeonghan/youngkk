@@ -122,7 +122,7 @@ describe("방침이 코드와 맞는다", () => {
   });
 
   it("앱의 사용 기록은 고른 사람에게서만, 끄는 곳은 설정의 스위치다 (app/src/usage · consent)", () => {
-    expect(text).toContain("앱은 「보내기」를 고른 경우에만 보낸다");
+    expect(text).toContain("「보내기」를 고른 경우에만 아래 정보를 서버로 보냅니다");
     expect(text).toContain("설정의 「사용 기록 보내기」 스위치");
   });
 
@@ -134,32 +134,32 @@ describe("방침이 코드와 맞는다", () => {
 
   it("앱의 단어 화면(출처 줄 · 「공유하기」)과 웹의 단어 페이지는 사용 기록을 보내지 않는다고 적었다 (app/src/ui/WordContent.tsx, web/app/w/[id], web/e2e/word.spec.ts)", () => {
     expect(text).not.toContain("「단어 이야기」");
-    expect(text).toMatch(/출처 줄을 누르면 그 사이트가 기기 브라우저로 열린다/);
-    expect(text).toMatch(/단어 화면의 「공유하기」는 사용 기록을 보내지 않는다/);
-    expect(text).toMatch(/웹 페이지\(앱 소개 페이지, 단어 페이지 \/w\/<아이디>, 처리방침, 문의\)는 사용 기록을 보내지 않는다/);
+    expect(text).toMatch(/출처 줄을 누르면 그 사이트가 기기 브라우저로 열립니다/);
+    expect(text).toMatch(/단어 화면의 「공유하기」는 사용 기록을 보내지 않습니다/);
+    expect(text).toMatch(/웹 페이지\(앱 소개 페이지, 단어 페이지 \/w\/<아이디>, 처리방침, 문의\)는 사용 기록을 보내지 않습니다/);
   });
 
   it("퀴즈는 앱에서만 풀고, 예전 웹 퀴즈가 남긴 기록 · 브라우저 값을 적었다 (web/app/page.tsx 는 소개만)", () => {
-    expect(text).toMatch(/퀴즈는 앱에서만 풀 수 있다\. 2026-12-08 전에는 웹에서도 퀴즈를 풀 수 있었고/);
-    expect(text).toMatch(/웹 페이지는 브라우저의 웹 저장소\(localStorage\)를 쓰지 않는다/);
+    expect(text).toMatch(/퀴즈는 앱에서만 풀 수 있습니다\. 2026-12-08 전에는 웹에서도 퀴즈를 풀 수 있었고/);
+    expect(text).toMatch(/웹 페이지는 브라우저의 웹 저장소\(localStorage\)를 쓰지 않고 쿠키도 만들지 않습니다/);
     expect(text).not.toMatch(/웹에는 아직 끄기 설정이 없다/);
   });
 
   it("결과 · 단어 카드 그림은 기기 안에서 만들고, 사진 보관함은 「이미지 저장」을 고를 때 쓰기만 한다고 적었다 (app/src/native/share.ts, app/app.config.ts)", () => {
     expect(text).toMatch(/결과 화면의 「공유하기」는 점수 카드 그림을 기기 안에서 만들어/);
-    expect(text).toMatch(/카드에는 앱 이름, 얼굴 표식, 점수, 등급 문구, 그 판에 푼 단어\(단어만, 뜻과 맞힘 여부는 없다\), 사이트 주소만 있다/);
-    expect(text).toMatch(/단어 화면의 「공유하기」도 같은 방식으로 단어 카드 그림을 만든다/);
-    expect(text).toMatch(/단어 카드에는 앱 이름, 얼굴 표식, 단어, 뜻, 첫 예문, 사이트 주소만 있다/);
-    expect(text).toMatch(/그림은 서버로 보내지 않는다/);
-    expect(text).toMatch(/「이미지 저장」을 고르면[^.]*사진 보관함에 추가해도 되는지 묻는다/);
-    expect(text).toMatch(/앱은 사진 보관함의 사진을 읽지 않는다/);
+    expect(text).toMatch(/카드에는 앱 이름, 얼굴 표식, 점수, 등급 문구, 그 판에 푼 단어\(단어만 있고 뜻과 맞힘 여부는 없습니다\), 사이트 주소만 있습니다/);
+    expect(text).toMatch(/단어 화면의 「공유하기」도 같은 방식으로 단어 카드 그림을 만듭니다/);
+    expect(text).toMatch(/단어 카드에는 앱 이름, 얼굴 표식, 단어, 뜻, 첫 예문, 사이트 주소만 있습니다/);
+    expect(text).toMatch(/그림은 서버로 보내지 않습니다/);
+    expect(text).toMatch(/「이미지 저장」을 고르면[^.]*사진 보관함에 추가해도 되는지 묻습니다/);
+    expect(text).toMatch(/앱은 사진 보관함의 사진을 읽지 않습니다/);
   });
 
   it("쓰는 곳 · 연령 · 문의처 절이 있다", () => {
     const titles = policy("X").sections.map((s) => s.title);
-    for (const t of ["함께 쓰는 곳", "어린이", "삭제를 요청하려면", "문의", "얼마나 오래 보관하나"]) expect(titles).toContain(t);
+    for (const t of ["6. 정보를 처리하는 다른 회사", "12. 만 14세 미만 아동", "10. 이용자의 권리와 행사 방법", "13. 개인정보 보호책임자", "8. 보관 기간과 파기", "14. 권익침해 구제 방법"]) expect(titles).toContain(t);
     expect(text).toContain("16세 이상");
-    expect(text).toContain("자동 삭제는 아직 없다");
+    expect(text).toContain("자동 삭제는 하지 않습니다");
   });
 });
 
