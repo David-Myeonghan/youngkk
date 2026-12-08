@@ -44,7 +44,7 @@ appId: app.example.youngkk
     text: "\\d+ / 10"
 - tapOn:
     id: "result-home"
-# 최근 푼 단어: 이번 판의 단어 세 줄. 마지막에 푼 열째 문제의 단어가 맨 위다.
+# 최근 푼 단어: 이번 판의 단어 세 줄(순서는 단위 시험 homeModel.test.ts 가 본다). 첫 줄을 누르면 그 단어의 상세다.
 - assertVisible:
     id: "home-recent"
 - assertVisible:

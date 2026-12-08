@@ -13,7 +13,7 @@ export interface ResultRow {
   correct: boolean;
 }
 
-/** 단어 줄의 맞힘 · 틀림 표시와 화면 읽기 글. 결과의 이번 판 줄과 단어장의 줄이 같은 것을 쓴다. */
+/** 단어 줄의 맞힘 · 틀림 표시와 화면 읽기 글. 결과의 이번 판 줄, 단어장의 줄, 홈의 최근 푼 단어가 같은 것을 쓴다. */
 export function markOf(word: string, correct: boolean): { mark: "맞힘" | "틀림"; label: string } {
   const mark = correct ? "맞힘" : "틀림";
   return { mark, label: `${word}, ${mark}` };

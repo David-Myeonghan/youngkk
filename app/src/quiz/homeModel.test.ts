@@ -179,12 +179,13 @@ describe("최근 푼 단어 카드", () => {
     expect(recentOf(solved([["gone", "correct", 50]]))).toBeNull();
   });
 
-  it("푼 때가 같으면 아이디 순(늘 같은 순서)", () => {
+  it("푼 때가 같으면 아이디 순(목록이 오는 순서와 상관없다)", () => {
     const history = solved([
       ["w3", "correct", 5],
       ["w1", "correct", 5],
     ]);
     expect(recentOf(history)?.words.map((w) => w.wordId)).toEqual(["w1", "w3"]);
+    expect(recentOf(history, [...WORDS].reverse())?.words.map((w) => w.wordId)).toEqual(["w1", "w3"]);
   });
 });
 

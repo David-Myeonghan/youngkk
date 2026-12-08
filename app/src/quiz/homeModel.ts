@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 import type { UsageConsent } from "../consent/usage";
 import { recordOf, streak, summary, type History } from "../history/history";
 import { CARD_COPY } from "./questionModel";
+import type { ResultRow } from "./resultModel";
 import { reviewEntry, type ReviewEntry } from "./review";
 import type { RoundState } from "./roundFlow";
 
@@ -39,23 +40,18 @@ export const RECORD_COPY = { title: "내 기록", rounds: "푼 판", known: "아
  * 날짜를 씨앗으로 아이디 순으로 늘어놓은 목록에서 하나를 고른다(목록이 오는 순서와 상관없게).
  * 목록이 바뀌면 같은 날이라도 다른 단어가 될 수 있다. 빈 목록이면 null.
  */
+/** 아이디 순(오름차순) 비교. 목록이 오는 순서와 상관없이 늘 같은 순서를 만든다. */
+const byId = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 export function todayWord(words: readonly Word[], today: string): Word | null {
   if (words.length === 0) return null;
-  const sorted = [...words].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const sorted = [...words].sort((a, b) => byId(a.id, b.id));
   return sorted[Math.floor(seededRng(today)() * sorted.length)] ?? null;
 }
 
-/** 홈의 「최근 푼 단어」 카드. 마지막으로 푼 때가 늦은 단어부터 RECENT_COUNT 개. */
+/** 홈의 「최근 푼 단어」 카드. 마지막으로 푼 때가 늦은 단어부터 RECENT_COUNT 개. 줄은 결과의 줄과 같은 모양(ResultRow)이다. */
 export const RECENT_COPY = { title: "최근 푼 단어" } as const;
 export const RECENT_COUNT = 3;
-
-export interface RecentWord {
-  wordId: string;
-  word: string;
-  meaning: string;
-  /** 마지막으로 풀었을 때 맞혔는지. */
-  correct: boolean;
-}
 
 export interface HomeInput {
   words: Word[];
@@ -95,7 +91,7 @@ export interface HomeModel {
   /** 내 기록 카드(푼 판 · 아는 말 · 최고 점수 · 연속으로 푼 날). 아무것도 풀지 않았으면 null. */
   record: { title: string; cells: RecordCell[] } | null;
   /** 최근 푼 단어 카드. 지금 목록에 있는 단어를 하나도 안 풀었으면 null. */
-  recent: { title: string; words: RecentWord[] } | null;
+  recent: { title: string; words: ResultRow[] } | null;
   /** 「틀린 단어 다시 풀기 (n)」과 그 단어들. 틀린 단어가 없으면 null. */
   review: ReviewEntry | null;
   notice: string | null;
@@ -128,13 +124,13 @@ function recordCells(history: History, today: string): RecordCell[] {
 }
 
 /** 지금 목록에 있는 단어만, 마지막으로 푼 때(at)가 늦은 것부터. 같은 때면 아이디 순이다. */
-function recentWords(history: History, words: Word[]): { title: string; words: RecentWord[] } | null {
+function recentWords(history: History, words: Word[]): { title: string; words: ResultRow[] } | null {
   const solved = words
     .flatMap((w) => {
       const record = recordOf(history, w.id);
       return record === undefined ? [] : [{ w, record }];
     })
-    .sort((a, b) => b.record.at - a.record.at || (a.w.id < b.w.id ? -1 : a.w.id > b.w.id ? 1 : 0))
+    .sort((a, b) => b.record.at - a.record.at || byId(a.w.id, b.w.id))
     .slice(0, RECENT_COUNT)
     .map(({ w, record }) => ({ wordId: w.id, word: w.word, meaning: w.meaning, correct: record.last === "correct" }));
   return solved.length === 0 ? null : { title: RECENT_COPY.title, words: solved };
