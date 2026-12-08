@@ -5,8 +5,11 @@ import type { Word } from "../quiz-core/types";
 import type { Progress } from "./progress";
 import { localDate } from "./today";
 
-export function startRound(words: Word[], opts: { today: string; roundId: string; now?: number }): Progress {
-  const picked = pickRound(words, { today: opts.today, rng: seededRng(opts.roundId) });
+export function startRound(
+  words: Word[],
+  opts: { today: string; roundId: string; now?: number; solvedAt?: ReadonlyMap<string, number> },
+): Progress {
+  const picked = pickRound(words, { today: opts.today, rng: seededRng(opts.roundId), solvedAt: opts.solvedAt });
   return { roundId: opts.roundId, wordIds: picked.map((w) => w.id), answers: [], startedAt: opts.now ?? Date.now() };
 }
 

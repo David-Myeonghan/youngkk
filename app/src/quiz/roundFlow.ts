@@ -6,7 +6,7 @@ import { newRoundId } from "../../../quiz-state/ids";
 import { clearProgress, loadProgress, saveProgress, type KeyValue, type Progress } from "../../../quiz-state/progress";
 import { answer, isFinished, questionAt, startRound, startRoundFrom } from "../../../quiz-state/session";
 import { localDate } from "../../../quiz-state/today";
-import { recordAnswer, recordRoundDone } from "../history/history";
+import { loadHistory, recordAnswer, recordRoundDone, solvedAt } from "../history/history";
 
 /** 앱에는 실험 배정이 없어서 웃긴 오답을 늘 켠다. 문제를 만드는 곳은 모두 questionFor 를 거친다. */
 export const FUNNY_WRONG = true;
@@ -19,8 +19,14 @@ export type RoundState = { kind: "none" } | { kind: "resume"; progress: Progress
 
 export type ResumeCheck = RoundState | { kind: "words-changed" };
 
+/** 새 판. 마지막에 맞힌 단어는 빼고 틀린 단어 · 안 푼 단어에서 고른다(모자라면 오래전에 맞힌 것부터 채운다). */
 export function beginRound(store: KeyValue, words: Word[], now: number): Progress {
-  const progress = startRound(words, { today: localDate(new Date(now)), roundId: newRoundId(), now });
+  const progress = startRound(words, {
+    today: localDate(new Date(now)),
+    roundId: newRoundId(),
+    now,
+    solvedAt: solvedAt(loadHistory(store)),
+  });
   saveProgress(store, progress);
   return progress;
 }

@@ -6,6 +6,7 @@ import {
   loadHistory,
   recordAnswer,
   recordRoundDone,
+  solvedAt,
   streak,
   summary,
   toggleFavorite,
@@ -263,5 +264,22 @@ describe("summary", () => {
     };
     expect(summary(history)).toEqual({ rounds: 3, known: 2, seen: 3 });
     expect(summary(EMPTY)).toEqual({ rounds: 0, known: 0, seen: 0 });
+  });
+});
+
+describe("solvedAt", () => {
+  it("마지막에 맞힌 단어만, 맞힌 때와 함께", () => {
+    const history: History = {
+      rounds: 1,
+      words: {
+        a: { last: "correct", at: 5, favorite: false },
+        b: { last: "wrong", at: 6, favorite: true },
+        c: { last: "correct", at: 7, favorite: true },
+      },
+    };
+    expect([...solvedAt(history)]).toEqual([
+      ["a", 5],
+      ["c", 7],
+    ]);
   });
 });

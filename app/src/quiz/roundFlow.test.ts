@@ -243,3 +243,21 @@ describe("finish", () => {
     expect(loadHistory(store).days).toEqual(["2026-11-23"]);
   });
 });
+
+describe("beginRound — 맞힌 단어 빼기", () => {
+  it("맞힌 단어는 다음 판에 없고, 틀린 단어는 다시 나온다", () => {
+    // 19개 중 9개를 맞히면 남은 10개(틀린 1개 + 안 푼 9개)가 그대로 다음 판이 된다.
+    const nineteen = words(19);
+    const store = memoryStore();
+    const first = beginRound(store, nineteen, NOW);
+    const next = solved(store, first, 9);
+    const last = questionFor(next, WORDS, 9);
+    if (last === null) throw new Error("문제를 못 만들었다");
+    pick(store, next, WORDS, 9, (last.answerIndex + 1) % last.choices.length, NOW);
+    const wrongId = first.wordIds[9];
+    const right = new Set(first.wordIds.slice(0, 9));
+    const second = beginRound(store, nineteen, NOW + HOUR);
+    expect(second.wordIds.filter((id) => right.has(id))).toEqual([]);
+    expect(second.wordIds).toContain(wrongId);
+  });
+});
