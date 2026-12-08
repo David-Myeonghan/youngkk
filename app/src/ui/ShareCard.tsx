@@ -37,11 +37,15 @@ function FaceMark({ color }: { color: string }) {
   );
 }
 
+/** 오른쪽 열(aside)의 폭(pt). 결과 카드의 푼 단어 열이 쓴다. */
+const ASIDE_WIDTH = 112;
+
 /**
  * 공유 그림의 틀: 보라 바탕, 위에 표식과 앱 이름, 가운데에 children, 맨 아래에 사이트 이름.
+ * aside 가 있으면 오른쪽에 위아래로 긴 열을 하나 두고, 나머지는 그 왼쪽에 놓는다.
  * 화면 밖(화면 왼쪽 바깥)에 그려 두고 「공유하기」를 누르면 찍는다(native/share.ts 의 captureCard).
  */
-function CardFrame({ site, ref, children }: { site: string; ref?: Ref<HostInstance>; children: ReactNode }) {
+function CardFrame({ site, ref, aside, children }: { site: string; ref?: Ref<HostInstance>; aside?: ReactNode; children: ReactNode }) {
   return (
     <View
       ref={ref}
@@ -51,15 +55,21 @@ function CardFrame({ site, ref, children }: { site: string; ref?: Ref<HostInstan
         height: CARD_LAYOUT.height,
         padding: SPACE.xl - SPACE.sm,
         backgroundColor: THEME.light.accent,
-        justifyContent: "space-between",
+        flexDirection: "row",
+        gap: SPACE.md,
       }}
     >
-      <View style={{ gap: SPACE.md }}>
-        <FaceMark color={INK} />
-        <CardText style={{ color: INK, fontSize: 22, fontWeight: "800" }}>뭔말이야</CardText>
+      <View style={{ flex: 1, justifyContent: "space-between" }}>
+        <View style={{ gap: SPACE.md }}>
+          <FaceMark color={INK} />
+          <CardText style={{ color: INK, fontSize: 22, fontWeight: "800" }}>뭔말이야</CardText>
+        </View>
+        {children}
+        <CardText numberOfLines={1} style={{ color: INK, fontSize: 15, fontWeight: "600", opacity: 0.85 }}>
+          {site}
+        </CardText>
       </View>
-      {children}
-      <CardText style={{ color: INK, fontSize: 15, fontWeight: "600", opacity: 0.85 }}>{site}</CardText>
+      {aside !== undefined && <View style={{ width: ASIDE_WIDTH, justifyContent: "center" }}>{aside}</View>}
     </View>
   );
 }
@@ -83,9 +93,9 @@ export function Offscreen({ children }: { children: ReactNode }) {
 
 /**
  * 흰 말풍선(꼬리는 왼쪽 아래). 결과 카드의 등급 문구와 단어 카드의 뜻이 쓴다.
- * shrink 이면 lines 줄에 다 들도록 글자를 0.7배까지 줄인다(단어 카드의 긴 뜻). 아니면 줄이지 않고 lines 줄에서 자른다(결과 카드).
+ * lines 줄에 다 들도록 글자를 0.7배까지 줄이고, 그래도 넘치면 lines 줄에서 자른다.
  */
-function CardBubble({ children, lines, fontSize, shrink = false }: { children: string; lines: number; fontSize: number; shrink?: boolean }) {
+function CardBubble({ children, lines, fontSize }: { children: string; lines: number; fontSize: number }) {
   return (
     <View
       style={{
@@ -98,20 +108,39 @@ function CardBubble({ children, lines, fontSize, shrink = false }: { children: s
         backgroundColor: THEME.light.surface,
       }}
     >
-      <CardText numberOfLines={lines} adjustsFontSizeToFit={shrink} minimumFontScale={0.7} style={{ color: THEME.light.text, fontSize, fontWeight: "800" }}>
+      <CardText numberOfLines={lines} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: THEME.light.text, fontSize, fontWeight: "800" }}>
         {children}
       </CardText>
     </View>
   );
 }
 
-/** 결과 공유 그림. 앱 이름 · 표식 · 점수 · 등급 문구 · 사이트 이름만 싣는다. */
+/**
+ * 결과 공유 그림. 앱 이름 · 표식 · 점수 · 등급 문구 · 사이트 이름, 오른쪽 열에 이번 판에 푼 단어(단어만, 푼 순서).
+ * 왼쪽 칸이 좁아서 점수는 한 줄, 등급 문구는 세 줄에 들도록 글자를 줄인다. 긴 단어도 한 줄에 들도록 줄이고, 그래도 넘치면 끝을 자른다.
+ */
 export function ResultCard({ card, ref }: { card: ResultCardContent; ref?: Ref<HostInstance> }) {
+  const words = (
+    <View style={{ gap: 6, paddingLeft: SPACE.md, borderLeftWidth: 2, borderLeftColor: INK }}>
+      {card.words.map((word, i) => (
+        <CardText key={i} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ color: INK, fontSize: 16, fontWeight: "700" }}>
+          {word}
+        </CardText>
+      ))}
+    </View>
+  );
   return (
-    <CardFrame ref={ref} site={card.site}>
+    <CardFrame ref={ref} site={card.site} aside={words}>
       <View style={{ gap: SPACE.md }}>
-        <CardText style={{ color: INK, fontSize: 84, fontWeight: "900", letterSpacing: -2, fontVariant: ["tabular-nums"] }}>{card.score}</CardText>
-        <CardBubble lines={2} fontSize={24}>
+        <CardText
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+          style={{ color: INK, fontSize: 72, fontWeight: "900", letterSpacing: -2, fontVariant: ["tabular-nums"] }}
+        >
+          {card.score}
+        </CardText>
+        <CardBubble lines={3} fontSize={22}>
           {card.copy}
         </CardBubble>
       </View>
@@ -129,7 +158,7 @@ export function WordCard({ card, ref }: { card: WordCardContent; ref?: Ref<HostI
         <CardText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ color: INK, fontSize: 64, fontWeight: "900", letterSpacing: -1.5 }}>
           {card.word}
         </CardText>
-        <CardBubble lines={3} fontSize={22} shrink>
+        <CardBubble lines={3} fontSize={22}>
           {card.meaning}
         </CardBubble>
         {card.example !== null && (

@@ -26,7 +26,7 @@
 - 행동: `app_open` · `round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`과 딸린 값(`quiz-core/events.ts`, 값은 `docs/privacy.md`에 모두 적었다). 실험 묶음은 싣지 않는다.
 - 「요즘 들은 말 알려 주기」 글은 웹에만 있다. 앱에는 이 칸이 없다.
 - 앱에는 웹뷰가 없다(2026-12-08에 「단어 이야기」 화면을 걷었다). 단어 카드 · 단어 상세의 출처 줄은 기기 브라우저로 그 사이트를 열고, 「공유하기」는 기기 공유 창에 단어 · 뜻 · 웹 단어 페이지 주소(`/w/<아이디>`)를 넘길 뿐 사용 기록을 보내지 않는다(`app/src/ui/WordContent.tsx`. 결과 화면의 공유만 `share_click` · `share_done`을 보낸다). 공유받은 사람이 여는 웹 단어 페이지도 사용 기록을 보내지 않는다(`web/app/w/[id]/ShareButton.tsx`, `web/e2e/word.spec.ts`의 「/api/events 요청은 한 건도 없다」).
-- 결과 화면의 「공유하기」는 점수 카드 그림을, 단어 화면의 「공유하기」는 단어 카드 그림(단어 · 뜻 · 첫 예문, 2026-12-08)을 1080 x 1350 PNG로 기기 안에서 찍어 공유 창에 넘기고, 끝나면 그 임시 파일을 지운다(`app/src/native/share.ts`). 서버로 보내지 않는다. iOS 공유 창의 「이미지 저장」을 쓰려면 앱에 사진 보관함 쓰기(추가) 문구 `NSPhotoLibraryAddUsageDescription`이 있어야 해서 넣었다(2026-12-08, `app/app.config.ts`. 없으면 그 칸이 공유 창에 나오지 않았다). 앱은 사진 읽기 문구(`NSPhotoLibraryUsageDescription`)를 넣지 않고 사진을 읽지 않는다. 사진 보관함에 넣는 것은 수집이 아니어서 영양 표시 답은 바뀌지 않는다.
+- 결과 화면의 「공유하기」는 점수 카드 그림(점수 · 등급 문구 · 그 판에 푼 단어, 뜻 없음, 2026-12-08)을, 단어 화면의 「공유하기」는 단어 카드 그림(단어 · 뜻 · 첫 예문, 2026-12-08)을 1080 x 1350 PNG로 기기 안에서 찍어 공유 창에 넘기고, 끝나면 그 임시 파일을 지운다(`app/src/native/share.ts`). 서버로 보내지 않는다. iOS 공유 창의 「이미지 저장」을 쓰려면 앱에 사진 보관함 쓰기(추가) 문구 `NSPhotoLibraryAddUsageDescription`이 있어야 해서 넣었다(2026-12-08, `app/app.config.ts`. 없으면 그 칸이 공유 창에 나오지 않았다). 앱은 사진 읽기 문구(`NSPhotoLibraryUsageDescription`)를 넣지 않고 사진을 읽지 않는다. 사진 보관함에 넣는 것은 수집이 아니어서 영양 표시 답은 바뀌지 않는다.
 - 위치, 연락처, 사진, 이름, 이메일, 전화번호, IP, User-Agent는 서버가 받지 않는다(`tools/privacy/privacy.test.ts`가 서버가 읽는 머리글과 표 칸을 지킨다).
 - 보낼 때는 HTTPS다(스토어 빌드는 https 주소만 연다. `app/src/releaseCheck.ts`).
 
