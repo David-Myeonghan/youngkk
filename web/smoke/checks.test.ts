@@ -104,6 +104,23 @@ describe("확인 목록", () => {
     expect(JSON.stringify(results)).not.toContain("someone");
   });
 
+  it("/ 가 캐시 머리말은 맞아도 옛 퀴즈 화면(id=\"root\")을 주면 그 줄만 실패한다 — 루트는 앱 소개 페이지여야 한다", async () => {
+    const results = await runChecks(
+      ctx(
+        fakeFetch({
+          "/": () => ({
+            status: 200,
+            headers: { "content-type": "text/html", "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate" },
+            body: '<div id="root"></div>',
+          }),
+        }),
+        FAKE_STATS_TOKEN,
+      ),
+    );
+    expect(failed(results)).toEqual(["home"]);
+    expect(errorOf(results, "home")).toContain(LANDING_MARK);
+  });
+
   it("(다) fetch 가 던지면 그 줄을 실패로 적고 나머지는 계속 돈다 — 던진 문구 속 주소도 지운다", async () => {
     const inner = fakeFetch();
     const throwing: typeof fetch = async (input, init) => {

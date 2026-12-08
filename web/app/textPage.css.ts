@@ -1,4 +1,4 @@
-// 서버에서 그리는 글 페이지(단어 · 지원)의 틀. 색 · 간격은 퀴즈 화면과 같은 토큰을 쓴다.
+// 서버에서 그리는 글 페이지(앱 소개 · 단어 · 지원)의 틀. 색 · 간격은 퀴즈 화면과 같은 토큰을 쓴다.
 import { globalStyle, style } from "@vanilla-extract/css";
 import { vars } from "../src/styles/theme.css";
 

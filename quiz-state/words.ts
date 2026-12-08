@@ -1,7 +1,7 @@
 import type { Word } from "../quiz-core/types";
 import { isRecord, isString } from "./guards";
 
-/** 단어 파일을 받는 시간 제한. 웹의 첫 화면과 앱의 뒤에서 받기가 같이 쓴다. */
+/** 단어 파일을 받는 시간 제한. 앱의 뒤에서 받기가 쓴다. */
 export const WORDS_TIMEOUT_MS = 8_000;
 
 /**
@@ -31,7 +31,7 @@ function toWord(raw: unknown): Word | null {
 /**
  * 단어 파일 본문을 단어 목록으로 읽는다. 파일 모양 자체가 틀리면 null 이고,
  * 낱개 단어가 틀리면 그 단어만 건너뛴다(한 단어 때문에 나머지를 못 쓰게 하지 않는다).
- * 0개일 때 어떻게 할지는 부르는 쪽이 정한다(웹의 loadWords 는 "empty" 를 낸다).
+ * 0개일 때 어떻게 할지는 부르는 쪽이 정한다.
  */
 export function parseWords(body: unknown): Word[] | null {
   if (!isRecord(body) || !Array.isArray(body.words)) return null;

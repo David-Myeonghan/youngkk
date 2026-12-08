@@ -2,7 +2,7 @@ import { match } from "ts-pattern";
 import type { Question } from "../../../quiz-core/question";
 import type { Progress } from "../../../quiz-state/progress";
 
-/** 답을 고른 뒤 정답을 보여 주고 단어 카드로 넘어가기까지의 시간. 웹의 REVEAL_MS 와 같다. */
+/** 답을 고른 뒤 정답을 보여 주고 단어 카드로 넘어가기까지의 시간. */
 export const REVEAL_MS = 650;
 
 // 단어 카드의 글.
