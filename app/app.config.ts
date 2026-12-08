@@ -68,7 +68,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: APP_IDENTIFIER,
-    // 값을 안 주면 프리빌드가 자동 백업을 켠다. 푼 기록이 계정 백업에 실려 다시 깔 때 돌아오지 않게 끈다(방침의 「안드로이드 앱은 자동 백업을 꺼 두었다」).
+    // 값을 안 주면 프리빌드가 자동 백업을 켠다. 푼 기록이 계정 백업에 실려 다시 깔 때 돌아오지 않게 끈다(방침의 「안드로이드 앱은 자동 백업을 꺼 두었습니다」).
     allowBackup: false,
     blockedPermissions: [...BLOCKED_PERMISSIONS],
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: THEME.light.accent },
