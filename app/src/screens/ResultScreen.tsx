@@ -7,7 +7,6 @@ import { roundStartProps } from "../../../telemetry/props";
 import { WEB_ORIGIN } from "../config";
 import type { SharePieces } from "../share";
 import { captureCard, shareCard } from "../native/share";
-import { nativeNotify } from "../nativeNotify";
 import { loadHistory } from "../history/history";
 import { goHome } from "../navigation/actions";
 import type { StackScreenProps } from "../navigation/types";
@@ -16,15 +15,13 @@ import { resultCard } from "../quiz/shareCard";
 import { RESULT_ACTIONS, resultModel } from "../quiz/resultModel";
 import { reviewEntry } from "../quiz/review";
 import { beginReview, beginRound, finish } from "../quiz/roundFlow";
-import { ReminderControl } from "../reminder/ReminderControl";
-import { useReminder } from "../reminder/useReminder";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
 import { ResultBanner } from "../ui/ResultBanner";
 import { Offscreen, ResultCard } from "../ui/ShareCard";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
-import { DISPLAY_FONT_SCALE, FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
+import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
 import { useUsage } from "../usage/UsageContext";
 import { WordRow } from "../ui/WordRow";
 
@@ -38,7 +35,6 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const [progress] = useState(() => (session.progress !== null && isFinished(session.progress) ? session.progress : null));
   const [sharing, setSharing] = useState(false);
   const cardRef = useRef<HostInstance>(null);
-  const reminder = useReminder(nativeNotify);
 
   useEffect(() => {
     if (progress === null) {
@@ -77,7 +73,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   };
 
   // 버튼은 점수 바로 아래에 둔다. 맨 아래의 광고 자리가 나타나고 사라져도 손가락 밑의 버튼이 움직이지 않게,
-  // 그리고 버튼이 광고 바로 옆에 붙지 않게 한다. 월요일 알림 줄도 그 버튼들 밑, 단어 줄 위에 둔다.
+  // 그리고 버튼이 광고 바로 옆에 붙지 않게 한다.
   return (
     <View style={{ flex: 1 }}>
       <Screen anchored={<ResultBanner />}>
@@ -111,12 +107,6 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
         {review !== null && (
           <View style={{ marginTop: SPACE.sm }}>
             <Button testID="result-review" kind="secondary" label={review.label} onPress={() => replaceRound(beginReview(store, review.wordIds, Date.now()))} />
-          </View>
-        )}
-
-        {reminder.view.kind !== "hidden" && (
-          <View style={{ marginTop: SPACE.sm, borderRadius: RADIUS.md, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface }}>
-            <ReminderControl id="result" reminder={reminder} />
           </View>
         )}
 
