@@ -81,8 +81,11 @@ export function Offscreen({ children }: { children: ReactNode }) {
   );
 }
 
-/** 흰 말풍선(꼬리는 왼쪽 아래). 결과 카드의 등급 문구와 단어 카드의 뜻이 쓴다. */
-function CardBubble({ children, lines, fontSize }: { children: string; lines: number; fontSize: number }) {
+/**
+ * 흰 말풍선(꼬리는 왼쪽 아래). 결과 카드의 등급 문구와 단어 카드의 뜻이 쓴다.
+ * shrink 이면 lines 줄에 다 들도록 글자를 0.7배까지 줄인다(단어 카드의 긴 뜻). 아니면 줄이지 않고 lines 줄에서 자른다(결과 카드).
+ */
+function CardBubble({ children, lines, fontSize, shrink = false }: { children: string; lines: number; fontSize: number; shrink?: boolean }) {
   return (
     <View
       style={{
@@ -95,7 +98,7 @@ function CardBubble({ children, lines, fontSize }: { children: string; lines: nu
         backgroundColor: THEME.light.surface,
       }}
     >
-      <CardText numberOfLines={lines} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: THEME.light.text, fontSize, fontWeight: "800" }}>
+      <CardText numberOfLines={lines} adjustsFontSizeToFit={shrink} minimumFontScale={0.7} style={{ color: THEME.light.text, fontSize, fontWeight: "800" }}>
         {children}
       </CardText>
     </View>
@@ -126,7 +129,7 @@ export function WordCard({ card, ref }: { card: WordCardContent; ref?: Ref<HostI
         <CardText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ color: INK, fontSize: 64, fontWeight: "900", letterSpacing: -1.5 }}>
           {card.word}
         </CardText>
-        <CardBubble lines={3} fontSize={22}>
+        <CardBubble lines={3} fontSize={22} shrink>
           {card.meaning}
         </CardBubble>
         {card.example !== null && (
