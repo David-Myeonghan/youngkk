@@ -1,5 +1,5 @@
-# 홈 카드 흐름: 새로 깐 앱의 홈에 「오늘의 단어」 카드가 있고 「내 기록」 카드는 없다 → 한 판을 끝까지 → 홈에 기록 카드
-# (푼 판 1, 최고 점수, 연속으로 푼 날 1일) → 오늘의 단어 카드를 누르면 그 단어의 상세 → 뒤로 오면 같은 단어.
+# 홈 카드 흐름: 새로 깐 앱의 홈에 「오늘의 단어」 카드가 있고 「최근 푼 단어」 · 「내 기록」 카드는 없다 → 한 판을 끝까지 →
+# 홈에 최근 푼 단어 세 줄(첫 줄을 누르면 그 단어의 상세)과 기록 카드(푼 판 1, 최고 점수, 연속으로 푼 날 1일) → 오늘의 단어 카드를 누르면 그 단어의 상세 → 뒤로 오면 같은 단어.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/home.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 appId: app.example.youngkk
 ---
@@ -18,6 +18,8 @@ appId: app.example.youngkk
     text: "오늘의 단어, .+, .+"
 - assertNotVisible:
     id: "home-record"
+- assertNotVisible:
+    id: "home-recent"
 - copyTextFrom:
     id: "home-today-word"
 - evalScript: ${output.today = maestro.copiedText.split(", ")[1]}
@@ -42,6 +44,21 @@ appId: app.example.youngkk
     text: "\\d+ / 10"
 - tapOn:
     id: "result-home"
+# 최근 푼 단어: 이번 판의 단어 세 줄. 마지막에 푼 열째 문제의 단어가 맨 위다.
+- assertVisible:
+    id: "home-recent"
+- assertVisible:
+    id: "home-recent-2"
+- copyTextFrom:
+    id: "home-recent-0"
+- evalScript: ${output.recent = maestro.copiedText.split(",")[0]}
+- tapOn:
+    id: "home-recent-0"
+- assertVisible:
+    id: "word-title"
+    text: ${output.recent}
+- tapOn:
+    id: "screen-back"
 # 기록 카드: 칸마다 숫자와 이름을 한 덩어리로 읽는다.
 - assertVisible:
     id: "home-record"

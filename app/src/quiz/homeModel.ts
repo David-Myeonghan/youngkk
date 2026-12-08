@@ -3,7 +3,7 @@ import { seededRng } from "../../../quiz-core/rng";
 import type { Word } from "../../../quiz-core/types";
 import { match } from "ts-pattern";
 import type { UsageConsent } from "../consent/usage";
-import { streak, summary, type History } from "../history/history";
+import { recordOf, streak, summary, type History } from "../history/history";
 import { CARD_COPY } from "./questionModel";
 import { reviewEntry, type ReviewEntry } from "./review";
 import type { RoundState } from "./roundFlow";
@@ -45,6 +45,18 @@ export function todayWord(words: readonly Word[], today: string): Word | null {
   return sorted[Math.floor(seededRng(today)() * sorted.length)] ?? null;
 }
 
+/** 홈의 「최근 푼 단어」 카드. 마지막으로 푼 때가 늦은 단어부터 RECENT_COUNT 개. */
+export const RECENT_COPY = { title: "최근 푼 단어" } as const;
+export const RECENT_COUNT = 3;
+
+export interface RecentWord {
+  wordId: string;
+  word: string;
+  meaning: string;
+  /** 마지막으로 풀었을 때 맞혔는지. */
+  correct: boolean;
+}
+
 export interface HomeInput {
   words: Word[];
   round: RoundState;
@@ -82,6 +94,8 @@ export interface HomeModel {
   todayWord: TodayWordCard | null;
   /** 내 기록 카드(푼 판 · 아는 말 · 최고 점수 · 연속으로 푼 날). 아무것도 풀지 않았으면 null. */
   record: { title: string; cells: RecordCell[] } | null;
+  /** 최근 푼 단어 카드. 지금 목록에 있는 단어를 하나도 안 풀었으면 null. */
+  recent: { title: string; words: RecentWord[] } | null;
   /** 「틀린 단어 다시 풀기 (n)」과 그 단어들. 틀린 단어가 없으면 null. */
   review: ReviewEntry | null;
   notice: string | null;
@@ -113,6 +127,19 @@ function recordCells(history: History, today: string): RecordCell[] {
   ];
 }
 
+/** 지금 목록에 있는 단어만, 마지막으로 푼 때(at)가 늦은 것부터. 같은 때면 아이디 순이다. */
+function recentWords(history: History, words: Word[]): { title: string; words: RecentWord[] } | null {
+  const solved = words
+    .flatMap((w) => {
+      const record = recordOf(history, w.id);
+      return record === undefined ? [] : [{ w, record }];
+    })
+    .sort((a, b) => b.record.at - a.record.at || (a.w.id < b.w.id ? -1 : a.w.id > b.w.id ? 1 : 0))
+    .slice(0, RECENT_COUNT)
+    .map(({ w, record }) => ({ wordId: w.id, word: w.word, meaning: w.meaning, correct: record.last === "correct" }));
+  return solved.length === 0 ? null : { title: RECENT_COPY.title, words: solved };
+}
+
 export function homeModel({ words, round, history, notice, today }: HomeInput): HomeModel {
   const { rounds, seen } = summary(history);
   return {
@@ -128,6 +155,7 @@ export function homeModel({ words, round, history, notice, today }: HomeInput): 
     restart: round.kind !== "none",
     todayWord: todayWordCard(words, today),
     record: rounds > 0 || seen > 0 ? { title: RECORD_COPY.title, cells: recordCells(history, today) } : null,
+    recent: recentWords(history, words),
     review: reviewEntry(history, words),
     notice,
   };
