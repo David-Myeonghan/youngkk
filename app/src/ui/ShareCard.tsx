@@ -116,14 +116,14 @@ function CardBubble({ children, lines, fontSize }: { children: string; lines: nu
 }
 
 /**
- * 결과 공유 그림. 앱 이름 · 표식 · 점수 · 등급 문구 · 사이트 이름, 오른쪽 열에 이번 판에 푼 단어(단어만, 푼 순서).
+ * 결과 공유 그림. 앱 이름 · 표식 · 점수 · 등급 문구 · 사이트 이름, 오른쪽 열에 이번 판에 푼 단어(단어만, 푼 순서, 오른쪽 정렬).
  * 왼쪽 칸이 좁아서 점수는 한 줄, 등급 문구는 세 줄에 들도록 글자를 줄인다. 긴 단어도 한 줄에 들도록 줄이고, 그래도 넘치면 끝을 자른다.
  */
 export function ResultCard({ card, ref }: { card: ResultCardContent; ref?: Ref<HostInstance> }) {
   const words = (
-    <View style={{ gap: 6, paddingLeft: SPACE.md, borderLeftWidth: 2, borderLeftColor: INK }}>
+    <View style={{ gap: 6 }}>
       {card.words.map((word, i) => (
-        <CardText key={i} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ color: INK, fontSize: 16, fontWeight: "700" }}>
+        <CardText key={i} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ color: INK, fontSize: 16, fontWeight: "700", textAlign: "right" }}>
           {word}
         </CardText>
       ))}
