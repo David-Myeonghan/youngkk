@@ -63,7 +63,7 @@ const config: ExpoConfig = {
     bundleIdentifier: APP_IDENTIFIER,
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
-    // 결과 카드를 공유 창의 「이미지 저장」으로 사진 보관함에 넣을 때만 쓴다(쓰기 전용). 사진을 읽는 문구는 넣지 않는다.
+    // 공유 카드(결과 · 단어)를 공유 창의 「이미지 저장」으로 사진 보관함에 넣을 때만 쓴다(쓰기 전용). 사진을 읽는 문구는 넣지 않는다.
     infoPlist: { NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT },
   },
   android: {

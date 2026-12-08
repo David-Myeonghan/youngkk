@@ -1,5 +1,5 @@
 /**
- * 얼굴 표식 「ㅇㅁㅇ」의 도형. 아이콘(scripts/generate-assets.ts 의 SVG)과 결과 카드(ui/ResultCard.tsx 의 상자 그림)가 같은 숫자를 쓴다.
+ * 얼굴 표식 「ㅇㅁㅇ」의 도형. 아이콘(scripts/generate-assets.ts 의 SVG)과 공유 카드(ui/ShareCard.tsx 의 상자 그림)가 같은 숫자를 쓴다.
  * 1024 x 1024 아이콘 기준이다. 눈은 고리 둘(ㅇ), 입은 둥근 네모(ㅁ)이고, 선의 가운데가 원 · 네모의 테두리 위에 놓인다.
  */
 export const EYE = { cy: 469, r: 80, stroke: 64, cx: [284, 740] } as const;

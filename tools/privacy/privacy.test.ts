@@ -138,9 +138,11 @@ describe("방침이 코드와 맞는다", () => {
     expect(text).toMatch(/단어 페이지\(\/w\/<아이디>\)는 「보내기」를 골랐는지와 상관없이 사용 기록을 보내지 않는다/);
   });
 
-  it("결과 카드 그림은 기기 안에서 만들고, 사진 보관함은 「이미지 저장」을 고를 때 쓰기만 한다고 적었다 (app/src/native/share.ts, app/app.config.ts)", () => {
+  it("결과 · 단어 카드 그림은 기기 안에서 만들고, 사진 보관함은 「이미지 저장」을 고를 때 쓰기만 한다고 적었다 (app/src/native/share.ts, app/app.config.ts)", () => {
     expect(text).toMatch(/결과 화면의 「공유하기」는 점수 카드 그림을 기기 안에서 만들어/);
     expect(text).toMatch(/카드에는 앱 이름, 얼굴 표식, 점수, 등급 문구, 사이트 주소만 있다/);
+    expect(text).toMatch(/단어 화면의 「공유하기」도 같은 방식으로 단어 카드 그림을 만든다/);
+    expect(text).toMatch(/단어 카드에는 앱 이름, 얼굴 표식, 단어, 뜻, 첫 예문, 사이트 주소만 있다/);
     expect(text).toMatch(/그림은 서버로 보내지 않는다/);
     expect(text).toMatch(/「이미지 저장」을 고르면[^.]*사진 보관함에 추가해도 되는지 묻는다/);
     expect(text).toMatch(/앱은 사진 보관함의 사진을 읽지 않는다/);

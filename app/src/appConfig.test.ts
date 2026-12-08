@@ -169,6 +169,6 @@ describe("app.config.ts", () => {
   it("iOS 사진 보관함은 쓰기(추가) 문구만 있고 읽기 문구는 없다 (뜻: 공유 창의 「이미지 저장」이 빠지거나, 사진을 읽는 권한을 더하면 잡힘)", async () => {
     const config = await load({});
     expect(config.ios?.infoPlist).toEqual({ NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT });
-    expect(PHOTO_ADD_TEXT).toBe("공유 창에서 「이미지 저장」을 고르면 결과 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.");
+    expect(PHOTO_ADD_TEXT).toBe("공유 창에서 「이미지 저장」을 고르면 공유 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.");
   });
 });

@@ -3,7 +3,7 @@ import type { Word } from "../../../quiz-core/types";
 import { RESULT_COPY } from "../../../quiz-core/score";
 import type { Progress } from "../../../quiz-state/progress";
 import { resultModel } from "./resultModel";
-import { CARD_IMAGE, CARD_LAYOUT, captureSize, resultCard } from "./resultCard";
+import { CARD_IMAGE, CARD_LAYOUT, captureSize, resultCard, wordCard } from "./shareCard";
 
 const word = (i: number): Word => ({ id: `w${i}`, word: `단어${i}`, meaning: `뜻${i}`, examples: [], addedAt: "2026-01-01" });
 const WORDS = Array.from({ length: 12 }, (_, i) => word(i));
@@ -45,5 +45,32 @@ describe("카드 크기", () => {
   it("찍는 크기는 픽셀 1080 x 1350 을 기기 배율로 나눈 pt (iOS 는 pt 로 받아 배율을 곱한다)", () => {
     expect(captureSize(3)).toEqual({ width: 360, height: 450 });
     expect(captureSize(2)).toEqual({ width: 540, height: 675 });
+  });
+});
+
+describe("wordCard", () => {
+  const gatsaeng: Word = {
+    id: "gatsaeng",
+    word: "갓생",
+    meaning: "부지런하고 알차게 사는 삶",
+    examples: ["올해는 갓생 살기로 했어", "아침 6시 기상, 갓생 중"],
+    addedAt: "2026-01-01",
+  };
+
+  it("단어 · 뜻 · 첫 예문 · 사이트 이름(공유 주소의 호스트)", () => {
+    expect(wordCard(gatsaeng, "https://mwonmal.mydav.dev")).toEqual({
+      word: "갓생",
+      meaning: "부지런하고 알차게 사는 삶",
+      example: "올해는 갓생 살기로 했어",
+      site: "mwonmal.mydav.dev",
+    });
+  });
+
+  it("예문이 없으면 example 은 null (빈 말풍선을 그리지 않는다)", () => {
+    expect(wordCard({ ...gatsaeng, examples: [] }, "https://mwonmal.mydav.dev").example).toBeNull();
+  });
+
+  it("사이트 이름은 포트를 남기고 경로(/w/<아이디>)는 뺀다", () => {
+    expect(wordCard(gatsaeng, "http://localhost:4183").site).toBe("localhost:4183");
   });
 });
