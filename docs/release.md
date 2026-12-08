@@ -204,7 +204,7 @@
 
 - 릴리스 `Info.plist`에 `NSAllowsLocalNetworking`(로컬 주소 http 허용)과 URL 스킴 `exp+youngkk`(개발 클라이언트가 더한다)가 남아 있다. `NSAllowsArbitraryLoads`는 꺼져 있다. 스토어 빌드에서 이 둘을 빼는지는 아직 정하지 않았다.
 - iOS 단어 공유는 글과 링크를 두 항목으로 보낸다(`app/src/share.ts`의 `shareContentFor`). 공유창의 「복사」는 글만 복사하고 링크는 들어가지 않았다(2026-11-28 확인). 안드로이드는 한 덩어리 글이다. iOS 결과 공유는 2026-12-08부터 카드 그림 파일과 「글 주소」 한 덩어리 글을 보낸다(`cardShareContent`). 공유 창 머리의 파일 이름은 찍기 모듈이 지은 UUID다(예: `B21D4D9A-…`).
-- 기기 설정에서 이 앱의 알림을 끄면 iOS가 예약된 요청을 지운다. 그 뒤 결과 화면이나 설정을 열면 알림 스위치가 꺼져 있고, 켜면 권한 창 없이 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」가 나오며 스위치는 꺼진 채 누를 수 없다(`app/e2e/reminder-denied.yaml`).
+- 기기 설정에서 이 앱의 알림을 끄면 iOS가 예약된 요청을 지운다. 그 뒤 설정을 열면 알림 스위치가 꺼져 있고, 켜면 권한 창 없이 「기기 설정에서 알림이 꺼져 있어요. 설정에서 켜 주세요.」가 나오며 스위치는 꺼진 채 누를 수 없다(`app/e2e/reminder-denied.yaml`).
 - 권한 창(알림 · 추적)의 문구는 시뮬레이터에서 영어였다. 앱 번들의 `CFBundleDevelopmentRegion`은 `en`이고 `CFBundleLocalizations`와 `.lproj` 폴더가 없으며, 시뮬레이터의 언어 목록은 `en-KR`이 먼저였다. 한국어가 첫 언어인 기기에서도 영어인지는 보지 않았다. 앱이 정한 추적 이유 문장(`NSUserTrackingUsageDescription`)만 한국어로 보인다.
 - 알림 예약이 실패한 적이 두 번 있다(2026-11-28, `UNErrorDomain` 2003 「Source is not authorized」). 처음 설치해 「허용」을 누른 직후였고, 지우고 다시 깔자 정상으로 예약됐다. 두 번 다 SpringBoard가 「Dropping records because local client does not exist」를 남겼다. 원인은 확인하지 못했다. 2026-11-30 이후의 점검에서는 다시 나지 않았다. 실패하면 알림 줄의 스위치가 꺼진 채 「지금은 알림을 켜지 못했어요. 잠시 뒤에 다시 눌러 주세요.」가 붙고, 스위치를 다시 켤 수 있다. 진짜 기기에서 나는지는 모른다.
 

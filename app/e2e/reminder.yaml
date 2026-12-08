@@ -1,7 +1,8 @@
-# 월요일 알림 흐름: 한 판 → 결과의 알림 스위치(꺼짐)를 켠다 → 시스템 알림 권한 창 「Allow」 → 스위치 켜짐
-# → 결과 화면에서 끄고 다시 켠다(이번에는 권한 창 없음) → 홈 → 설정에도 켜져 있다 → 설정에서 끈다 → 앱을 다시 켜도 꺼짐.
-# 스위치의 켜짐은 기기의 예약 목록을 다시 읽어 보이는 것이라, 설정에서 켜짐이 보이면 예약이 실제로 걸려 있다는 뜻이다.
-# 권한 창은 스위치를 켤 때만 뜬다: 앱을 켤 때(홈)와 결과 화면에 들어올 때는 뜨지 않는다.
+# 월요일 알림 흐름: 한 판 → 결과 화면에는 알림 줄이 없다 → 홈 → 설정의 알림 스위치(꺼짐)를 켠다
+# → 시스템 알림 권한 창 「Allow」 → 스위치 켜짐 → 끄고 다시 켠다(이번에는 권한 창 없음) → 설정을 다시 열어도 켜짐
+# → 끈다 → 앱을 다시 켜도 꺼짐.
+# 스위치의 켜짐은 기기의 예약 목록을 다시 읽어 보이는 것이라, 설정을 다시 열어 켜짐이 보이면 예약이 실제로 걸려 있다는 뜻이다.
+# 권한 창은 스위치를 켤 때만 뜬다: 앱을 켤 때(홈)와 결과 화면 · 설정에 들어올 때는 뜨지 않는다.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/reminder.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 # 거절 길은 reminder-denied.yaml 이 본다.
 appId: app.example.youngkk
@@ -31,49 +32,19 @@ appId: app.example.youngkk
     text: "결과 보기"
 - assertVisible:
     id: "result-score"
-# 결과 화면에 들어와도 권한 창은 뜨지 않는다. 줄은 점수 · 버튼 아래에 있다.
-- scrollUntilVisible:
-    element:
-      id: "result-reminder-switch"
-    direction: DOWN
-- assertVisible:
-    id: "result-reminder-switch"
-    checked: false
-- assertVisible: "월요일마다 새 단어로 한 판 하자고 알려 줄게요"
-- assertNotVisible: "Allow"
-- takeScreenshot: reminder-01-result-off
-- tapOn:
-    id: "result-reminder-switch"
-- extendedWaitUntil:
-    visible: "Allow"
-    timeout: 15000
-- takeScreenshot: reminder-02-permission-alert
-- tapOn: "Allow"
-- extendedWaitUntil:
-    visible:
-      id: "result-reminder-switch"
-      checked: true
-    timeout: 15000
+# 결과 화면에는 알림 줄이 없고, 들어와도 권한 창은 뜨지 않는다. 처음 화면과, 단어 줄 끝까지 한 번씩 내릴 때마다 본다.
 - assertNotVisible:
-    id: "result-reminder-failed"
-- takeScreenshot: reminder-03-result-on
-# 결과 화면에서도 끌 수 있다. 다시 켜면 권한이 있으니 창 없이 켜진다.
-- tapOn:
     id: "result-reminder-switch"
-- extendedWaitUntil:
-    visible:
-      id: "result-reminder-switch"
-      checked: false
-    timeout: 15000
-- tapOn:
-    id: "result-reminder-switch"
-- extendedWaitUntil:
-    visible:
-      id: "result-reminder-switch"
-      checked: true
-    timeout: 15000
+- assertNotVisible: "월요일마다 새 단어로 한 판 하자고 알려 줄게요"
 - assertNotVisible: "Allow"
-# 설정의 줄은 기기의 예약 목록을 새로 읽는다.
+- repeat:
+    times: 3
+    commands:
+      - scroll
+      - assertNotVisible:
+          id: "result-reminder-switch"
+      - assertNotVisible: "월요일마다 새 단어로 한 판 하자고 알려 줄게요"
+- takeScreenshot: reminder-01-result-no-switch
 - scrollUntilVisible:
     element:
       id: "result-home"
@@ -84,8 +55,49 @@ appId: app.example.youngkk
     id: "home-settings"
 - assertVisible:
     id: "settings-reminder-switch"
+    checked: false
+- assertVisible: "월요일마다 새 단어로 한 판 하자고 알려 줄게요"
+- assertNotVisible: "Allow"
+- tapOn:
+    id: "settings-reminder-switch"
+- extendedWaitUntil:
+    visible: "Allow"
+    timeout: 15000
+- takeScreenshot: reminder-02-permission-alert
+- tapOn: "Allow"
+- extendedWaitUntil:
+    visible:
+      id: "settings-reminder-switch"
+      checked: true
+    timeout: 15000
+- assertNotVisible:
+    id: "settings-reminder-failed"
+- takeScreenshot: reminder-03-settings-on
+# 끄고 다시 켜면 권한이 있으니 창 없이 켜진다.
+- tapOn:
+    id: "settings-reminder-switch"
+- extendedWaitUntil:
+    visible:
+      id: "settings-reminder-switch"
+      checked: false
+    timeout: 15000
+- tapOn:
+    id: "settings-reminder-switch"
+- extendedWaitUntil:
+    visible:
+      id: "settings-reminder-switch"
+      checked: true
+    timeout: 15000
+- assertNotVisible: "Allow"
+# 설정을 다시 열면 기기의 예약 목록을 새로 읽는다.
+- tapOn:
+    id: "screen-back"
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "settings-reminder-switch"
     checked: true
-- takeScreenshot: reminder-04-settings-on
+- takeScreenshot: reminder-04-settings-reopened-on
 - tapOn:
     id: "settings-reminder-switch"
 - extendedWaitUntil:

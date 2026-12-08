@@ -7,7 +7,7 @@ import { REMINDER_COPY, reminderSwitch } from "./model";
 import type { Reminder } from "./useReminder";
 
 /**
- * 월요일 알림 줄. 결과 화면과 설정이 같은 것을 쓴다. 이름 한 줄과 스위치(설정의 「사용 기록 보내기」 줄과 같은 모양)이고,
+ * 월요일 알림 줄. 설정이 쓴다. 이름 한 줄과 스위치(설정의 「사용 기록 보내기」 줄과 같은 모양)이고,
  * blocked · failed 면 그 아래에 안내 한 줄이 붙는다. hidden 이면 아무것도 그리지 않는다(부르는 쪽이 줄째 뺀다).
  * 켜면 turnOn(권한은 이때만 묻는다), 끄면 turnOff. 스위치의 값은 실제 예약 목록에서 정한 모양을 따른다(reminderSwitch).
  * blocked 의 스위치는 숨기지 않고 꺼진 채 못 누르게 둔다. 화면 읽기 프로그램이 「이름, 꺼짐, 흐리게 표시됨」을 읽고 이어서
