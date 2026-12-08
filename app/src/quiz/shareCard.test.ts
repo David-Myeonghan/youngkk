@@ -16,9 +16,20 @@ const finished = (correctCount: number, total = 10): Progress => ({
 });
 
 describe("resultCard", () => {
-  it("열 문제 판: 점수 · 등급 문구 · 사이트 이름 (틀린 단어는 싣지 않는다)", () => {
+  it("열 문제 판: 점수 · 등급 문구 · 푼 단어(푼 순서, 단어만. 뜻 · 맞힘 여부는 싣지 않는다) · 사이트 이름", () => {
     const card = resultCard(resultModel(finished(7), WORDS, "https://mwonmal.mydav.dev"));
-    expect(card).toEqual({ score: "7 / 10", copy: RESULT_COPY["ko-KR"][3], site: "mwonmal.mydav.dev" });
+    expect(card).toEqual({
+      score: "7 / 10",
+      copy: RESULT_COPY["ko-KR"][3],
+      words: ["단어0", "단어1", "단어2", "단어3", "단어4", "단어5", "단어6", "단어7", "단어8", "단어9"],
+      site: "mwonmal.mydav.dev",
+    });
+  });
+
+  it("목록에서 빠진 단어는 결과 줄처럼 카드에서도 빠진다", () => {
+    const card = resultCard(resultModel(finished(7), WORDS.filter((w) => w.id !== "w3"), "https://mwonmal.mydav.dev"));
+    expect(card?.words).toHaveLength(9);
+    expect(card?.words).not.toContain("단어3");
   });
 
   it("다 맞힌 판과 다 틀린 판도 그 판의 점수와 문구다 (점수를 고정하면 잡힘)", () => {

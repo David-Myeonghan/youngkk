@@ -7,10 +7,12 @@ export const CARD_IMAGE = { width: 1080, height: 1350 } as const;
 /** 카드를 그리는 틀(pt). 3배 화면에서 찍으면 그대로 1080 x 1350 이다. */
 export const CARD_LAYOUT = { width: 360, height: 450 } as const;
 
-/** 카드에 쓰는 것. 틀린 단어 목록은 넣지 않는다(받는 사람에게 답을 미리 보여 주지 않으려고). */
+/** 결과 카드에 쓰는 것. 푼 단어는 단어만 싣는다. 뜻과 맞힘 여부는 넣지 않는다(받는 사람에게 답을 미리 보여 주지 않으려고). */
 export interface ResultCardContent {
   score: string;
   copy: string;
+  /** 이번 판에 푼 단어(푼 순서). 카드 오른쪽에 세로로 놓는다. */
+  words: string[];
   /** 카드 맨 아래의 사이트 이름(공유 주소의 호스트, 포트 포함). */
   site: string;
 }
@@ -34,7 +36,7 @@ const siteOf = (url: string): string => url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, 
 /** 공유가 없는 판(열 문제가 아닌 작은 복습 판)은 카드도 없다. */
 export function resultCard(model: ResultModel): ResultCardContent | null {
   if (model.share === null) return null;
-  return { score: model.score, copy: model.copy, site: siteOf(model.share.url) };
+  return { score: model.score, copy: model.copy, words: model.rows.map((row) => row.word), site: siteOf(model.share.url) };
 }
 
 /** 단어 화면의 「공유하기」가 붙이는 카드. origin 은 EXPO_PUBLIC_WEB_URL 의 출처(wordShare 와 같다). */

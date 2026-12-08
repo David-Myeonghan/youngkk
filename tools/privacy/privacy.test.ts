@@ -140,7 +140,7 @@ describe("방침이 코드와 맞는다", () => {
 
   it("결과 · 단어 카드 그림은 기기 안에서 만들고, 사진 보관함은 「이미지 저장」을 고를 때 쓰기만 한다고 적었다 (app/src/native/share.ts, app/app.config.ts)", () => {
     expect(text).toMatch(/결과 화면의 「공유하기」는 점수 카드 그림을 기기 안에서 만들어/);
-    expect(text).toMatch(/카드에는 앱 이름, 얼굴 표식, 점수, 등급 문구, 사이트 주소만 있다/);
+    expect(text).toMatch(/카드에는 앱 이름, 얼굴 표식, 점수, 등급 문구, 그 판에 푼 단어\(단어만, 뜻과 맞힘 여부는 없다\), 사이트 주소만 있다/);
     expect(text).toMatch(/단어 화면의 「공유하기」도 같은 방식으로 단어 카드 그림을 만든다/);
     expect(text).toMatch(/단어 카드에는 앱 이름, 얼굴 표식, 단어, 뜻, 첫 예문, 사이트 주소만 있다/);
     expect(text).toMatch(/그림은 서버로 보내지 않는다/);
