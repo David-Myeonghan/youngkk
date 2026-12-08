@@ -5,7 +5,7 @@ import type { Progress } from "../../../quiz-state/progress";
 /** 답을 고른 뒤 정답을 보여 주고 단어 카드로 넘어가기까지의 시간. 웹의 REVEAL_MS 와 같다. */
 export const REVEAL_MS = 650;
 
-// 웹 단어 카드(web/src/activities/WordCard.tsx)와 같은 글.
+// 단어 카드의 글.
 export const CARD_COPY = { examples: "예문", origin: "유래", next: "다음", result: "결과 보기" } as const;
 
 export type ChoiceState = "idle" | "correct" | "picked-wrong" | "muted";

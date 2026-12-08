@@ -1,4 +1,3 @@
-import "@stackflow/plugin-basic-ui/index.css";
 import "../src/styles/theme.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";

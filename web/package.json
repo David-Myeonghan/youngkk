@@ -9,7 +9,6 @@
     "preview": "tsx e2e/preview.ts",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "e2e": "playwright test",
-    "screens": "tsx e2e/screenshots.ts",
     "test": "TZ=Asia/Seoul vitest run --passWithNoTests"
   },
   "devDependencies": {
@@ -26,11 +25,6 @@
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.19",
-    "@stackflow/config": "^2.0.0",
-    "@stackflow/core": "^3.1.0",
-    "@stackflow/plugin-basic-ui": "^1.19.2",
-    "@stackflow/plugin-renderer-basic": "^1.1.16",
-    "@stackflow/react": "^2.1.4",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",

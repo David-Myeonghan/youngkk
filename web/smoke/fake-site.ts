@@ -1,6 +1,7 @@
 // 확인 목록 시험용 가짜 사이트: 배포된 Worker 가 맞게 답할 때의 응답을 흉내 낸다.
 // checks.test 는 가짜 fetch 로, run.test 는 로컬 http 서버로 같은 응답을 쓴다.
 import { escapeHtml } from "../../tools/privacy/render";
+import { LANDING_MARK } from "../server/landing";
 
 /** origin 은 확인 목록이 부른 주소의 앞부분이다. 단어 페이지의 og:url 을 그것으로 만든다. */
 export type FakeRequest = { method: string; origin: string; path: string; headers: Headers; body: string };
@@ -71,8 +72,8 @@ function defaults(req: FakeRequest, state: FakeState): FakeResponse {
   if (route === "GET /")
     return {
       status: 200,
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" },
-      body: '<!DOCTYPE html><html><body><div id="root"></div></body></html>',
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate" },
+      body: `<!DOCTYPE html><html><body><main><p>${LANDING_MARK}</p></main></body></html>`,
     };
   if (route === "GET /config.ko-KR.json") return json(200, { version: 1 });
   if (route === "GET /words.ko-KR.json") {

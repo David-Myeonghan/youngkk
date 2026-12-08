@@ -1,6 +1,6 @@
 "use client";
 // 단어 페이지의 공유하기. 퀴즈 결과 화면과 같은 길(앱 공유창 → 웹 공유창 → 복사)과 같은 안내 글을 쓴다.
-// 이 페이지는 사용 기록을 보내지 않는다(앱 안 웹뷰에서도 열린다). 그래서 web/src/app/services · 사용 기록 코드를 부르지 않는다.
+// 이 페이지는 사용 기록을 보내지 않는다(앱 안 웹뷰에서도 열린다). 사용 기록 코드를 부르지 않는다.
 import { useState } from "react";
 import { COPIED, shareWithNote, type ShareNote, type TextShareData } from "../../../src/platform/shareNote";
 import * as q from "../../../src/styles/quiz.css";

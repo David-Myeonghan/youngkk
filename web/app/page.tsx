@@ -1,12 +1,31 @@
-import ClientApp from "./ClientApp";
+import type { Metadata } from "next";
+import { landing } from "../server/landing";
+import * as t from "./textPage.css";
 
-export default function Page() {
+// 웹 루트는 앱 소개만 보인다. 퀴즈는 앱에서만 푼다(2026-12-08). 글은 server/landing.ts 에 있다.
+export const metadata: Metadata = { description: "요즘 말 퀴즈 앱 「뭔말이야」. 퀴즈는 앱에서 풀어요." };
+
+export default async function Page(props: PageProps<"/">) {
+  const { r } = await props.searchParams;
+  const page = landing(r);
   return (
-    <>
-      <div id="root">
-        <ClientApp />
-      </div>
-      <noscript>이 앱은 자바스크립트가 필요해요. 브라우저 설정에서 켜 주세요.</noscript>
-    </>
+    <main className={t.page}>
+      <h1 className={t.title}>{page.title}</h1>
+      <p className={t.section}>{page.lead}</p>
+      {page.friend !== null && (
+        <p className={t.section} data-testid="landing-friend">
+          {page.friend}
+        </p>
+      )}
+      <p className={t.section}>{page.body}</p>
+      <p className={t.section}>{page.store.href === null ? page.store.text : <a href={page.store.href}>{page.store.text}</a>}</p>
+      <ul className={`${t.section} ${t.list}`}>
+        {page.links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href}>{link.text}</a>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }

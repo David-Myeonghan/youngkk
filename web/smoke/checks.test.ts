@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SMOKE_FIXTURE, adminChecks, checks, runChecks, type Check, type CheckResult, type Clock, type SmokeContext } from "./checks";
 import { FAKE_ADMIN_TOKEN, FAKE_STATS_TOKEN, createFakeSite, type FakeOverrides, type FakeSiteOptions } from "./fake-site";
+import { LANDING_MARK } from "../server/landing";
 
 // 공개 로그에 나가면 안 되는 주소(계정 이름이 든 workers.dev). 결과 어디에도 이 글자가 있으면 안 된다.
 const BASE = "https://youngkk-staging.someone.workers.dev";
@@ -92,7 +93,7 @@ describe("확인 목록", () => {
           "/": () => ({
             status: 200,
             headers: { "content-type": "text/html", "cache-control": "s-maxage=31536000, stale-while-revalidate=2592000" },
-            body: '<div id="root"></div>',
+            body: `<p>${LANDING_MARK}</p>`,
           }),
         }),
         FAKE_STATS_TOKEN,
