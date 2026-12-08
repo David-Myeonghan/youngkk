@@ -16,7 +16,7 @@ const finished = (correctCount: number, total = 10): Progress => ({
 });
 
 describe("resultCard", () => {
-  it("열 문제 판: 점수 · 등급 문구 · 푼 단어(푼 순서, 단어만) · 사이트 이름", () => {
+  it("열 문제 판: 점수 · 등급 문구 · 푼 단어(푼 순서, 단어만. 뜻 · 맞힘 여부는 싣지 않는다) · 사이트 이름", () => {
     const card = resultCard(resultModel(finished(7), WORDS, "https://mwonmal.mydav.dev"));
     expect(card).toEqual({
       score: "7 / 10",
@@ -24,13 +24,6 @@ describe("resultCard", () => {
       words: ["단어0", "단어1", "단어2", "단어3", "단어4", "단어5", "단어6", "단어7", "단어8", "단어9"],
       site: "mwonmal.mydav.dev",
     });
-  });
-
-  it("푼 단어에는 뜻 · 맞힘 여부를 싣지 않는다(받는 사람에게 답을 미리 보이지 않으려고)", () => {
-    const card = resultCard(resultModel(finished(7), WORDS, "https://mwonmal.mydav.dev"));
-    const text = JSON.stringify(card);
-    expect(text).not.toMatch(/뜻\d/);
-    expect(text).not.toMatch(/맞힘|틀림|✓|✕/);
   });
 
   it("목록에서 빠진 단어는 결과 줄처럼 카드에서도 빠진다", () => {
