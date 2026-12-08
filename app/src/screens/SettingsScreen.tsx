@@ -64,7 +64,7 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
             trackColor={{ true: palette.accent }}
           />
         </Row>
-        {/* 월요일 알림: 결과 화면과 같은 줄. 처음 상태를 못 읽으면 줄째 없다. */}
+        {/* 월요일 알림. 처음 상태를 못 읽으면 줄째 없다. */}
         {reminder.view.kind !== "hidden" && (
           <>
             {divider}

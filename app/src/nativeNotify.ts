@@ -22,7 +22,7 @@ type Notifications = Awaited<ReturnType<typeof load>>;
 const allowed = (Notifications: Notifications, settings: Awaited<ReturnType<Notifications["getPermissionsAsync"]>>): boolean =>
   settings.granted || settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
 
-/** 월요일 알림의 기기 호출. 결과 화면 · 설정의 알림 줄(reminder/useReminder)이 부른다. 모듈은 처음 부를 때 불러온다. */
+/** 월요일 알림의 기기 호출. 설정의 알림 줄(reminder/useReminder)이 부른다. 모듈은 처음 부를 때 불러온다. */
 export const nativeNotify: NotifyDeps = {
   async permissionGranted() {
     const Notifications = await load();
