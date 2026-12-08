@@ -1,0 +1,32 @@
+// 웹 루트(/)는 앱 소개만 보인다. 퀴즈는 앱에서만 푼다(2026-12-08).
+import { expect, test } from "@playwright/test";
+
+test("루트는 퀴즈 없이 앱 소개 · 스토어 안내 · 처리방침 · 문의 링크", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(new URL(request.url()).pathname));
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "뭔말이야" })).toBeVisible();
+  await expect(page.getByText("요즘 말 퀴즈는 앱에서 풀어요.")).toBeVisible();
+  await expect(page.getByText("곧 App Store에 나와요.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy/");
+  await expect(page.getByRole("link", { name: "문의" })).toHaveAttribute("href", "/support");
+  await expect(page.getByRole("button")).toHaveCount(0);
+  await expect(page.locator("#root")).toHaveCount(0);
+  await expect(page.getByTestId("landing-friend")).toHaveCount(0);
+  // 단어 · 설정을 받거나 사용 기록을 보내지 않는다.
+  expect(requests.filter((p) => p.startsWith("/api/") || p.endsWith(".json"))).toEqual([]);
+});
+
+test("결과 공유 링크(?r=7)로 오면 친구 점수 한 줄을 더한다", async ({ page }) => {
+  await page.goto("/?r=7");
+  await expect(page.getByTestId("landing-friend")).toHaveText("친구가 10문제 중 7개 맞혔어요. 나는 몇 개 알까요?");
+});
+
+test("점수 모양이 아닌 r 은 무시한다", async ({ page }) => {
+  for (const r of ["11", "abc", "%3Cb%3E1%3C%2Fb%3E"]) {
+    const response = await page.goto(`/?r=${r}`);
+    expect(response?.status(), r).toBe(200);
+    await expect(page.getByTestId("landing-friend"), r).toHaveCount(0);
+  }
+});

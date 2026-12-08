@@ -1,5 +1,5 @@
 // 공유하기 버튼 한 번: 앱의 공유창 → 웹 공유창 → 복사 순으로 시도하고(@yk/bridge/share), 끝난 뒤 화면에 남길 말을 정한다.
-// 퀴즈 결과 화면과 단어 페이지가 같이 쓴다. 사용 기록은 여기서 보내지 않는다(단어 페이지는 아무 기록도 보내지 않는다).
+// 단어 페이지가 쓴다. 사용 기록은 여기서 보내지 않는다(단어 페이지는 아무 기록도 보내지 않는다).
 import { share, type ShareData, type ShareResult } from "@yk/bridge/share";
 import { match } from "ts-pattern";
 import { getBridge } from "./bridge";

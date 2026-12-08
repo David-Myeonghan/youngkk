@@ -1,5 +1,7 @@
 # 0007 웹을 Next로 바꾸고 OpenNext로 같은 Worker에 올린다
 
+> 2026-12-08: 웹 퀴즈를 내렸다(웹 루트는 앱 소개 페이지). 이 기록이 가리키는 `web/src` 퀴즈 파일은 지웠다.
+
 > 결론: 웹(`web/`)은 Next 16(App Router)이고, `@opennextjs/cloudflare` 어댑터로 지금의 Cloudflare Worker 하나에 올린다. DB는 D1 그대로다.
 > 퀴즈 화면은 브라우저에서만 도는 클라이언트 화면 하나로 옮겼고, 서버 처리 코드(`api/src`)는 Next의 라우트가 그대로 감싼다. 값은 첫 화면 JavaScript가 두 배가 되는 것과 Workers 유료 요금제다.
 

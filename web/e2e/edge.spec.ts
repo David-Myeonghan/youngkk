@@ -1,7 +1,6 @@
 // Worker 가장자리 동작: 캐시 머리말, 없는 주소의 404, 깨진 주소의 400, /api 연결.
 import { request as httpRequest } from "node:http";
 import { expect, test } from "@playwright/test";
-import { stubNetwork } from "./support";
 
 /** Playwright · fetch 는 `%ff` 같은 주소를 고쳐 보낸다. 받은 그대로 보내려고 node:http 로 직접 부른다. */
 function rawGet(base: string, path: string): Promise<{ status: number; body: string }> {
@@ -18,10 +17,10 @@ function rawGet(base: string, path: string): Promise<{ status: number; body: str
   });
 }
 
-test("/ 는 배포 뒤 바로 새로 받도록 매번 다시 묻는 캐시 머리말로 온다", async ({ request }) => {
+test("/ 는 요청마다 그리는 소개 페이지라 어디에도 담아 두지 않는 캐시 머리말로 온다", async ({ request }) => {
   const res = await request.get("/");
   expect(res.status()).toBe(200);
-  expect(res.headers()["cache-control"]).toBe("public, max-age=0, must-revalidate");
+  expect(res.headers()["cache-control"]).toBe("private, no-cache, no-store, max-age=0, must-revalidate");
 });
 
 test("모르는 주소는 앱이 아니라 404 페이지로 답한다", async ({ page }) => {
@@ -56,14 +55,13 @@ test("/api 는 서버 처리 코드로 간다", async ({ request }) => {
   expect(await nope.json()).toEqual({ code: "NOT_FOUND" });
 });
 
-test("화면이 부르는 /_next/static/ 파일은 오래 캐시한다", async ({ context, page }) => {
-  await stubNetwork(context);
+test("화면이 부르는 /_next/static/ 파일은 오래 캐시한다", async ({ page }) => {
   const cacheControls: string[] = [];
   page.on("response", (response) => {
     if (new URL(response.url()).pathname.startsWith("/_next/static/")) cacheControls.push(response.headers()["cache-control"] ?? "");
   });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "시작" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "뭔말이야" })).toBeVisible();
   expect(cacheControls.length).toBeGreaterThan(0);
   for (const value of cacheControls) expect(value).toContain("immutable");
 });

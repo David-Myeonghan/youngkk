@@ -37,7 +37,7 @@ type ScreenBottom = { footer?: ReactNode; anchored?: never } | { anchored: React
 
 export type ScreenProps = ScreenBody &
   ScreenBottom & {
-  /** 없으면 맨 위 여백을 크게 둔다(웹의 rootPage). */
+  /** 없으면 맨 위 여백을 크게 둔다. */
   topBar?: TopBar;
   /** 위쪽 막대가 없는 화면의 오른쪽 위 자리(홈의 설정 버튼). */
   corner?: ReactNode;

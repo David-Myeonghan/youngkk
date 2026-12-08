@@ -8,7 +8,7 @@ import { readStatus, scheduleWeekly, cancelWeekly, type NotifyDeps, type NotifyS
  */
 export type ReminderView = { kind: "offer" } | { kind: "on" } | { kind: "blocked" } | { kind: "failed" } | { kind: "hidden" };
 
-// turnedOff · blocked 는 웹(web/src/app/ReminderControl.tsx)과 같은 글이다. 웹은 버튼이고 앱은 스위치라 나머지는 앱에만 있다.
+// 알림 줄의 글. turnedOff · blocked 는 예전 웹 퀴즈와 같은 글이었다.
 // label 은 새 단어가 있든 없든 매주 월요일에 오는 알림이라 「새 단어가 생기면」 같은 약속을 하지 않는다.
 export const REMINDER_COPY = {
   label: "월요일마다 새 단어로 한 판 하자고 알려 줄게요",

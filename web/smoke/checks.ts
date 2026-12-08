@@ -7,6 +7,7 @@ import { WEAK_ETAG } from "../../api/src/etag";
 import { dayOf } from "../../api/src/time";
 import type { Word } from "../../registry/word-rules";
 import { escapeHtml } from "../../tools/privacy/render";
+import { LANDING_MARK } from "../server/landing";
 
 /** 기다리는 확인(게시한 단어가 목록에 보이기까지)이 쓰는 시계. 시험에서는 흐르지 않는 시계로 바꾼다. */
 export type Clock = { now(): number; sleep(ms: number): Promise<void> };
@@ -36,6 +37,8 @@ export type CheckResult = { name: string; ok: true; info?: string } | { name: st
 const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 /** 단어 응답도 브라우저 · 중간 캐시가 매번 다시 묻는다(담아 두는 것은 Worker 의 가장자리 캐시뿐이다). ETag 로 304 를 받아 본문을 아낀다. */
 const WORDS_CACHE_CONTROL = HTML_CACHE_CONTROL;
+/** 요청마다 그리는 페이지(소개 페이지는 ?r= 를 읽는다)에 Next 가 다는 값. 어디에도 담아 두지 않는다. */
+const DYNAMIC_PAGE_CACHE_CONTROL = "private, no-cache, no-store, max-age=0, must-revalidate";
 /** staging 이 다는 X-Robots-Tag. 서버 코드의 상수를 가져오지 않고 따로 적어야 확인이 된다. */
 const NOINDEX_TAG = "noindex, nofollow";
 /** 한 요청이 이보다 오래 걸리면 실패로 본다. 멈춘 요청 하나가 CI 를 붙잡지 않게 한다. */
@@ -162,8 +165,8 @@ export const checks: Check[] = [
     async run(ctx) {
       const res = await get(ctx, "/", 200);
       const cacheControl = res.headers.get("cache-control");
-      if (cacheControl !== HTML_CACHE_CONTROL) fail(`GET /: cache-control ${JSON.stringify(cacheControl)} (기대 "${HTML_CACHE_CONTROL}")`);
-      if (!(await res.text()).includes('id="root"')) fail('GET /: 화면 HTML 에 id="root" 가 없음');
+      if (cacheControl !== DYNAMIC_PAGE_CACHE_CONTROL) fail(`GET /: cache-control ${JSON.stringify(cacheControl)} (기대 "${DYNAMIC_PAGE_CACHE_CONTROL}")`);
+      if (!(await res.text()).includes(LANDING_MARK)) fail(`GET /: 소개 페이지에 「${LANDING_MARK}」가 없음`);
     },
   },
   {

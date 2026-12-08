@@ -80,10 +80,11 @@ describe("방침이 코드와 맞는다", () => {
       "yk.events.v1",
       "yk.history.v1",
       "yk.progress.v1",
-      "yk.round-flags.v1",
       "yk.words.v1",
     ]);
-    expect([...inPolicy].sort()).toEqual([...inCode].sort());
+    // 2026-12-08 에 내린 웹 퀴즈가 브라우저에 남겼을 수 있는 키. 코드에는 없고 방침에만 「남아 있을 수 있다」로 적는다.
+    const legacyWebOnly = ["yk.round-flags.v1"];
+    expect([...inPolicy].sort()).toEqual([...inCode, ...legacyWebOnly].sort());
   });
 
   it("키 찾기는 -, 숫자가 든 키도 잡는다", () => {
@@ -135,7 +136,13 @@ describe("방침이 코드와 맞는다", () => {
     expect(text).not.toContain("「단어 이야기」");
     expect(text).toMatch(/출처 줄을 누르면 그 사이트가 기기 브라우저로 열린다/);
     expect(text).toMatch(/단어 화면의 「공유하기」는 사용 기록을 보내지 않는다/);
-    expect(text).toMatch(/단어 페이지\(\/w\/<아이디>\)는 「보내기」를 골랐는지와 상관없이 사용 기록을 보내지 않는다/);
+    expect(text).toMatch(/웹 페이지\(앱 소개 페이지, 단어 페이지 \/w\/<아이디>, 처리방침, 문의\)는 사용 기록을 보내지 않는다/);
+  });
+
+  it("퀴즈는 앱에서만 풀고, 예전 웹 퀴즈가 남긴 기록 · 브라우저 값을 적었다 (web/app/page.tsx 는 소개만)", () => {
+    expect(text).toMatch(/퀴즈는 앱에서만 풀 수 있다\. 2026-12-08 전에는 웹에서도 퀴즈를 풀 수 있었고/);
+    expect(text).toMatch(/웹 페이지는 브라우저의 웹 저장소\(localStorage\)를 쓰지 않는다/);
+    expect(text).not.toMatch(/웹에는 아직 끄기 설정이 없다/);
   });
 
   it("결과 · 단어 카드 그림은 기기 안에서 만들고, 사진 보관함은 「이미지 저장」을 고를 때 쓰기만 한다고 적었다 (app/src/native/share.ts, app/app.config.ts)", () => {
