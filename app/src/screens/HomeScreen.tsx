@@ -15,7 +15,7 @@ import { SETTINGS_COPY } from "../settings/model";
 import { Bubble } from "../ui/Bubble";
 import { Button } from "../ui/Button";
 import { ConsentCard } from "../ui/ConsentCard";
-import { RecordCard, TodayWordCard } from "../ui/HomeCards";
+import { RecentWordsCard, RecordCard, TodayWordCard } from "../ui/HomeCards";
 import { GearMark } from "../ui/Marks";
 import { BarButton, Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
@@ -38,7 +38,7 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
     notice: session.notice,
     today: localDate(new Date()),
   });
-  const { todayWord, record } = model;
+  const { todayWord, recent, record } = model;
 
   // 두 번 눌러도 판은 하나만 만든다. 홈에 다시 오면 풀린다.
   const { once, start: startRound } = useRoundStarter();
@@ -127,8 +127,13 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           <TodayWordCard card={todayWord} onPress={() => navigation.navigate("WordDetail", { wordId: todayWord.wordId })} />
         </View>
       )}
+      {recent !== null && (
+        <View style={{ marginTop: SPACE.lg }}>
+          <RecentWordsCard recent={recent} onOpen={(wordId) => navigation.navigate("WordDetail", { wordId })} />
+        </View>
+      )}
       {record !== null && (
-        <View style={{ marginTop: SPACE.md }}>
+        <View style={{ marginTop: SPACE.lg }}>
           <RecordCard record={record} />
         </View>
       )}

@@ -15,7 +15,7 @@ export interface WordRowProps {
   accessory?: ReactNode;
 }
 
-/** 단어 한 줄: 단어 · 뜻 · 맞힘/틀림. 누르면 단어를 연다. 결과의 이번 판 목록과 단어장이 같이 쓴다. */
+/** 단어 한 줄: 단어 · 뜻 · 맞힘/틀림. 누르면 단어를 연다. 결과의 이번 판 목록, 단어장, 홈의 최근 푼 단어가 같이 쓴다. */
 export function WordRow({ word, meaning, correct, onPress, testID, accessory }: WordRowProps) {
   const palette = usePalette();
   const { mark, label } = markOf(word, correct);

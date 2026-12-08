@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import type { HomeModel, TodayWordCard as TodayWordCardModel } from "../quiz/homeModel";
 import { Text } from "./Text";
+import { WordRow } from "./WordRow";
 import { FONT, RADIUS, SPACE, usePalette } from "./tokens";
 
 const useCardLook = () => {
@@ -46,6 +47,21 @@ export function RecordCard({ record }: { record: NonNullable<HomeModel["record"]
           </View>
         ))}
       </View>
+    </View>
+  );
+}
+
+/** 홈의 「최근 푼 단어」. 단어 줄은 단어장 · 결과와 같은 것(WordRow)이고, 누르면 그 단어의 상세를 연다. */
+export function RecentWordsCard({ recent, onOpen }: { recent: NonNullable<HomeModel["recent"]>; onOpen: (wordId: string) => void }) {
+  const palette = usePalette();
+  return (
+    <View testID="home-recent" style={{ gap: SPACE.sm }}>
+      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: FONT.sm, fontWeight: "700" }}>
+        {recent.title}
+      </Text>
+      {recent.words.map((w, i) => (
+        <WordRow key={w.wordId} testID={`home-recent-${i}`} word={w.word} meaning={w.meaning} correct={w.correct} onPress={() => onOpen(w.wordId)} />
+      ))}
     </View>
   );
 }

@@ -3,7 +3,7 @@ import type { Word } from "../../../quiz-core/types";
 import type { Progress } from "../../../quiz-state/progress";
 import type { RoundState } from "./roundFlow";
 import type { History } from "../history/history";
-import { CONSENT_COPY, HOME_COPY, NOTICE, RECORD_COPY, TODAY_WORD_COPY, homeModel, showConsentCard, todayWord } from "./homeModel";
+import { CONSENT_COPY, HOME_COPY, NOTICE, RECENT_COPY, RECENT_COUNT, RECORD_COPY, TODAY_WORD_COPY, homeModel, showConsentCard, todayWord } from "./homeModel";
 
 const word = (i: number): Word => ({ id: `w${i}`, word: `단어${i}`, meaning: `뜻${i}`, examples: [], addedAt: "2026-01-01" });
 const WORDS = Array.from({ length: 12 }, (_, i) => word(i));
@@ -130,6 +130,62 @@ describe("homeModel", () => {
   it("알림 한 줄은 받은 그대로", () => {
     expect(homeModel({ words: WORDS, round: none, history: EMPTY, notice: NOTICE.wordsChanged, today: TODAY }).notice).toBe(NOTICE.wordsChanged);
     expect(homeModel({ words: WORDS, round: none, history: EMPTY, notice: null, today: TODAY }).notice).toBeNull();
+  });
+});
+
+describe("최근 푼 단어 카드", () => {
+  const solved = (entries: [id: string, last: "correct" | "wrong", at: number][]): History => ({
+    rounds: 1,
+    words: Object.fromEntries(entries.map(([id, last, t]) => [id, { last, at: t, favorite: false }])),
+  });
+  const recentOf = (history: History, words = WORDS) => homeModel({ words, round: none, history, notice: null, today: TODAY }).recent;
+
+  it("카드 글과 단어 수", () => {
+    expect(RECENT_COPY).toEqual({ title: "최근 푼 단어" });
+    expect(RECENT_COUNT).toBe(3);
+  });
+
+  it("푼 단어가 없으면 카드가 없다", () => {
+    expect(recentOf(EMPTY)).toBeNull();
+  });
+
+  it("마지막으로 푼 때가 늦은 것부터 셋까지, 단어 · 뜻 · 맞힘 여부", () => {
+    const history = solved([
+      ["w1", "correct", 10],
+      ["w2", "wrong", 40],
+      ["w3", "correct", 30],
+      ["w4", "wrong", 20],
+    ]);
+    expect(recentOf(history)).toEqual({
+      title: "최근 푼 단어",
+      words: [
+        { wordId: "w2", word: "단어2", meaning: "뜻2", correct: false },
+        { wordId: "w3", word: "단어3", meaning: "뜻3", correct: true },
+        { wordId: "w4", word: "단어4", meaning: "뜻4", correct: false },
+      ],
+    });
+  });
+
+  it("셋보다 적게 풀었으면 푼 만큼만", () => {
+    expect(recentOf(solved([["w5", "correct", 1]]))?.words.map((w) => w.wordId)).toEqual(["w5"]);
+  });
+
+  it("지금 목록에 없는 단어는 건너뛴다(내려간 단어). 남는 것이 없으면 카드가 없다", () => {
+    const history = solved([
+      ["gone", "correct", 50],
+      ["w1", "wrong", 10],
+    ]);
+    expect(recentOf(history)?.words.map((w) => w.wordId)).toEqual(["w1"]);
+    expect(recentOf(solved([["gone", "correct", 50]]))).toBeNull();
+  });
+
+  it("푼 때가 같으면 아이디 순(목록이 오는 순서와 상관없다)", () => {
+    const history = solved([
+      ["w3", "correct", 5],
+      ["w1", "correct", 5],
+    ]);
+    expect(recentOf(history)?.words.map((w) => w.wordId)).toEqual(["w1", "w3"]);
+    expect(recentOf(history, [...WORDS].reverse())?.words.map((w) => w.wordId)).toEqual(["w1", "w3"]);
   });
 });
 
