@@ -250,10 +250,15 @@ describe("beginRound — 맞힌 단어 빼기", () => {
     const nineteen = words(19);
     const store = memoryStore();
     const first = beginRound(store, nineteen, NOW);
-    const next = solved(store, first, 9);
-    const last = questionFor(next, WORDS, 9);
+    let next = first;
+    for (let i = 0; i < 9; i++) {
+      const question = questionFor(next, nineteen, i);
+      if (question === null) throw new Error("문제를 못 만들었다");
+      next = pick(store, next, nineteen, i, question.answerIndex, NOW).progress;
+    }
+    const last = questionFor(next, nineteen, 9);
     if (last === null) throw new Error("문제를 못 만들었다");
-    pick(store, next, WORDS, 9, (last.answerIndex + 1) % last.choices.length, NOW);
+    pick(store, next, nineteen, 9, (last.answerIndex + 1) % last.choices.length, NOW);
     const wrongId = first.wordIds[9];
     const right = new Set(first.wordIds.slice(0, 9));
     const second = beginRound(store, nineteen, NOW + HOUR);

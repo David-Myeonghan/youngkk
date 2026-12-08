@@ -19,6 +19,9 @@ const NEW_WITHIN_DAYS = 7;
 /** 한 판의 문제 수. 판을 만드는 곳은 모두 이 값을 쓴다. */
 export const ROUND_SIZE = 10;
 
+/** 아이디 순(오름차순) 비교. 목록이 오는 순서와 상관없이 늘 같은 순서를 만든다. */
+export const byId = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /** YYYY-MM-DD 이고 달력에 있는 날이면 그 날의 UTC 0시를 일 단위로(하루 차이가 1), 아니면 null. */
 export function utcDay(date: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -73,10 +76,13 @@ export function pickRound(words: Word[], opts: RoundOptions): Word[] {
   const rest = [...old, ...fresh.slice(chosenNew.length)];
   const chosen = [...chosenNew, ...rest.slice(0, size - chosenNew.length)];
   if (chosen.length < size) {
-    const at = (w: Word): number => solvedAt.get(w.id) ?? 0;
     const solved = active
-      .filter((w) => solvedAt.has(w.id))
-      .sort((a, b) => at(a) - at(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      .flatMap((w) => {
+        const at = solvedAt.get(w.id);
+        return at === undefined ? [] : [{ w, at }];
+      })
+      .sort((a, b) => a.at - b.at || byId(a.w.id, b.w.id))
+      .map(({ w }) => w);
     chosen.push(...solved.slice(0, size - chosen.length));
   }
   return shuffled(chosen, rng);

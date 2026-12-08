@@ -170,9 +170,12 @@ describe("pickRound — 맞힌 단어 빼기 (solvedAt)", () => {
     expect(round.filter(isNewWord)).toHaveLength(3);
   });
 
-  it("solvedAt 이 비어 있으면 넘기지 않은 것과 같은 판", () => {
+  it("solvedAt 이 없거나 비어 있으면 이 기능 전과 같은 판", () => {
+    // solvedAt 을 넣기 전 pickRound 가 seed "z" 로 만든 판.
+    const before = ["w8", "w1", "w19", "w20", "w2", "w13", "w3", "w17", "w11", "w24"];
     const ids = (solvedAt?: Map<string, number>) =>
       pickRound(thirty(), { today: TODAY, rng: seededRng("z"), solvedAt }).map((w) => w.id);
-    expect(ids(new Map())).toEqual(ids());
+    expect(ids()).toEqual(before);
+    expect(ids(new Map())).toEqual(before);
   });
 });

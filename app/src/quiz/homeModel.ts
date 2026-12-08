@@ -1,4 +1,4 @@
-import { ROUND_SIZE } from "../../../quiz-core/round";
+import { byId, ROUND_SIZE } from "../../../quiz-core/round";
 import { seededRng } from "../../../quiz-core/rng";
 import type { Word } from "../../../quiz-core/types";
 import { match } from "ts-pattern";
@@ -34,9 +34,6 @@ export const TODAY_WORD_COPY = { title: "오늘의 단어", hint: "단어를 열
 
 /** 홈의 「내 기록」 카드의 제목과 칸 이름. */
 export const RECORD_COPY = { title: "내 기록", rounds: "푼 판", known: "아는 말", best: "최고 점수", streak: "연속으로 푼 날" } as const;
-
-/** 아이디 순(오름차순) 비교. 목록이 오는 순서와 상관없이 늘 같은 순서를 만든다. */
-const byId = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * 오늘의 단어. 같은 날(today, 기기 현지 날짜 YYYY-MM-DD)에는 늘 같은 단어다.
