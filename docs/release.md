@@ -177,7 +177,7 @@
    ```
    `eas submit`은 프로필의 `env`를 읽지 않아서 변수를 앞에 직접 붙인다. 안 붙이면 식별자가 자리표시로, 프로젝트 아이디가 없는 것으로 읽혀 검사가 멈춘다. 광고 아이디는 붙이지 않는다(비어 있으면 내 컴퓨터에서는 미룬다. 앱 안의 아이디는 빌드 때 이미 정해졌다).
    성공하면: 처리 10~15분 뒤 TestFlight에 빌드가 보인다(Expo 문서).
-4. 「사람」 App Store Connect에 넣는다: `docs/store/listing.ko.md`(이름, 부제, 설명, 키워드, 지원 URL, 처리방침 URL), `docs/store/app-privacy.md`(개인정보 답), `docs/store/age-rating.md`(연령 등급), `docs/store/review-notes.md`(심사 메모와 연락처), 스크린샷(iPhone, 1179x2556 또는 1206x2622, 1~10장).
+4. App Store Connect에 넣는다. 된 것(2026-12-10, `eas metadata:push`): `docs/store/listing.ko.md`(이름, 부제, 설명, 키워드, URL, 카테고리), `docs/store/age-rating.md`(연령 등급), 스크린샷(1206x2622와 1320x2868, 5장씩). 남은 것(「사람」, 웹 화면): `docs/store/app-privacy.md`(개인정보 답), `docs/store/review-notes.md`(심사 메모와 연락처), 저작권.
 5. 「사람」 TestFlight로 본인 폰에서 한 번 더 돌려 본다.
 6. 「사람」 심사에 제출한다. 거절되면 사유 원문을 `docs/decisions.md`에 적는다.
    - 제출 전에 알아 둘 것: Apple 지침 5.1.1(i)은 앱 안에서도 처리방침 링크를 요구한다. 앱 안에서는 홈 오른쪽 위 톱니 → 설정 → 「개인정보 처리방침」과, 홈의 사용 기록 카드(아직 고르지 않았을 때)의 「개인정보 처리방침」으로 닿는다. 둘 다 기기 브라우저로 `https://mwonmal.mydav.dev/privacy/`를 연다(`app/src/settings/model.ts`). 실기기에서 확인한다(`docs/device-checklist.md` D57).
