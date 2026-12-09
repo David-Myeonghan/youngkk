@@ -32,7 +32,7 @@ function friendScore(r: string | string[] | undefined): number | null {
 export function landing(r: string | string[] | undefined): Landing {
   const score = friendScore(r);
   return {
-    title: "뭔말이야",
+    title: "모래",
     lead: "요즘 말, 얼마나 알아요?",
     body: LANDING_MARK,
     friend: score === null ? null : `친구가 ${ROUND_SIZE}문제 중 ${score}개 맞혔어요. 나는 몇 개 알까요?`,

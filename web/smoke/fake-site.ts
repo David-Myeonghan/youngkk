@@ -53,7 +53,7 @@ function wordPage(req: FakeRequest, pathname: string, state: FakeState): FakeRes
   const before = state.pageViews.get(id);
   const views = before === undefined ? 1 : before + 1;
   state.pageViews.set(id, views);
-  const title = escapeHtml(`${w.word} 뜻 — 뭔말이야`);
+  const title = escapeHtml(`${w.word} 뜻 — 모래`);
   return {
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8", "x-yk-cache": views === 1 ? "MISS" : "HIT" },
@@ -85,9 +85,9 @@ function defaults(req: FakeRequest, state: FakeState): FakeResponse {
     };
   }
   if (route === "GET /support/")
-    return { status: 200, headers: { "content-type": "text/html" }, body: "<title>뭔말이야 지원</title><a href=\"mailto:support@mydav.dev\">support@mydav.dev</a>" };
+    return { status: 200, headers: { "content-type": "text/html" }, body: "<title>모래 지원</title><a href=\"mailto:support@mydav.dev\">support@mydav.dev</a>" };
   if (route === "GET /privacy/")
-    return { status: 200, headers: { "content-type": "text/html" }, body: "<title>뭔말이야 개인정보 처리방침</title>" };
+    return { status: 200, headers: { "content-type": "text/html" }, body: "<title>모래 개인정보 처리방침</title>" };
   if (route === "GET /%ff") return json(400, { code: "BAD_URL" });
   if (route === "GET /api/nope") return json(404, { code: "NOT_FOUND" });
   if (route === "POST /api/events") {

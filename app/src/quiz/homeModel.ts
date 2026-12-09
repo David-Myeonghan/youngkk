@@ -10,7 +10,7 @@ import { reviewEntry, type ReviewEntry } from "./review";
 import type { RoundState } from "./roundFlow";
 
 // 홈의 글. 웹 퀴즈 홈과 같은 글이었다(웹 퀴즈는 2026-12-08 에 내렸다).
-export const HOME_COPY = { title: "뭔말이야", reply: "요즘 말, 얼마나 알아요?", start: "시작", restart: "새로 시작" } as const;
+export const HOME_COPY = { title: "모래", reply: "요즘 말, 얼마나 알아요?", start: "시작", restart: "새로 시작" } as const;
 
 // 판을 버리고 홈으로 돌아온 이유를 한 줄로 알린다.
 export const NOTICE = { wordsChanged: "단어가 바뀌어서 새로 시작해요.", expired: "시간이 지나서 새로 시작해요." } as const;

@@ -10,8 +10,8 @@ describe("지원 페이지 글", () => {
   const page = supportPage(SUPPORT_CONTACT);
   const all = page.sections.flatMap((s) => [s.title, ...s.blocks.map(textOf)]).join("\n");
 
-  it("제목은 「뭔말이야 지원」이고 문의 주소는 support@mydav.dev", () => {
-    expect(page.title).toBe("뭔말이야 지원");
+  it("제목은 「모래 지원」이고 문의 주소는 support@mydav.dev", () => {
+    expect(page.title).toBe("모래 지원");
     expect(SUPPORT_CONTACT).toBe("support@mydav.dev");
   });
 
@@ -23,7 +23,7 @@ describe("지원 페이지 글", () => {
   });
 
   it("앱 소개 · 문의 · 개인정보 처리방침 링크 · 단어 제안을 차례로 담는다", () => {
-    expect(page.sections.map((s) => s.title)).toEqual(["뭔말이야는", "문의", "개인정보", "단어 제안"]);
+    expect(page.sections.map((s) => s.title)).toEqual(["모래는", "문의", "개인정보", "단어 제안"]);
     expect(page.sections[2].blocks).toContainEqual({ link: { href: "/privacy/", text: "개인정보 처리방침" } });
   });
 

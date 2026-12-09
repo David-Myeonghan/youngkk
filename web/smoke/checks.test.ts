@@ -349,14 +349,14 @@ describe("관리 흐름(관리 토큰이 있을 때)", () => {
 
   it("단어 페이지에 뜻이 없거나 og:title · og:url 이 틀리면 실패한다", async () => {
     const page = (body: string) => () => ({ status: 200, headers: { "content-type": "text/html" }, body });
-    const title = `${SMOKE_FIXTURE.word} 뜻 — 뭔말이야`;
+    const title = `${SMOKE_FIXTURE.word} 뜻 — 모래`;
     const ok = `<title>${title}</title><meta property="og:title" content="${title}"/><meta property="og:url" content="${BASE}/w/${SMOKE_FIXTURE.id}"/><p>${SMOKE_FIXTURE.meaning}</p>`;
     const run = async (body: string) =>
       runChecks(ctx(fakeFetch({ [`/w/${SMOKE_FIXTURE.id}`]: page(body) }), undefined, FAKE_ADMIN_TOKEN), adminChecks);
     expect(failed(await run(ok))).toEqual([]);
     expect(errorOf(await run(ok.replace(SMOKE_FIXTURE.meaning, "")), "word-page")).toContain("뜻");
     expect(errorOf(await run(ok.replace('property="og:title"', 'property="og:x"')), "word-page")).toContain("og:title");
-    expect(errorOf(await run(ok.replace(`<title>${title}</title>`, "<title>뭔말이야</title>")), "word-page")).toContain("<title>");
+    expect(errorOf(await run(ok.replace(`<title>${title}</title>`, "<title>모래</title>")), "word-page")).toContain("<title>");
     expect(errorOf(await run(ok.replace(`${BASE}/w/`, "https://evil.example/w/")), "word-page")).toContain("og:url");
   });
 

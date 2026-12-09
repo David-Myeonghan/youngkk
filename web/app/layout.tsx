@@ -2,7 +2,7 @@ import "../src/styles/theme.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = { title: "뭔말이야", referrer: "no-referrer" };
+export const metadata: Metadata = { title: "모래", referrer: "no-referrer" };
 
 export const viewport: Viewport = {
   width: "device-width",

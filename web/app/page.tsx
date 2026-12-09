@@ -3,7 +3,7 @@ import { landing } from "../server/landing";
 import * as t from "./textPage.css";
 
 // 웹 루트는 앱 소개만 보인다. 퀴즈는 앱에서만 푼다(2026-12-08). 글은 server/landing.ts 에 있다.
-export const metadata: Metadata = { description: "요즘 말 퀴즈 앱 「뭔말이야」. 퀴즈는 앱에서 풀어요." };
+export const metadata: Metadata = { description: "요즘 말 퀴즈 앱 「모래」. 퀴즈는 앱에서 풀어요." };
 
 export default async function Page(props: PageProps<"/">) {
   const { r } = await props.searchParams;

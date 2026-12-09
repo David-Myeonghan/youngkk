@@ -3,13 +3,13 @@ import { CAPTURE_TIMEOUT_MS, cardShareContent, fileUrl, shareCompleted, shareCon
 
 describe("shareContentFor", () => {
   it("iOS: 글은 message, 주소는 url 로 넘긴다 (필드 매핑이 바뀌면 잡힘)", () => {
-    const pieces = { title: "뭔말이야", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
-    expect(shareContentFor(pieces, "ios")).toEqual({ title: "뭔말이야", message: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" });
+    const pieces = { title: "모래", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
+    expect(shareContentFor(pieces, "ios")).toEqual({ title: "모래", message: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" });
   });
 
   it("Android: 주소는 따로 못 보내니 글 끝에 붙인다", () => {
-    const pieces = { title: "뭔말이야", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
-    expect(shareContentFor(pieces, "android")).toEqual({ title: "뭔말이야", message: "7점 — 요즘 말 중급자 https://q.example/?r=7" });
+    const pieces = { title: "모래", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
+    expect(shareContentFor(pieces, "android")).toEqual({ title: "모래", message: "7점 — 요즘 말 중급자 https://q.example/?r=7" });
   });
 
   it("글만 있으면 글만 message 가 된다 (주소를 늘 붙이면 잡힘)", () => {
@@ -46,9 +46,9 @@ describe("fileUrl", () => {
 
 describe("cardShareContent", () => {
   it("그림이 url 자리를 쓰므로 웹 주소는 글 끝에 붙인다 (주소가 빠지면 잡힘)", () => {
-    const pieces = { title: "뭔말이야", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
+    const pieces = { title: "모래", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
     expect(cardShareContent(pieces, "file:///tmp/card.png")).toEqual({
-      title: "뭔말이야",
+      title: "모래",
       message: "7점 — 요즘 말 중급자 https://q.example/?r=7",
       url: "file:///tmp/card.png",
     });
@@ -59,7 +59,7 @@ describe("cardShareContent", () => {
   });
 });
 
-const PIECES = { title: "뭔말이야", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
+const PIECES = { title: "모래", text: "7점 — 요즘 말 중급자", url: "https://q.example/?r=7" };
 const DISMISSED = "dismissedAction";
 
 /** 공유 창 흉내: 받은 내용을 적어 두고, 차례대로 정한 결과를 돌려준다. */

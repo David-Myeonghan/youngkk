@@ -16,7 +16,7 @@ async function wordOrNotFound(props: PageProps<"/w/[id]">): Promise<WordPageWord
   return word;
 }
 
-const titleOf = (word: WordPageWord) => `${word.word} 뜻 — 뭔말이야`;
+const titleOf = (word: WordPageWord) => `${word.word} 뜻 — 모래`;
 
 export async function generateMetadata(props: PageProps<"/w/[id]">): Promise<Metadata> {
   const word = await wordOrNotFound(props);

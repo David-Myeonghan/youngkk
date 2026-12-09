@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test("/privacy/ 는 앱이 아니라 정적 방침 페이지를 준다", async ({ page }) => {
   const response = await page.goto("/privacy/");
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("뭔말이야 개인정보 처리방침");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("뭔말이야 개인정보 처리방침");
+  await expect(page).toHaveTitle("모래 개인정보 처리방침");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("모래 개인정보 처리방침");
   await expect(page.locator("#root")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "13. 개인정보 보호책임자" })).toBeVisible();
 });
@@ -23,9 +23,9 @@ test("소개 페이지의 처리방침 링크로 가고, 페이지에 돌아가�
   await expect(link).toHaveAttribute("href", "/privacy/");
   await link.click();
   await expect(page).toHaveURL(/\/privacy\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("뭔말이야 개인정보 처리방침");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("모래 개인정보 처리방침");
   await expect(page.getByRole("link")).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "뭔말이야" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "모래" })).toBeVisible();
 });

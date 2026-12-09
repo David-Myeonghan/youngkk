@@ -114,7 +114,7 @@ export const SMOKE_FIXTURE: Word = {
 const DUPLICATE_ID = "smoke-fixture-dup";
 const FIXTURE_PAGE = `/w/${SMOKE_FIXTURE.id}`;
 /** 단어 페이지가 받아야 하는 제목. 서버 코드에서 가져오지 않고 따로 적어야 확인이 된다. */
-const FIXTURE_TITLE = `${SMOKE_FIXTURE.word} 뜻 — 뭔말이야`;
+const FIXTURE_TITLE = `${SMOKE_FIXTURE.word} 뜻 — 모래`;
 
 function adminInit(ctx: SmokeContext, method: string, body: unknown): RequestInit {
   return {

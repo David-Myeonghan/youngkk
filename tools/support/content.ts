@@ -12,9 +12,9 @@ export interface SupportDoc {
 }
 
 export const supportPage = (contact: string): SupportDoc => ({
-  title: "뭔말이야 지원",
+  title: "모래 지원",
   sections: [
-    { title: "뭔말이야는", blocks: [{ p: "요즘 쓰는 신조어의 뜻을 퀴즈로 맞혀 보는 서비스예요." }] },
+    { title: "모래는", blocks: [{ p: "요즘 쓰는 신조어의 뜻을 퀴즈로 맞혀 보는 서비스예요." }] },
     {
       title: "문의",
       blocks: [{ p: "쓰다가 막힌 점이나 고칠 점은 아래 주소로 메일을 보내 주세요." }, { contact }],
