@@ -51,4 +51,4 @@ Nygard(2011)가 처음 제안한 틀에 MADR 4의 칸을 줄여 쓰고, Azure We
 ## 아직 ADR이 없는 결정
 
 결정 기록에 「이유」가 비어 있는 것은 David가 이유를 적기 전에는 ADR로 만들지 않는다.
-Stackflow와 vanilla-extract, GraphQL을 넣지 않는 것, 앱 이름(처음 「뭔말이야」, 2026-12-10부터 「모래」)이 그렇다. 「Vite + React SPA(Next.js 대신)」는 2026-11-29에 Next로 뒤집었고 이유는 [0007](0007-next-on-cloudflare-workers.md)에 적었다.
+Stackflow와 vanilla-extract, GraphQL을 넣지 않는 것, 앱 이름 「모래」(2026-12-10에 정함)가 그렇다. 「Vite + React SPA(Next.js 대신)」는 2026-11-29에 Next로 뒤집었고 이유는 [0007](0007-next-on-cloudflare-workers.md)에 적었다.
