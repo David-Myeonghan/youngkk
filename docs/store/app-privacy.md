@@ -32,7 +32,7 @@
 
 ## 광고
 
-앱은 결과 화면 맨 아래에 붙박이 적응형 배너 하나를 보인다(`app/src/ui/ResultBanner.tsx`). 다른 화면과 웹에는 광고가 없다. 광고 SDK(`react-native-google-mobile-ads` 17.4.0, iOS SDK `Google-Mobile-Ads-SDK` 13.10.0)와 동의 SDK(`GoogleUserMessagingPlatform` 3.1.0), 추적 허용 라이브러리(`expo-tracking-transparency`)는 늘 빌드에 들어간다. 판 번호는 `expo prebuild`가 만든 `app/ios/Podfile.lock`(저장소에 넣지 않는다)과 `react-native-google-mobile-ads`의 `package.json` `sdkVersions`에서 읽었다. 앱을 켜면 홈이 뜬 뒤 동의 정보 → iOS 추적 허용 창 → 광고 SDK 초기화 순서로 한 번 돈다(`app/src/ads/launch.ts`). 추적 허용 창은 상태가 아직 정해지지 않았을 때만 뜬다. 허용하지 않으면 맞춤이 아닌 광고만 요청한다(`requestNonPersonalizedAdsOnly`). 앱은 똑같이 쓸 수 있다. 사용자는 iOS 설정 > 뭔말이야 > 추적 허용에서 바꾼다. 앱은 위치 권한을 묻지 않는다.
+앱은 결과 화면 맨 아래에 붙박이 적응형 배너 하나를 보인다(`app/src/ui/ResultBanner.tsx`). 다른 화면과 웹에는 광고가 없다. 광고 SDK(`react-native-google-mobile-ads` 17.4.0, iOS SDK `Google-Mobile-Ads-SDK` 13.10.0)와 동의 SDK(`GoogleUserMessagingPlatform` 3.1.0), 추적 허용 라이브러리(`expo-tracking-transparency`)는 늘 빌드에 들어간다. 판 번호는 `expo prebuild`가 만든 `app/ios/Podfile.lock`(저장소에 넣지 않는다)과 `react-native-google-mobile-ads`의 `package.json` `sdkVersions`에서 읽었다. 앱을 켜면 홈이 뜬 뒤 동의 정보 → iOS 추적 허용 창 → 광고 SDK 초기화 순서로 한 번 돈다(`app/src/ads/launch.ts`). 추적 허용 창은 상태가 아직 정해지지 않았을 때만 뜬다. 허용하지 않으면 맞춤이 아닌 광고만 요청한다(`requestNonPersonalizedAdsOnly`). 앱은 똑같이 쓸 수 있다. 사용자는 iOS 설정 > 모래 > 추적 허용에서 바꾼다. 앱은 위치 권한을 묻지 않는다.
 
 ### SDK가 스스로 밝힌 것 (개인정보 매니페스트)
 

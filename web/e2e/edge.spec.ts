@@ -27,7 +27,7 @@ test("모르는 주소는 앱이 아니라 404 페이지로 답한다", async ({
   const response = await page.goto("/nothing-here");
   expect(response?.status()).toBe(404);
   await expect(page.locator("#root")).toHaveCount(0);
-  const back = page.getByRole("link", { name: "← 뭔말이야로 돌아가기" });
+  const back = page.getByRole("link", { name: "← 모래로 돌아가기" });
   await expect(back).toBeVisible();
   await expect(back).toHaveAttribute("href", "/");
 });
@@ -61,7 +61,7 @@ test("화면이 부르는 /_next/static/ 파일은 오래 캐시한다", async (
     if (new URL(response.url()).pathname.startsWith("/_next/static/")) cacheControls.push(response.headers()["cache-control"] ?? "");
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "뭔말이야" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "모래" })).toBeVisible();
   expect(cacheControls.length).toBeGreaterThan(0);
   for (const value of cacheControls) expect(value).toContain("immutable");
 });

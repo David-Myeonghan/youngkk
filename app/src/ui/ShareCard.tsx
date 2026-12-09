@@ -62,7 +62,7 @@ function CardFrame({ site, ref, aside, children }: { site: string; ref?: Ref<Hos
       <View style={{ flex: 1, justifyContent: "space-between" }}>
         <View style={{ gap: SPACE.md }}>
           <FaceMark color={INK} />
-          <CardText style={{ color: INK, fontSize: 22, fontWeight: "800" }}>뭔말이야</CardText>
+          <CardText style={{ color: INK, fontSize: 22, fontWeight: "800" }}>모래</CardText>
         </View>
         {children}
         <CardText numberOfLines={1} style={{ color: INK, fontSize: 15, fontWeight: "600", opacity: 0.85 }}>

@@ -29,7 +29,7 @@ describe("resultModel", () => {
 
   it("공유 글과 주소는 맞힌 수를 쓴다 (웹과 같은 모양, 문제 수와 헷갈리면 잡힌다)", () => {
     expect(resultModel(finished(7), WORDS, ORIGIN).share).toEqual({
-      title: "뭔말이야",
+      title: "모래",
       text: `7점 — ${RESULT_COPY["ko-KR"][3]}`,
       url: "https://quiz.example.com/?r=7",
     });
@@ -80,7 +80,7 @@ describe("resultModel", () => {
       startedAt: 0,
     };
     expect(resultModel(review, WORDS, ORIGIN).share).toEqual({
-      title: "뭔말이야",
+      title: "모래",
       text: `4점 — ${RESULT_COPY["ko-KR"][1]}`,
       url: "https://quiz.example.com/?r=4",
     });

@@ -51,7 +51,7 @@ function connect(shell?: Shell): { bridge: WebBridge; sent: string[] } {
 const webShare = vi.fn(async () => undefined);
 const clipboard = vi.fn(async () => undefined);
 const env = () => ({ webShare, clipboardWrite: clipboard });
-const card = { title: "뭔말이야", text: "10점 — 너 젠지?", url: "https://youngkk.example/r/1" };
+const card = { title: "모래", text: "10점 — 너 젠지?", url: "https://youngkk.example/r/1" };
 
 beforeEach(() => { vi.useFakeTimers(); shared.length = 0; webShare.mockClear(); clipboard.mockClear(); });
 afterEach(() => { vi.useRealTimers(); });

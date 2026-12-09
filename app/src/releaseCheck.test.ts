@@ -77,14 +77,14 @@ describe("production: 한 규칙씩", () => {
     expect(problems({ webUrl })).toHaveLength(1);
   });
 
-  it.each(["https://뭔말이야.kr", "https:/quiz.example.com", "https://my_quiz.example.com", "https://x.workers.dev."])(
+  it.each(["https://모래.kr", "https:/quiz.example.com", "https://my_quiz.example.com", "https://x.workers.dev."])(
     "앱이 못 읽거나(originOf 가 null) 끝 점으로 빠져나가는 주소도 막는다: %s",
     (webUrl) => {
       expect(problems({ webUrl })).toHaveLength(1);
     },
   );
 
-  it.each(["https://뭔말이야.kr", "https:/quiz.example.com", "https://my_quiz.example.com"])("preview 도 앱이 못 읽는 주소는 막는다: %s", (webUrl) => {
+  it.each(["https://모래.kr", "https:/quiz.example.com", "https://my_quiz.example.com"])("preview 도 앱이 못 읽는 주소는 막는다: %s", (webUrl) => {
     expect(releaseProblems({ ...valid, profile: "preview", webUrl })).toHaveLength(1);
   });
 

@@ -47,7 +47,7 @@ export function resultModel(progress: Progress, words: Word[], origin: string): 
     score: `${correct} / ${total}`,
     scoreLabel: `${total}문제 중 ${correct}개 맞혔어요.`,
     copy,
-    share: total === ROUND_SIZE ? { title: "뭔말이야", text: `${correct}점 — ${copy}`, url: `${origin}/?r=${correct}` } : null,
+    share: total === ROUND_SIZE ? { title: "모래", text: `${correct}점 — ${copy}`, url: `${origin}/?r=${correct}` } : null,
     rows,
   };
 }

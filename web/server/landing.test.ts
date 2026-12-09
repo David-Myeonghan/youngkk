@@ -4,7 +4,7 @@ import { APP_STORE, landing } from "./landing";
 describe("landing — 웹 루트의 앱 소개", () => {
   it("퀴즈 없이 앱 소개 · 처리방침 · 문의 링크", () => {
     const page = landing(undefined);
-    expect(page.title).toBe("뭔말이야");
+    expect(page.title).toBe("모래");
     expect(page.lead).toBe("요즘 말, 얼마나 알아요?");
     expect(page.body).toBe("요즘 말 퀴즈는 앱에서 풀어요.");
     expect(page.friend).toBeNull();

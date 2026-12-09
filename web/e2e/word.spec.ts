@@ -29,7 +29,7 @@ const HOSTILE_MEANING = `<script>alert(1)</script>"><img src=x onerror=alert(2)>
 const hostile = wordOf(`e2e-hostile-${tag}`, `<b>"태그말${tag}</b>`, { meaning: HOSTILE_MEANING });
 
 const pageUrl = (word: Word) => `${BASE_URL}/w/${word.id}`;
-const titleOf = (word: Word) => `${word.word} 뜻 — 뭔말이야`;
+const titleOf = (word: Word) => `${word.word} 뜻 — 모래`;
 
 async function seed(api: APIRequestContext) {
   for (const word of [published, draft, retired, hostile]) {
@@ -179,8 +179,8 @@ test.describe("공유와 사용 기록", () => {
 test("/support/ 는 200 이고 문의 주소를 글과 메일 링크로, 처리방침 링크와 단어 제안 안내를 보인다", async ({ page }) => {
   const response = await page.goto("/support/");
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("뭔말이야 지원");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("뭔말이야 지원");
+  await expect(page).toHaveTitle("모래 지원");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("모래 지원");
   await expect(page.getByText(SUPPORT_CONTACT, { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "메일 쓰기" })).toHaveAttribute("href", `mailto:${SUPPORT_CONTACT}`);
   await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy/");

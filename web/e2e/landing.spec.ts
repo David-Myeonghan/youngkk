@@ -6,7 +6,7 @@ test("루트는 퀴즈 없이 앱 소개 · 스토어 안내 · 처리방침 · 
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1, name: "뭔말이야" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "모래" })).toBeVisible();
   await expect(page.getByText("요즘 말 퀴즈는 앱에서 풀어요.")).toBeVisible();
   await expect(page.getByText("곧 App Store에 나와요.")).toBeVisible();
   await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy/");

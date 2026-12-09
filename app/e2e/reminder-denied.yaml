@@ -49,7 +49,7 @@ appId: app.example.youngkk
       id: "settings-reminder-blocked"
     timeout: 15000
 - assertNotVisible: "Don’t Allow|Don't Allow"
-# 기기 설정(앱 › 뭔말이야 › 알림)에서 알림을 켜고 앱으로 돌아오면, 같은 화면이 다시 읽어 안내가 사라지고 스위치를 누를 수 있다.
+# 기기 설정(앱 › 모래 › 알림)에서 알림을 켜고 앱으로 돌아오면, 같은 화면이 다시 읽어 안내가 사라지고 스위치를 누를 수 있다.
 # Maestro 의 setPermissions 는 이 시뮬레이터에서 알림 권한을 바꾸지 못해서 설정 앱을 직접 누른다.
 # 「Allow Notifications」 글을 누르면 스위치가 바뀌지 않아 스위치 자리(오른쪽 위)를 누른다(iPhone 크기 시뮬레이터 기준).
 - launchApp:
@@ -63,9 +63,9 @@ appId: app.example.youngkk
     direction: DOWN
 - tapOn: "Apps"
 - scrollUntilVisible:
-    element: "뭔말이야"
+    element: "모래"
     direction: DOWN
-- tapOn: "뭔말이야"
+- tapOn: "모래"
 - extendedWaitUntil:
     visible: "Notifications"
     timeout: 15000

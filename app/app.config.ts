@@ -53,7 +53,7 @@ const adsPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 const plugins: NonNullable<ExpoConfig["plugins"]> = [notifications, splash, adsPlugin, ["expo-tracking-transparency", { userTrackingPermission: ADS_TRACKING_TEXT }]];
 
 const config: ExpoConfig = {
-  name: "뭔말이야",
+  name: "모래",
   slug: "youngkk",
   version: pkg.version,
   orientation: "portrait",

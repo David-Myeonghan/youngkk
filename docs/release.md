@@ -30,7 +30,7 @@
 ## 1. 앱 식별자와 도메인을 정한다
 
 - 식별자는 정해졌다: `dev.mydav.mwonmal`(2026-12-01). `app/eas.json`의 `preview`와 `production` `env`에 `APP_IDENTIFIER`로 들어 있다. 두 스토어에 올린 뒤에는 바꿀 수 없다. 스토어 빌드가 이 값의 모양을 검사한다(영문 소문자와 숫자로 된 마디를 점으로 이은 두 마디 이상). `development`와 시뮬레이터 빌드는 자리표시 `app.example.youngkk`를 그대로 쓴다.
-- 도메인은 정해졌다: `mwonmal.mydav.dev`(도메인 `mydav.dev`는 Cloudflare에 등록돼 있고 DNS도 Cloudflare에 있다). 웹 주소는 `https://mwonmal.mydav.dev`다. 스토어 빌드는 `*.workers.dev`, `localhost`, IP 주소를 열지 않는다. 설치된 앱 안의 주소는 바꿀 수 없기 때문이다. 한글 도메인이면 punycode(`xn--…`)로 적는다. 앱이 주소를 읽는 함수(`originOf`)는 영문 소문자 · 숫자 · `-` · `.`만 받고, `뭔말이야.kr`이나 `my_quiz.example.com`은 읽지 못해 앱이 켜지자마자 죽기 때문이다(`xn--bj0bj22bn7n.kr` 모양은 읽는 것을 확인했다). 스토어 빌드 검사도 같은 함수로 막는다.
+- 도메인은 정해졌다: `mwonmal.mydav.dev`(도메인 `mydav.dev`는 Cloudflare에 등록돼 있고 DNS도 Cloudflare에 있다). 웹 주소는 `https://mwonmal.mydav.dev`다. 스토어 빌드는 `*.workers.dev`, `localhost`, IP 주소를 열지 않는다. 설치된 앱 안의 주소는 바꿀 수 없기 때문이다. 한글 도메인이면 punycode(`xn--…`)로 적는다. 앱이 주소를 읽는 함수(`originOf`)는 영문 소문자 · 숫자 · `-` · `.`만 받고, `모래.kr`이나 `my_quiz.example.com`은 읽지 못해 앱이 켜지자마자 죽기 때문이다(`xn--bj0bj22bn7n.kr` 모양은 읽는 것을 확인했다). 스토어 빌드 검사도 같은 함수로 막는다.
 - 「사람」 앱 이름 상표(KIPRIS)를 확인한다(`docs/decisions.md`의 「아직 안 정한 것」).
 
 이 단계에서 남은 것은 상표 확인뿐이다. 식별자와 도메인은 정해졌다.

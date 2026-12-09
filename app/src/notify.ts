@@ -1,4 +1,4 @@
-export const REMINDER_TITLE = "뭔말이야";
+export const REMINDER_TITLE = "모래";
 export const REMINDER_BODY = "이번 주 요즘 말 한 판 어때요?";
 
 // weekday 는 일요일이 1이다(expo-notifications WeeklyTriggerInput). 월요일은 2. 시각은 기기 현지 시각이다.

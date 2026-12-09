@@ -148,12 +148,12 @@ describe("app.config.ts", () => {
 
   it("preview 는 가짜 단어 꾸러미로도 열린다", async () => {
     const config = await load({ ...VALID, EAS_BUILD_PROFILE: "preview" }, undefined, 12, "fixture");
-    expect(config.name).toBe("뭔말이야");
+    expect(config.name).toBe("모래");
   });
 
   it("preview 는 꾸러미 단어 파일이 없어도 열린다", async () => {
     const config = await load({ ...VALID, EAS_BUILD_PROFILE: "preview" }, undefined, null);
-    expect(config.name).toBe("뭔말이야");
+    expect(config.name).toBe("모래");
   });
 
   it("production 값이 맞으면 식별자 · 프로젝트 아이디 · 아이콘 · 암호화 신고가 들어간다", async () => {

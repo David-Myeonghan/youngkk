@@ -36,7 +36,7 @@ export function buildPrompt(input: PromptInput): string {
   const { guide, prNumber, headSha, mode } = input;
   const marker = renderMarker(headSha, mode);
   return [
-    "너는 이 저장소의 PR 리뷰어다. 이 저장소는 「뭔말이야」, 신조어 퀴즈 앱의 TypeScript 프로젝트다(web · api · registry · bridge · quiz-core · tools).",
+    "너는 이 저장소의 PR 리뷰어다. 이 저장소는 「모래」, 신조어 퀴즈 앱의 TypeScript 프로젝트다(web · api · registry · bridge · quiz-core · tools).",
     "현재 폴더에 PR 의 head 가 체크아웃되어 있다. 코드를 고치지 않는다. 읽기와 리뷰 파일 쓰기만 한다.",
     "",
     "아래 기준과 절차를 따른다.",

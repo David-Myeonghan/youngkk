@@ -23,7 +23,7 @@ const resume = (p: Progress): RoundState => ({ kind: "resume", progress: p });
 
 describe("homeModel", () => {
   it("웹과 같은 글을 쓴다", () => {
-    expect(HOME_COPY).toEqual({ title: "뭔말이야", reply: "요즘 말, 얼마나 알아요?", start: "시작", restart: "새로 시작" });
+    expect(HOME_COPY).toEqual({ title: "모래", reply: "요즘 말, 얼마나 알아요?", start: "시작", restart: "새로 시작" });
     expect(NOTICE).toEqual({ wordsChanged: "단어가 바뀌어서 새로 시작해요.", expired: "시간이 지나서 새로 시작해요." });
   });
 

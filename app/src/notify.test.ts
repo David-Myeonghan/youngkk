@@ -3,8 +3,8 @@ import { cancelWeekly, readStatus, REMINDER_BODY, REMINDER_TITLE, REMINDER_TRIGG
 import { fakeNotify } from "./testing/fakeNotify";
 
 describe("notify: 글과 시각", () => {
-  it("제목 「뭔말이야」, 글 「이번 주 요즘 말 한 판 어때요?」, 매주 월요일(weekday 2, 일요일이 1) 9시 0분 (뜻: 요일 · 시각 · 문구가 바뀌면 잡힘)", () => {
-    expect(REMINDER_TITLE).toBe("뭔말이야");
+  it("제목 「모래」, 글 「이번 주 요즘 말 한 판 어때요?」, 매주 월요일(weekday 2, 일요일이 1) 9시 0분 (뜻: 요일 · 시각 · 문구가 바뀌면 잡힘)", () => {
+    expect(REMINDER_TITLE).toBe("모래");
     expect(REMINDER_BODY).toBe("이번 주 요즘 말 한 판 어때요?");
     expect(REMINDER_TRIGGER).toEqual({ type: "weekly", weekday: 2, hour: 9, minute: 0 });
   });
@@ -33,7 +33,7 @@ describe("notify: scheduleWeekly", () => {
     const { deps, state } = fakeNotify({ granted: true });
     await scheduleWeekly(deps);
     expect(state.schedules).toEqual([
-      { content: { title: "뭔말이야", body: "이번 주 요즘 말 한 판 어때요?" }, trigger: { type: "weekly", weekday: 2, hour: 9, minute: 0 } },
+      { content: { title: "모래", body: "이번 주 요즘 말 한 판 어때요?" }, trigger: { type: "weekly", weekday: 2, hour: 9, minute: 0 } },
     ]);
     expect(state.live).toBe(1);
   });
