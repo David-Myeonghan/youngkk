@@ -3,7 +3,7 @@
 > TL;DR: 스토어 입력칸에 붙여 넣을 글 초안이다. 「제안」은 AI가 낸 안이고, 「David가 적는다」는 주인만 줄 수 있는 값이다.
 > 글자 수 한도는 Apple App Store Connect 도움말 기준이다. 출처: https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ (2026-11-25에 읽음)
 
-상태: 초안(2026-11-25, AI가 씀. 2026-12-02 네이티브 앱 · 알림 · 광고에 맞춰 고침). David 확인 전. 아직 아무 스토어에도 내지 않았다.
+상태: 2026-12-10에 App Store Connect에 넣었다(`eas metadata:push`). 넣은 값은 아래와 같고, 다른 점은 셋이다. 설명에 「맞힌 말은 새 말을 다 풀 때까지 다시 나오지 않아요」를 더했다. 마케팅 URL은 `https://mydav.dev/`다(그 주소는 앱 소개 `https://mwonmal.mydav.dev/`로 넘긴다). 스크린샷은 시뮬레이터 iPhone 17에서 찍은 5장(홈, 문제, 단어 카드, 결과, 단어장)이고, 1206x2622 원본과 1320x2868로 늘린 것을 함께 올렸다. 저작권은 아직 비어 있다. Google Play에는 내지 않았다.
 
 ## 쓰지 않는 것
 
