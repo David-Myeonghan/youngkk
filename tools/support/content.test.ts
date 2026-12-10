@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { REPORT_LABEL } from "../../quiz-core/report";
 import { SUPPORT_CONTACT } from "./contact";
 import { supportPage, type SupportBlock } from "./content";
 
@@ -22,13 +21,14 @@ describe("지원 페이지 글", () => {
     expect(JSON.stringify(other)).not.toContain(SUPPORT_CONTACT);
   });
 
-  it("앱 소개 · 문의 · 개인정보 처리방침 링크 · 단어 제안을 차례로 담는다", () => {
-    expect(page.sections.map((s) => s.title)).toEqual(["모래는", "문의", "개인정보", "단어 제안"]);
+  it("앱 소개 · 문의 · 개인정보 처리방침 링크를 차례로 담는다", () => {
+    expect(page.sections.map((s) => s.title)).toEqual(["모래는", "문의", "개인정보"]);
     expect(page.sections[2].blocks).toContainEqual({ link: { href: "/privacy/", text: "개인정보 처리방침" } });
   });
 
-  it("단어 제안은 결과 화면 입력 칸의 실제 이름으로 안내한다", () => {
-    expect(all).toContain(`「${REPORT_LABEL}」`);
+  it("앱에 없는 단어 제안 칸을 안내하지 않는다", () => {
+    expect(all).not.toContain("들은 말");
+    expect(all).not.toContain("제안");
   });
 
   it("문의 주소 말고 다른 메일 주소는 없다", () => {
