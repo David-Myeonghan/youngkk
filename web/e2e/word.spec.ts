@@ -1,7 +1,6 @@
 // 단어 페이지(/w/<id>)와 지원 페이지(/support/)를 로컬 미리 보기의 진짜 응답으로 본다. 단어는 관리 API 로 넣는다.
 // 로컬 D1 은 실행 사이에 남고 지우는 API 가 없어, 실행마다 새 아이디 · 새 말을 쓴다.
 import { expect, request as playwrightRequest, test, type APIRequestContext } from "@playwright/test";
-import { REPORT_LABEL } from "../../quiz-core/report";
 import type { Word } from "../../registry/word-rules";
 import { sampleWord } from "../../registry/testkit";
 import { SUPPORT_CONTACT } from "../../tools/support/contact";
@@ -176,7 +175,7 @@ test.describe("공유와 사용 기록", () => {
   });
 });
 
-test("/support/ 는 200 이고 문의 주소를 글과 메일 링크로, 처리방침 링크와 단어 제안 안내를 보인다", async ({ page }) => {
+test("/support/ 는 200 이고 문의 주소를 글과 메일 링크로, 처리방침 링크를 보인다. 단어 제안 칸은 없다", async ({ page }) => {
   const response = await page.goto("/support/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("모래 지원");
@@ -184,5 +183,5 @@ test("/support/ 는 200 이고 문의 주소를 글과 메일 링크로, 처리�
   await expect(page.getByText(SUPPORT_CONTACT, { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "메일 쓰기" })).toHaveAttribute("href", `mailto:${SUPPORT_CONTACT}`);
   await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy/");
-  await expect(page.getByText(`「${REPORT_LABEL}」`)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["모래는", "문의", "개인정보"]);
 });
