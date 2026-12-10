@@ -2,7 +2,7 @@
 
 > TL;DR: The text block below goes into App Store Connect → App Review Information → Notes. It says what the app does natively (there is no web view), when the ads, the tracking prompt and the notification prompt appear, and how usage records are opt-in. Every sentence was checked against the code on 2026-12-02; the word screen and the no-web-view sentences again on 2026-12-08.
 
-Status: draft (2026-11-25, written by AI; rewritten 2026-12-02 for the native app; web view paragraph replaced 2026-12-08). Entered in App Store Connect → App Review Information → Notes on 2026-12-11 and submitted with version 1.0.0 (build 7) the same day.
+Status: draft (2026-11-25, written by AI; rewritten 2026-12-02 for the native app; web view paragraph replaced 2026-12-08). Entered in App Store Connect → App Review Information → Notes on 2026-12-11 and submitted with version 1.0.0 (build 7) the same day. David has not said that he read the text.
 
 Apple's help page limits Notes to 4000 bytes in any language (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , read 2026-11-25). The block below is plain ASCII apart from the Korean labels quoted from the app (buttons, tabs, the switch and the screen name). It is 3,592 bytes (counted 2026-12-08 after the reminder moved to Settings only, as UTF-8); check the count again after any edit (`LC_ALL=C wc -c`).
 
@@ -67,6 +67,6 @@ Things that still raise the risk:
 
 ## David fills in
 
-- App Review contact (name, e-mail, phone with country code such as `+82`).
+- (Entered 2026-12-11) App Review contact (name, e-mail `support@mydav.dev`, phone with country code such as `+82`). The name and the phone number are not written in this repository.
 - Final check of the text above after the words are published.
 - What to do if the app is rejected. Copy the rejection text into `docs/decisions.md`.

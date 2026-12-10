@@ -3,7 +3,7 @@
 > TL;DR: 스토어 입력칸에 붙여 넣을 글 초안이다. 「제안」은 AI가 낸 안이고, 「David가 적는다」는 주인만 줄 수 있는 값이다.
 > 글자 수 한도는 Apple App Store Connect 도움말 기준이다. 출처: https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ (2026-11-25에 읽음)
 
-상태: 2026-12-10에 App Store Connect에 넣었다(`eas metadata:push`). 넣은 값은 아래와 같고, 다른 점은 셋이다. 설명에 「맞힌 말은 새 말을 다 풀 때까지 다시 나오지 않아요」를 더했다. 마케팅 URL은 `https://mydav.dev/`다(그 주소는 앱 소개 `https://mwonmal.mydav.dev/`로 넘긴다). 스크린샷은 시뮬레이터 iPhone 17에서 찍은 5장(홈, 문제, 단어 카드, 결과, 단어장)이고, 1206x2622 원본과 1320x2868로 늘린 것을 함께 올렸다. 2026-12-11에 저작권, 가격, 판매 국가, 콘텐츠 권한을 넣고(아래 「가격 · 판매 국가 · 콘텐츠 권한」) 버전 1.0.0을 심사에 냈다. Google Play에는 내지 않았다.
+상태: 2026-12-10에 App Store Connect에 넣었다(`eas metadata:push`). 넣은 값은 아래와 같고, 다른 점은 둘이다. 설명에 「맞힌 말은 새 말을 다 풀 때까지 다시 나오지 않아요」를 더했다. 스크린샷은 시뮬레이터 iPhone 17에서 찍은 5장(홈, 문제, 단어 카드, 결과, 단어장)이고, 1206x2622 원본과 1320x2868로 늘린 것을 함께 올렸다. 2026-12-11에 저작권, 가격, 판매 국가, 콘텐츠 권한을 넣고(아래 「가격 · 판매 국가 · 콘텐츠 권한」) 버전 1.0.0을 심사에 냈다. Google Play에는 내지 않았다.
 
 ## 쓰지 않는 것
 
@@ -85,10 +85,10 @@ Apple은 첫 버전에는 이 칸을 받지 않는다(출처: 위 도움말 페�
 Apple은 iPhone 스크린샷을 한 종류 이상 필수로 받는다. 2026-11-25에 읽은 사양 페이지 기준 필수는 「Dynamic Island(중간)」 크기이고, 세로 1179x2556 또는 1206x2622다. 장수는 1~10장, 알파 채널이 없어야 한다.
 출처: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
 iPad 스크린샷은 필요 없다. `ios.supportsTablet`이 `false`라서 iPhone 앱으로 낸다(이 줄은 이 앱의 설정 사실이고, iPad 쪽 요구는 이 페이지에서 확인하지 않았다. App Store Connect 화면에서 요구가 뜨는지 본다).
-스크린샷은 실제 기기나 시뮬레이터에서 찍어야 한다. 이 저장소에는 아직 없다(David가 찍는다).
+스크린샷은 실제 기기나 시뮬레이터에서 찍어야 한다. 2026-12-10에 시뮬레이터에서 찍어 올렸다(위 「상태」). 파일은 단어 내용이 보여서 이 저장소 밖에 둔다.
 
 ## David가 적는다 (이 문서의 빈칸 전부)
 
 - 앱 이름 최종 확정. 상표(KIPRIS) 확인 전이다(`docs/decisions.md`의 「아직 안 정한 것」).
 - (넣음 2026-12-10 ~ 12-11) 지원 URL, 마케팅 URL, 개인정보 처리방침 URL, 저작권, App Review 연락처(이름, 이메일 `support@mydav.dev`, 전화번호. 전화는 `+82`처럼 국가 번호가 앞에 붙어야 한다), 스크린샷.
-- 연령 등급 답과 개인정보 답의 최종 확인(`age-rating.md`, `app-privacy.md`).
+- 연령 등급 답과 개인정보 답의 최종 확인(`age-rating.md`, `app-privacy.md`). 개인정보 답은 David가 2026-12-11에 `app-privacy.md`의 표를 보고 넣어 게시했다. 화면의 값을 표와 다시 대조하지는 않았다.
