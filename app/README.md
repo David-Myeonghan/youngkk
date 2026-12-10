@@ -259,5 +259,5 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 ## 일부러 아직 안 한 것
 
 - 알림 누르면 특정 화면 열기(딥링크), 알림 문구 바꾸기, 요일 · 시각 고르기. 서버 푸시.
-- OTA 업데이트. (EAS 빌드와 제출은 iOS `production`만 2026-12-04에 한 번 돌렸다. 심사 제출 · `preview` · 안드로이드는 아직이다.)
+- OTA 업데이트. (EAS 빌드와 TestFlight 제출은 iOS `production`만 돌렸다. 처음은 2026-12-04이고, 1.0.0(빌드 7)을 2026-12-11에 심사에 냈다. 결과는 아직 없다(`docs/release.md`). `preview` · 안드로이드는 아직이다.)
 - 배포 빌드에서 `http://` 주소 열기. iOS와 안드로이드는 기본으로 평문 http를 막는다. 개발 · 시뮬레이터 빌드는 `http://localhost`만 연다(iOS 템플릿의 `NSAllowsLocalNetworking`. 시뮬레이터 Release 빌드에서 로컬 서버를 연 것을 확인했다).

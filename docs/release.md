@@ -11,10 +11,11 @@
 아무도 확인하지 않은 것:
 
 - David가 이전 TestFlight 빌드들을 진짜 아이폰에서 열어 봤다(2026-12-10에 알려 옴). 항목별 기록은 `docs/device-checklist.md`에 아직 옮기지 않았다. 지금의 네이티브 앱은 iOS 시뮬레이터(`yk-agent`, iPhone 17 · iOS 27.2)에서 릴리스 빌드로 돌려 봤다(2026-11-30 ~ 12-02, AI가 화면을 조작했다). `docs/device-checklist.md`가 그 결과다. 안드로이드는 웹뷰 껍데기 때(2026-11-27) 에뮬레이터에서 돌린 것이 마지막이고, 네이티브 앱은 안드로이드에서 돌려 보지 않았다. 시뮬레이터는 진동 · 알림이 실제로 오는 것 · 망 변화 · 메일 · 전화 넘기기 · 회전 · 실제 서명 · 광고 채우기를 보여 주지 못한다.
-- 그 뒤 스토어 빌드(2026-12-08 ~ 12-10): 빌드 번호 3 · 4 · 5 · 6을 TestFlight에 올렸다(6은 맞힌 단어 빼기, 결과 화면 알림 줄 빼기, 단어 91개). 여기까지는 버전 0.1.0이다. 2026-12-10에 앱 버전을 1.0.0으로 올렸다. App Store Connect의 심사용 버전 칸과 빌드 버전이 같아야 그 빌드를 고를 수 있고, 0.x 번호는 베타로 읽힐 수 있어서다(지침 2.2). 심사에는 1.0.0의 가장 최근 빌드를 고른다.
+- 그 뒤 스토어 빌드(2026-12-08 ~ 12-10): 빌드 번호 3 · 4 · 5 · 6을 TestFlight에 올렸다(6은 맞힌 단어 빼기, 결과 화면 알림 줄 빼기, 단어 91개). 여기까지는 버전 0.1.0이다. 2026-12-10에 앱 버전을 1.0.0으로 올렸다. App Store Connect의 심사용 버전 칸과 빌드 버전이 같아야 그 빌드를 고를 수 있고, 0.x 번호는 베타로 읽힐 수 있어서다(지침 2.2). 심사에는 1.0.0의 가장 최근 빌드를 고른다. 빌드 7(1.0.0)은 2026-12-10에 `main`의 `5ef455f`(이름을 「모래」로 바꾼 PR #67을 합친 커밋)에서 만들어 TestFlight에 올렸고, 심사에 낸 것이 이 빌드다. David가 이 빌드를 본인 폰에서 돌려 봤는지는 기록이 없다.
 - 첫 iOS 스토어 빌드와 제출(2026-12-04): `eas build --profile production --platform ios`가 클라우드에서 끝났다(버전 0.1.0, 빌드 번호 2). 광고 아이디는 Expo의 `production` 환경 변수에서 합쳐졌고 검사를 통과했다. 인증서와 프로비저닝 프로필은 그 빌드가 만들었다. `eas submit`으로 App Store Connect 앱(`ascAppId` 6842565038)의 TestFlight에 올렸다. Google Play 계정으로는 로그인한 적이 없고, EAS 안드로이드 빌드는 돌려 본 적이 없다. 안드로이드는 이 맥에서 Gradle로 디버그와 릴리스(디버그 키 서명) 빌드를 했다(2026-11-27). iOS 시뮬레이터 빌드는 이 맥에서 `expo prebuild` · CocoaPods · `xcodebuild`로 만든다.
 - 웹 배포는 2026-11-29에 처음 성공했다(원격 마이그레이션과 Worker 올리기까지, `docs/adr/0004-one-worker-hosting.md`). staging Worker는 배포가 붙인 커스텀 도메인 `https://mwonmal-staging.mydav.dev`로 열린다(2026-11-30). 실서버도 `main` 배포가 붙인 `https://mwonmal.mydav.dev`로 열린다. 2026-12-02에 `/api/health`가 `ok`, `/privacy/` · `/support/`가 200인 것을 봤다(아래 2단계 7 · 8번). `STATS_TOKEN`은 저장소 비밀값으로 넣었다(2026-11-28). D1은 만들었고 `database_id`도 넣었다(2026-11-29).
-- 스토어 양식(`docs/store/`)의 이름 · 부제 · 홍보 문구 · 설명 · 키워드 · URL · 카테고리 · 연령 등급 답 · 스크린샷은 2026-12-10에 `eas metadata:push`로 App Store Connect에 넣었다(EAS에 저장된 App Store Connect API 키를 쓴다). 그 설정 파일과 스크린샷은 단어 내용이 보여서 이 저장소 밖에 둔다. 개인정보 답(`app-privacy.md`), 심사 연락처와 메모(`review-notes.md`), 저작권은 App Store Connect 화면에서 사람이 넣는다.
+- 스토어 양식(`docs/store/`)의 이름 · 부제 · 홍보 문구 · 설명 · 키워드 · URL · 카테고리 · 연령 등급 답 · 스크린샷은 2026-12-10에 `eas metadata:push`로 App Store Connect에 넣었다(EAS에 저장된 App Store Connect API 키를 쓴다). 그 설정 파일과 스크린샷은 단어 내용이 보여서 이 저장소 밖에 둔다. 개인정보 답(`app-privacy.md`)은 David가 2026-12-11에 App Store Connect 화면에서 넣고 게시했다(API 키로는 넣을 수 없는 칸이다). 같은 날 빌드 선택(1.0.0의 7), 가격(무료), 판매 국가(한국), 콘텐츠 권한, 심사 메모(`review-notes.md`) · 연락처, 저작권을 App Store Connect API로 넣었다(같은 API 키). 연락처의 이름 · 전화번호와 저작권의 이름은 이 저장소에 적지 않는다.
+- 심사 제출(2026-12-11 00:55, 한국 시각): 버전 1.0.0(빌드 7)을 App Review에 냈다. David 지시로 AI가 App Store Connect API로 보냈고, 상태는 「심사 대기」(`WAITING_FOR_REVIEW`)다. 승인되면 자동으로 출시된다(`AFTER_APPROVAL`). 결과는 아직 없다.
 - 실서버와 staging에 단어가 86개씩 게시돼 있다(2026-12-03 `/words.ko-KR.json`). 스토어 빌드는 꾸러미 단어 80개가 필요하다(3단계).
 
 이 문서의 명령 가운데 돌려 본 것은 `gh secret set STATS_TOKEN`(2026-11-28), `gh workflow run d1-create`(2026-11-29), 그리고 2026-12-04의 `eas init` · `eas env:set` · `eas build --profile production --platform ios` · `eas submit --platform ios`다. 나머지(`eas device:create`, 안드로이드 빌드 · 제출 등)는 돌려 보지 않았다. `expo config`, `expo prebuild`, `expo export`, 테스트만 이 맥에서 돌렸다.
@@ -47,7 +48,7 @@
 실서버 확인(기다리기 또는 읽기만 하는 확인 목록)이 실패하면 잡이 빨갛게 끝난다. 이때 새 판은 이미 올라가 있다. 로그의 `::error::` 줄과 `SMOKE FAIL` 줄이 무엇이 틀렸는지 말한다. 되돌릴지는 사람이 정한다. 되돌리려면 `web/`에서 `npx wrangler rollback`을 돌린다(바로 앞 판으로 돌아간다). D1 마이그레이션은 되돌리지 않는다. staging의 DB 아이디는 저장소에 넣지 않는다(`web/wrangler.jsonc`의 `env.staging`은 자리 표시이고 실행 때만 바꾼다). 웹과 앱은 따로 배포된다. 방침 페이지는 웹에 들어 있으므로 문의처를 먼저 채운다. 문의처가 자리표시이거나 비어 있으면 배포가 `::error::`로 멈춘다.
 
 1. 개인정보 문의처는 `privacy@mydav.dev`로 정해져 `tools/privacy/contact.ts`의 `PRIVACY_CONTACT`에 들어 있다. `docs/privacy.md`와 `web/public/privacy/index.html`도 이 값으로 다시 만들었다(`npm run privacy`). 값을 바꿀 때는 `contact.ts`를 고치고 `npm run privacy`, `npm test`를 돌린 뒤 PR로 합친다. 둘이 어긋나면 `tools/privacy/privacy.test.ts`가 실패한다. 개인 이메일이나 전화번호를 넣지 않는다.
-   「사람」 이 주소는 도메인에 Email Routing을 켜야 메일을 받는다. Cloudflare 대시보드의 `mydav.dev` > Email > Email Routing에서 `privacy@mydav.dev`와 `support@mydav.dev`(지원 페이지 `/support/`가 안내하는 문의처) 두 주소와 받을 곳(destination)을 추가한다. 코드로 할 수 없어서 직접 한다. 켜기 전에는 두 주소로 온 메일이 닿지 않는다.
+   「사람」 이 주소는 도메인에 Email Routing을 켜야 메일을 받는다(2026-12-11에 읽은 설정: 켜져 있고, 두 주소가 확인된 받을 곳으로 전달되게 되어 있다. 보통 메일함에서 보낸 메일이 닿는 것은 아직 보지 못했다. `docs/store/listing.ko.md`의 지원 URL 줄). Cloudflare 대시보드의 `mydav.dev` > Email > Email Routing에서 `privacy@mydav.dev`와 `support@mydav.dev`(지원 페이지 `/support/`가 안내하는 문의처) 두 주소와 받을 곳(destination)을 추가한다. 코드로 할 수 없어서 직접 한다. 켜기 전에는 두 주소로 온 메일이 닿지 않는다.
 2. 「사람」 Cloudflare 계정 이름을 한 번 본다. 이제 배포 로그는 `*.workers.dev` 주소의 하위 도메인 칸을 가리고(`scripts/ci/wrangler-quiet.sh`), 실서버 Worker의 `workers.dev` 주소는 꺼 두었다(`web/wrangler.jsonc`의 `workers_dev: false`, `preview_urls: false`). staging Worker(`youngkk-staging`)도 `workers.dev` 주소를 끄고 커스텀 도메인만 쓴다. 확인 단계도 그 도메인을 쓴다. 그래서 이 확인은 더는 배포를 막는 일이 아니다. 그래도 대시보드에서 계정 이름이나 `workers.dev` 하위 도메인에 실제 이름이나 이메일이 들어 있지 않은지 한 번 보는 것이 좋다.
 3. 「사람」 저장소 비밀값을 확인한다: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`(배포와 D1 만들기가 쓴다).
    ```
@@ -177,9 +178,9 @@
    ```
    `eas submit`은 프로필의 `env`를 읽지 않아서 변수를 앞에 직접 붙인다. 안 붙이면 식별자가 자리표시로, 프로젝트 아이디가 없는 것으로 읽혀 검사가 멈춘다. 광고 아이디는 붙이지 않는다(비어 있으면 내 컴퓨터에서는 미룬다. 앱 안의 아이디는 빌드 때 이미 정해졌다).
    성공하면: 처리 10~15분 뒤 TestFlight에 빌드가 보인다(Expo 문서).
-4. App Store Connect에 넣는다. 된 것(2026-12-10, `eas metadata:push`): `docs/store/listing.ko.md`(이름, 부제, 설명, 키워드, URL, 카테고리), `docs/store/age-rating.md`(연령 등급), 스크린샷(1206x2622와 1320x2868, 5장씩). 남은 것(「사람」, 웹 화면): `docs/store/app-privacy.md`(개인정보 답), `docs/store/review-notes.md`(심사 메모와 연락처), 저작권.
+4. App Store Connect에 넣는다. 된 것(2026-12-10, `eas metadata:push`): `docs/store/listing.ko.md`(이름, 부제, 설명, 키워드, URL, 카테고리), `docs/store/age-rating.md`(연령 등급), 스크린샷(1206x2622와 1320x2868, 5장씩). 2026-12-11에 나머지를 넣었다: `docs/store/app-privacy.md`(개인정보 답, David가 웹 화면에서 게시), 빌드 선택 · 가격 · 판매 국가 · 콘텐츠 권한 · `docs/store/review-notes.md`(심사 메모) · 심사 연락처 · 저작권(App Store Connect API). 심사 연락처를 API로 고친 뒤에는 메모 칸을 다시 읽어 본다. 이번에 연락처만 고치는 요청이 메모를 비워서 다시 넣었다.
 5. 「사람」 TestFlight로 본인 폰에서 한 번 더 돌려 본다.
-6. 「사람」 심사에 제출한다. 거절되면 사유 원문을 `docs/decisions.md`에 적는다.
+6. 「사람」 심사에 제출한다. 거절되면 사유 원문을 `docs/decisions.md`에 적는다. 1.0.0(빌드 7)은 2026-12-11에 냈다(위 「아무도 확인하지 않은 것」의 심사 제출 줄).
    - 제출 전에 알아 둘 것: Apple 지침 5.1.1(i)은 앱 안에서도 처리방침 링크를 요구한다. 앱 안에서는 홈 오른쪽 위 톱니 → 설정 → 「개인정보 처리방침」과, 홈의 사용 기록 카드(아직 고르지 않았을 때)의 「개인정보 처리방침」으로 닿는다. 둘 다 기기 브라우저로 `https://mwonmal.mydav.dev/privacy/`를 연다(`app/src/settings/model.ts`). 실기기에서 확인한다(`docs/device-checklist.md` D57).
 
 ## 9. Google Play
