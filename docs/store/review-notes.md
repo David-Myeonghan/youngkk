@@ -2,9 +2,9 @@
 
 > TL;DR: The text block below goes into App Store Connect → App Review Information → Notes. It says what the app does natively (there is no web view), when the ads, the tracking prompt and the notification prompt appear, and how usage records are opt-in. Every sentence was checked against the code on 2026-12-02; the word screen and the no-web-view sentences again on 2026-12-08.
 
-Status: draft (2026-11-25, written by AI; rewritten 2026-12-02 for the native app; web view paragraph replaced 2026-12-08). Entered in App Store Connect → App Review Information → Notes on 2026-12-11 and submitted with version 1.0.0 (build 7) the same day. David has not said that he read the text.
+Status: draft (2026-11-25, written by AI; rewritten 2026-12-02 for the native app; web view paragraph replaced 2026-12-08). Entered in App Store Connect → App Review Information → Notes on 2026-12-11 and submitted with version 1.0.0 (build 7) the same day. David has not said that he read the text. Rejected on 2026-12-11 under guideline 2.1 (the reviewer could not find the tracking prompt; `docs/decisions.md`, 12-12). The tracking paragraph was changed on 2026-12-12 for build 8 (retry, attached recording) and is not entered yet; enter it together with the recording.
 
-Apple's help page limits Notes to 4000 bytes in any language (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , read 2026-11-25). The block below is plain ASCII apart from the Korean labels quoted from the app (buttons, tabs, the switch and the screen name). It is 3,592 bytes (counted 2026-12-08 after the reminder moved to Settings only, as UTF-8); check the count again after any edit (`LC_ALL=C wc -c`).
+Apple's help page limits Notes to 4000 bytes in any language (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/ , read 2026-11-25). The block below is plain ASCII apart from the Korean labels quoted from the app (buttons, tabs, the switch and the screen name). It is 3,835 bytes (counted 2026-12-12 after the tracking paragraph change, as UTF-8); check the count again after any edit (`LC_ALL=C wc -c`).
 
 ## Text for the Notes field
 
@@ -24,7 +24,7 @@ NO WEB VIEW. The app has no web view. On a word card or a word's detail screen, 
 
 ADS. One AdMob banner, fixed at the bottom of the Result screen. No other screen has ads. No interstitial or app-open ads.
 
-TRACKING PROMPT. On launch, after the Home screen has appeared, the app requests Google's consent information (a consent form shows only where the law requires it). Then, if the user has not answered before (and, where consent is required, the user allowed storage on the device), iOS shows the App Tracking Transparency prompt. The app has no pre-prompt screen of its own. If tracking is not allowed, the app requests non-personalized ads only and every feature works the same.
+TRACKING PROMPT. On launch, after the Home screen has appeared, the app requests Google's consent information (a consent form shows only where the law requires it). Then, if the user has not answered before (and, where consent is required, the user allowed storage on the device), iOS shows the App Tracking Transparency prompt. The app has no pre-prompt screen of its own. If iOS closes the request without showing it, the app asks again while it is in the foreground (up to five more times within about 18 seconds). If tracking is not allowed, the app requests non-personalized ads only and every feature works the same. A screen recording from a physical iPhone (fresh install) is attached under App Review Information.
 
 USAGE RECORDS (OPT-IN). After the tracking step, Home shows a card asking whether to send usage records (which screen was opened, whether an answer was right). Records are sent only after the user taps "보내기" (Send). "안 보내기" (Don't send) sends nothing. The choice can be changed at any time in Settings ("사용 기록 보내기").
 
@@ -48,6 +48,7 @@ CONTACT: support@mydav.dev
 - Bundled words, no network needed: `app/README.md` 「켤 때」, `app/src/words/source.ts`. Seen on the simulator with the server stopped (`docs/device-checklist.md` D51).
 - No web view: `react-native-webview` was removed from `app/package.json` on 2026-12-08. Word sources and Share: `app/src/ui/WordContent.tsx`, `app/src/quiz/wordContentModel.ts`; links open with `openExternal` (`app/src/native/links.ts`). The `expo` package still autolinks its own `@expo/dom-webview` module; the app code never uses it.
 - No pre-prompt: the app shows no screen of its own before the system prompt (`app/src/adsConsent.ts`). With the owner's AdMob ids (simulator, 2026-12-02) only the system prompt appeared, without Google's explainer message (`docs/device-checklist.md` D61). Whether that message shows is set in the AdMob account, not in the code. With Google's sample app id, Google's explainer ("Continue") does appear, so the simulator flows answer it.
+- Asking again when iOS closes the request without a prompt: `app/src/ads/tracking.ts` (`askTrackingUntilAnswered`, delays 0.6, 1.5, 3, 5 and 8 seconds; five retries). The recording sentence is true only once the file is attached.
 - Banner: `app/src/ui/ResultBanner.tsx`. Launch order: `app/src/ads/launch.ts`. Non-personalized when tracking is denied: `requestNonPersonalizedAdsOnly` in `ResultBanner.tsx`.
 - Usage-record card and switch: `app/src/ui/ConsentCard.tsx`, `app/src/consent/usage.ts`, `app/src/usage/telemetry.ts`. The card text is 「사용 기록을 보내서 문제를 고르는 데 써도 될까요?」 / 「어느 화면을 열었는지와 문제를 맞혔는지만 보내요. 이름 · 연락처 · 위치는 없어요.」 (`app/src/quiz/homeModel.ts`).
 - Reminder: `app/src/reminder/model.ts`, `app/src/notify.ts`.

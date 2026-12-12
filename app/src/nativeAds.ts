@@ -4,6 +4,7 @@ import { AppState, Platform } from "react-native";
 import mobileAds, { AdsConsent } from "react-native-google-mobile-ads";
 import { createAdsLaunch, waitUntilActive } from "./ads/launch";
 import { createSignal } from "./ads/signal";
+import { askTrackingUntilAnswered, type TrackingStatus } from "./ads/tracking";
 import { adsFromExtra, bannerUnitId } from "./adsConfig";
 import { createConsentGate, type ConsentFacts, type ConsentGate } from "./adsConsent";
 
@@ -35,13 +36,18 @@ const appActivity = {
   },
 };
 
-// 이미 답한 사람에게는 다시 묻지 않는다. 아직 안 정해졌을 때만, 앱이 앞에 있을 때 시스템 창을 청한다.
-async function requestTracking(): Promise<boolean> {
-  const current = await getTrackingPermissionsAsync();
-  if (current.status !== PermissionStatus.UNDETERMINED) return current.granted;
-  await waitUntilActive(appActivity);
-  return (await requestTrackingPermissionsAsync()).granted;
-}
+const trackingStatus = (response: { status: PermissionStatus }): TrackingStatus =>
+  response.status === PermissionStatus.GRANTED ? "granted" : response.status === PermissionStatus.DENIED ? "denied" : "undetermined";
+
+// 이미 답한 사람에게는 다시 묻지 않는다. 아직 안 정해졌을 때만, 앱이 앞에 있을 때 시스템 창을 청하고,
+// 창 없이 끝나면 간격을 두고 다시 청한다(ads/tracking.ts).
+const requestTracking = (): Promise<boolean> =>
+  askTrackingUntilAnswered({
+    status: async () => trackingStatus(await getTrackingPermissionsAsync()),
+    request: async () => trackingStatus(await requestTrackingPermissionsAsync()),
+    waitUntilActive: () => waitUntilActive(appActivity),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
 
 async function initialize(): Promise<void> {
   await mobileAds().initialize();
