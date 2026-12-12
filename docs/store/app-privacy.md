@@ -82,7 +82,7 @@ Apple의 「연결」: 수집 전에 직접 식별자를 떼거나 다시 이을
 | 사용자 콘텐츠 > 기타 사용자 콘텐츠 | | 해당 없음(수집 안 함) | | | 앱에는 글을 적는 칸이 없다 |
 | 그 밖의 모든 종류(연락처 정보, 정확한 위치, 구매, 건강, 금융, 검색 기록, 탐색 기록, 민감 정보 등) | | 해당 없음(수집 안 함) | | | 코드가 모으지 않고, 두 매니페스트와 Google 페이지에도 없다 |
 
-- 추적 허용 창 문구는 `app/src/adsConfig.ts`의 `ADS_TRACKING_TEXT`다: 「맞는 광고를 보여 주려고 이 기기의 광고 식별자를 사용해요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.」(광고 · 추적 두 플러그인이 같은 글을 쓴다).
+- 추적 허용 창 문구는 `app/src/adsConfig.ts`의 `ADS_TRACKING_TEXT`다: 「앱이 광고 식별자를 사용하여 결과 화면의 배너에 맞춤형 광고를 보여 줍니다.」(광고 · 추적 두 플러그인이 같은 글을 쓴다). 기기 언어가 한국어가 아니면 영어 문장(`ADS_TRACKING_TEXT_EN`)이 보인다: "The app uses your device's advertising identifier to show personalized ads in the banner on the results screen." 2026-12-12에 Apple 지침 5.1.1(ii) 참고 문서(마침표로 끝나는 능동태 문장 하나, 현지화한 앱은 현지화)에 맞춰 바꿨다. 그 전 문장은 두 문장이었다.
 - 개인정보 처리방침 URL은 필수다: `https://mwonmal.mydav.dev/privacy/`.
 - 「추적 예」는 기기 ID 하나다. 두 매니페스트에서 추적이 예인 종류는 Google Mobile Ads의 Device ID뿐이다.
 

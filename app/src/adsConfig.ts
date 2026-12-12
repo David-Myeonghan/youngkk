@@ -13,8 +13,14 @@ const GOOGLE_TEST_PUBLISHER = "ca-app-pub-3940256099942544";
 
 export const isGoogleTestId = (id: string): boolean => id.startsWith(`${GOOGLE_TEST_PUBLISHER}~`) || id.startsWith(`${GOOGLE_TEST_PUBLISHER}/`);
 
-/** iOS 추적 허용 창에 붙는 이유 문장. 광고 플러그인과 추적 플러그인이 같은 글을 쓴다. */
-export const ADS_TRACKING_TEXT = "맞는 광고를 보여 주려고 이 기기의 광고 식별자를 사용해요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.";
+/**
+ * iOS 추적 허용 창에 붙는 이유 문장. 광고 플러그인과 추적 플러그인이 같은 글을 쓴다(Info.plist 기본값, 한국어).
+ * Apple 지침 5.1.1(ii) 참고 문서대로 무엇을 어디에 쓰는지 적은, 마침표로 끝나는 능동태 문장 하나다
+ * (https://developer.apple.com/kr/help/app-review/guideline-reference/5-1-1-purpose-strings/).
+ * 기기 언어가 영어(또는 한국어가 아닌 언어)면 app.config.ts 의 locales 가 영어 문장을 보인다.
+ */
+export const ADS_TRACKING_TEXT = "앱이 광고 식별자를 사용하여 결과 화면의 배너에 맞춤형 광고를 보여 줍니다.";
+export const ADS_TRACKING_TEXT_EN = "The app uses your device's advertising identifier to show personalized ads in the banner on the results screen.";
 
 export interface PlatformAds {
   appId: string;

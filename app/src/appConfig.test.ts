@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExpoConfig } from "expo/config";
-import { ADS_TRACKING_TEXT, GOOGLE_TEST_IDS } from "./adsConfig";
+import { ADS_TRACKING_TEXT, ADS_TRACKING_TEXT_EN, GOOGLE_TEST_IDS } from "./adsConfig";
 import { SKAD_NETWORK_ITEMS } from "./ads/skAdNetworks";
-import { PHOTO_ADD_TEXT } from "./share";
+import { PHOTO_ADD_TEXT, PHOTO_ADD_TEXT_EN } from "./share";
 
 const VALID = {
   EAS_BUILD_PROFILE: "production",
@@ -169,6 +169,28 @@ describe("app.config.ts", () => {
   it("iOS 사진 보관함은 쓰기(추가) 문구만 있고 읽기 문구는 없다 (뜻: 공유 창의 「이미지 저장」이 빠지거나, 사진을 읽는 권한을 더하면 잡힘)", async () => {
     const config = await load({});
     expect(config.ios?.infoPlist).toEqual({ NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT });
-    expect(PHOTO_ADD_TEXT).toBe("공유 창에서 「이미지 저장」을 고르면 공유 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.");
+    expect(PHOTO_ADD_TEXT).toBe("공유 창에서 「이미지 저장」을 고르면 앱이 공유 카드 그림을 사진 보관함에 저장합니다.");
+  });
+
+  it("권한 창의 이유 문장은 한국어 · 영어로 나뉘고, 기본값은 한국어다 (뜻: 영어 기기에 한국어만 나오거나 두 언어의 키가 갈리면 잡힘)", async () => {
+    const config = await load({});
+    expect(config.locales).toEqual({
+      ko: { ios: { NSUserTrackingUsageDescription: ADS_TRACKING_TEXT, NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT } },
+      en: { ios: { NSUserTrackingUsageDescription: ADS_TRACKING_TEXT_EN, NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT_EN } },
+    });
+    expect(ADS_TRACKING_TEXT).toBe("앱이 광고 식별자를 사용하여 결과 화면의 배너에 맞춤형 광고를 보여 줍니다.");
+    expect(ADS_TRACKING_TEXT_EN).toBe("The app uses your device's advertising identifier to show personalized ads in the banner on the results screen.");
+    expect(PHOTO_ADD_TEXT_EN).toBe("When you choose Save Image in the share sheet, the app saves the share card image to your photo library.");
+  });
+
+  it.each([
+    ["추적 · 한국어", () => ADS_TRACKING_TEXT],
+    ["추적 · 영어", () => ADS_TRACKING_TEXT_EN],
+    ["사진 · 한국어", () => PHOTO_ADD_TEXT],
+    ["사진 · 영어", () => PHOTO_ADD_TEXT_EN],
+  ])("이유 문장은 마침표로 끝나는 한 문장이다: %s (뜻: Apple 지침 5.1.1(ii) 참고 문서의 「간략하고 완전한 문장 하나」를 어기면 잡힘)", (_title, text) => {
+    const value = text();
+    expect(value.endsWith(".")).toBe(true);
+    expect(value.slice(0, -1)).not.toMatch(/[.!?。]/);
   });
 });

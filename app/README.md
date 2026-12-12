@@ -53,7 +53,7 @@ xcrun simctl launch <시뮬레이터 UDID> app.example.youngkk
 
 `expo prebuild`가 `pod install`까지 한다. `app/ios`와 빌드 폴더는 저장소에 넣지 않는다. 번들 단계가 `EXPO_PUBLIC_WEB_URL`을 읽으므로 `xcodebuild`에도 같은 값을 준다.
 
-광고 · 추적 허용 모듈은 네이티브 코드라, 이 둘이 처음 들어가는 빌드나 플러그인 설정을 바꾼 뒤에는 `expo prebuild --clean`으로 다시 만든다. 추적 허용 창을 다시 보려면 앱을 지우는 것만으로는 모자랄 수 있다. `xcrun simctl privacy <UDID> reset all app.example.youngkk`로 그 앱의 권한 기록도 지운다. Maestro의 `launchApp`은 따로 적지 않으면 추적 허용까지 모든 권한을 미리 허용한다. 그래서 흐름들은 처음 켤 때 `permissions: { userTracking: unset }`으로 그 값을 비워 새로 깐 앱처럼 추적 창이 뜨게 한다.
+광고 · 추적 허용 모듈은 네이티브 코드라, 이 둘이 처음 들어가는 빌드나 플러그인 설정을 바꾼 뒤에는 `expo prebuild --clean`으로 다시 만든다. 추적 허용 창을 다시 보려면 앱을 지우는 것만으로는 모자란다(2026-12-12 시뮬레이터: 「Allow」 뒤 지우고 다시 깔자 상태가 「허용됨」으로 남아 창이 뜨지 않았다. 진짜 기기에서는 다시 묻는다고 Expo 문서가 적지만 이 저장소에서 보지 않았다). `xcrun simctl privacy <UDID> reset all app.example.youngkk`로 그 앱의 권한 기록도 지운다. Maestro의 `launchApp`은 따로 적지 않으면 추적 허용까지 모든 권한을 미리 허용한다. 그래서 흐름들은 처음 켤 때 `permissions: { userTracking: unset }`으로 그 값을 비워 새로 깐 앱처럼 추적 창이 뜨게 한다.
 
 한 판 흐름(시작 → 열 문제 → 마지막 카드에서 닫기 → 홈에 「결과 보기」(껐다 켜도 남는다) → 결과 → 「공유하기」를 누르면 머리에 PNG 그림이 붙은 공유 창 → 닫으면 버튼이 다시 눌림 → 「한 판 더」 → 한 문제 → 닫기 → 홈에 「이어 풀기 (1/10)」)과 단어장 흐름(처음 켠 단어장은 빈 안내 → 「시작」으로 한 판 → 결과의 단어를 열고 돌아오기 → 홈에 「틀린 단어 다시 풀기 (n)」 → 단어장에 그 판의 단어 → 별 → 「즐겨찾기」 → 「틀린 것」의 「다시 풀기」는 n문제 판 → 끝내면 홈 → 설정의 문의 주소), 홈 카드 흐름(새로 깐 앱의 홈에 「오늘의 단어」만 있고 「최근 푼 단어」 · 「내 기록」은 없음 → 한 판 → 홈에 「최근 푼 단어」 세 줄(첫 줄을 누르면 그 단어의 상세)과 「내 기록」(푼 판 1, 최고 점수, 연속으로 푼 날 1일) → 오늘의 단어를 누르면 같은 단어의 상세), 단어 화면 흐름(판 도중의 단어 카드에 출처 줄 · 「공유하기」가 있고 「더 보기」는 없음 → 판을 끝까지 → 결과의 단어 상세에 「출처」와 줄 → 「공유하기」는 기기 공유 창 → 출처 줄은 사파리 → 앱으로 돌아오면 같은 단어)은 Maestro로 돌린다. 단어 화면 흐름은 꾸러미 단어에 출처가 있어야 한다. 가짜 단어(`--fixture`)에는 `example.com` · `example.org` 출처가 들어 있다.
 
@@ -111,7 +111,7 @@ maestro --device <시뮬레이터 UDID> test app/e2e/home.yaml
 - `ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID` 앱 아이디(`ca-app-pub-숫자16~숫자10`).
 - `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID` 배너 단위 아이디(`ca-app-pub-숫자16/숫자10`).
 
-iOS `Info.plist`에는 `GADApplicationIdentifier`, `GADDelayAppMeasurementInit`, 추적 문구(`NSUserTrackingUsageDescription`, `src/adsConfig.ts`의 `ADS_TRACKING_TEXT`), Google이 공개한 SKAdNetwork 식별자 전체(`src/ads/skAdNetworks.ts`, 50개)가 들어간다. 목록이 바뀌면 그 파일을 Google 페이지와 같게 고친다.
+iOS `Info.plist`에는 `GADApplicationIdentifier`, `GADDelayAppMeasurementInit`, 추적 문구(`NSUserTrackingUsageDescription`, `src/adsConfig.ts`의 `ADS_TRACKING_TEXT`. 기기 언어가 한국어가 아니면 `ADS_TRACKING_TEXT_EN`. `app.config.ts`의 `locales`가 `ko.lproj` · `en.lproj`의 `InfoPlist.strings`에 넣는다), Google이 공개한 SKAdNetwork 식별자 전체(`src/ads/skAdNetworks.ts`, 50개)가 들어간다. 목록이 바뀌면 그 파일을 Google 페이지와 같게 고친다.
 
 광고 모듈은 네이티브 코드라 Expo Go에서는 앱이 돌지 않는다. 네이티브 모듈이 든 빌드로 돌린다(위 「폰 · 시뮬레이터에서 돌려 보기」).
 
@@ -212,7 +212,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - 그림을 못 만들면(찍기 실패, 3초 넘김) 예전처럼 글만 공유한다. 그림을 넣은 창이 열리지 못하면 글만으로 한 번 더 연다. 어느 길이든 끝나면 버튼이 다시 눌린다(`shareWithCard`). 3초를 넘겨 늦게 온 파일도 지운다.
 - 안드로이드: React Native의 `Share`가 파일을 받지 않아 찍지 않고 예전처럼 글만 공유한다. 그림 공유는 안드로이드를 낼 때 다시 본다.
 - 결과 공유의 사용 기록은 예전 그대로 `share_click` · `share_done`(`completed`는 같은 규칙)만 보낸다. 그림을 붙였는지는 싣지 않는다.
-- 공유 창의 「이미지 저장」은 앱 `Info.plist`에 사진 보관함 쓰기 문구(`NSPhotoLibraryAddUsageDescription`, `src/share.ts`의 `PHOTO_ADD_TEXT`)가 있어야 나온다. 문구가 없던 빌드에서는 그 칸이 아예 없었다(2026-12-08 시뮬레이터). 누르면 iOS가 한 번 「사진 보관함에 추가」를 묻고, 허용하면 그 PNG가 사진에 들어간다. 앱은 사진을 읽지 않는다(읽기 문구 없음).
+- 공유 창의 「이미지 저장」은 앱 `Info.plist`에 사진 보관함 쓰기 문구(`NSPhotoLibraryAddUsageDescription`, `src/share.ts`의 `PHOTO_ADD_TEXT`, 영어 기기는 `PHOTO_ADD_TEXT_EN`)가 있어야 나온다. 문구가 없던 빌드에서는 그 칸이 아예 없었다(2026-12-08 시뮬레이터). 누르면 iOS가 한 번 「사진 보관함에 추가」를 묻고, 허용하면 그 PNG가 사진에 들어간다. 앱은 사진을 읽지 않는다(읽기 문구 없음).
 - 왜 이 모듈인가: Expo SDK 58 문서가 `react-native-view-shot`(6.1.1)을 화면 찍기로 안내한다. `expo-sharing`은 파일 하나만 넘기고 글 · 주소를 같이 넘길 수 없으며, 닫았는지(`completed`)도 알려 주지 않아 쓰지 않았다. iOS의 React Native `Share`는 `file://` 주소를 그대로 공유 항목으로 넘긴다.
 
 ## 안드로이드 뒤로 가기

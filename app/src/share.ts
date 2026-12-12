@@ -2,7 +2,9 @@
  * iOS 사진 보관함 쓰기(추가) 권한 문구(NSPhotoLibraryAddUsageDescription). 공유 카드(결과 · 단어)를 공유 창에서 「이미지 저장」하려면 이 문구가 있어야 한다:
  * 없으면 공유 창에 그 칸이 아예 나오지 않았다(2026-12-08 yk-agent 시뮬레이터). 앱은 사진을 읽지 않으므로 읽기 문구는 넣지 않는다.
  */
-export const PHOTO_ADD_TEXT = "공유 창에서 「이미지 저장」을 고르면 공유 카드 그림을 사진 보관함에 넣어요. 사진을 읽지는 않아요.";
+export const PHOTO_ADD_TEXT = "공유 창에서 「이미지 저장」을 고르면 앱이 공유 카드 그림을 사진 보관함에 저장합니다.";
+/** 같은 문장의 영어. 기기 언어가 한국어가 아니면 이것이 보인다(app.config.ts 의 locales). */
+export const PHOTO_ADD_TEXT_EN = "When you choose Save Image in the share sheet, the app saves the share card image to your photo library.";
 
 /** 기기 공유 창(React Native 의 Share.share)이 받는 내용. */
 export type ShareContent = { title?: string } & ({ message: string; url?: string } | { url: string });
