@@ -212,7 +212,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - 그림을 못 만들면(찍기 실패, 3초 넘김) 예전처럼 글만 공유한다. 그림을 넣은 창이 열리지 못하면 글만으로 한 번 더 연다. 어느 길이든 끝나면 버튼이 다시 눌린다(`shareWithCard`). 3초를 넘겨 늦게 온 파일도 지운다.
 - 안드로이드: React Native의 `Share`가 파일을 받지 않아 찍지 않고 예전처럼 글만 공유한다. 그림 공유는 안드로이드를 낼 때 다시 본다.
 - 결과 공유의 사용 기록은 예전 그대로 `share_click` · `share_done`(`completed`는 같은 규칙)만 보낸다. 그림을 붙였는지는 싣지 않는다.
-- 공유 창의 「이미지 저장」은 앱 `Info.plist`에 사진 보관함 쓰기 문구(`NSPhotoLibraryAddUsageDescription`, `src/share.ts`의 `PHOTO_ADD_TEXT`, 영어 기기는 `PHOTO_ADD_TEXT_EN`)가 있어야 나온다. 문구가 없던 빌드에서는 그 칸이 아예 없었다(2026-12-08 시뮬레이터). 누르면 iOS가 한 번 「사진 보관함에 추가」를 묻고, 허용하면 그 PNG가 사진에 들어간다. 앱은 사진을 읽지 않는다(읽기 문구 없음).
+- 공유 창의 「이미지 저장」은 앱 `Info.plist`에 사진 보관함 쓰기 문구(`NSPhotoLibraryAddUsageDescription`, `src/share.ts`의 `PHOTO_ADD_TEXT`, 기기 언어가 한국어가 아니면 `PHOTO_ADD_TEXT_EN`)가 있어야 나온다. 문구가 없던 빌드에서는 그 칸이 아예 없었다(2026-12-08 시뮬레이터). 누르면 iOS가 한 번 「사진 보관함에 추가」를 묻고, 허용하면 그 PNG가 사진에 들어간다. 앱은 사진을 읽지 않는다(읽기 문구 없음).
 - 왜 이 모듈인가: Expo SDK 58 문서가 `react-native-view-shot`(6.1.1)을 화면 찍기로 안내한다. `expo-sharing`은 파일 하나만 넘기고 글 · 주소를 같이 넘길 수 없으며, 닫았는지(`completed`)도 알려 주지 않아 쓰지 않았다. iOS의 React Native `Share`는 `file://` 주소를 그대로 공유 항목으로 넘긴다.
 
 ## 안드로이드 뒤로 가기
