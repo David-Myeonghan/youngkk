@@ -3,9 +3,9 @@ import pkg from "./package.json";
 import { PRIVACY_CONTACT } from "../tools/privacy/contact.ts";
 import { SKAD_NETWORK_ITEMS } from "./src/ads/skAdNetworks.ts";
 import { BLOCKED_PERMISSIONS } from "./src/androidPermissions.ts";
-import { ADS_TRACKING_TEXT, present, resolveAdsConfig } from "./src/adsConfig.ts";
+import { ADS_TRACKING_TEXT, ADS_TRACKING_TEXT_EN, present, resolveAdsConfig } from "./src/adsConfig.ts";
 import { PLACEHOLDER_IDENTIFIER, adsCheckDeferred, assertReleaseReady } from "./src/releaseCheck.ts";
-import { PHOTO_ADD_TEXT } from "./src/share.ts";
+import { PHOTO_ADD_TEXT, PHOTO_ADD_TEXT_EN } from "./src/share.ts";
 import { THEME } from "./src/theme.ts";
 import { readBundledWordCount, readBundledWordSource } from "./src/words/countFile.ts";
 
@@ -52,6 +52,13 @@ const adsPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 
 const plugins: NonNullable<ExpoConfig["plugins"]> = [notifications, splash, adsPlugin, ["expo-tracking-transparency", { userTrackingPermission: ADS_TRACKING_TEXT }]];
 
+// 권한 창의 이유 문장을 기기 언어로 보인다: 한국어 기기는 ko.lproj, 그 밖은 en.lproj(번들 기본 지역이 en)의 InfoPlist.strings.
+// Apple 지침 5.1.1(ii) 참고 문서: 현지화한 앱은 이유 문장도 현지화한다. 화면 글은 한국어뿐이다.
+const locales: NonNullable<ExpoConfig["locales"]> = {
+  ko: { ios: { NSUserTrackingUsageDescription: ADS_TRACKING_TEXT, NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT } },
+  en: { ios: { NSUserTrackingUsageDescription: ADS_TRACKING_TEXT_EN, NSPhotoLibraryAddUsageDescription: PHOTO_ADD_TEXT_EN } },
+};
+
 const config: ExpoConfig = {
   name: "모래",
   slug: "youngkk",
@@ -74,6 +81,7 @@ const config: ExpoConfig = {
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: THEME.light.accent },
   },
   plugins,
+  locales,
   extra: { ads, ...(EAS_PROJECT_ID === undefined ? {} : { eas: { projectId: EAS_PROJECT_ID } }) },
 };
 
