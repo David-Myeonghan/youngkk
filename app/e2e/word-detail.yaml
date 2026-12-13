@@ -27,6 +27,9 @@ appId: app.example.youngkk
 - assertVisible:
     id: "word-variants"
 - assertVisible: "이렇게도 써요"
+# 줄의 내용: 가짜 단어의 변형은 모두 「<말>렁」이다(머리글만 있고 글이 빠지면 잡힌다).
+- assertVisible:
+    text: ".+렁"
 - scrollUntilVisible:
     element:
       id: "word-share"
