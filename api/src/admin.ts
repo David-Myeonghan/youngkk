@@ -5,6 +5,7 @@ import { bannedFor } from "../../registry/banned";
 import { checkWord, isWordId, isWordStatus, normKey, parseWord, type Word, type WordStatus } from "../../registry/word-rules";
 import { isAuthorized } from "./auth";
 import { json, type Handler } from "./http";
+import { withVariants } from "./words";
 import { badRequest, parseLocale, readJsonObject } from "./validate";
 
 const MAX_STATUS_IDS = 200;
@@ -14,8 +15,10 @@ const authorized = (request: Request, env: Env) => isAuthorized(request, env.ADM
 
 type WordRow = {
   locale: string; id: string; status: WordStatus; word: string; meaning: string; examples: string; origin: string | null;
-  funny_wrong: string; sources: string; added_by: Word["addedBy"]; added_at: string;
+  funny_wrong: string; sources: string; added_by: Word["addedBy"]; added_at: string; variants: string;
 };
+
+const variantsOf = (json: string): string[] => JSON.parse(json) as string[];
 
 const toWord = (row: WordRow): Word => ({
   id: row.id,
@@ -27,12 +30,13 @@ const toWord = (row: WordRow): Word => ({
   ...(row.origin === null ? {} : { origin: row.origin }),
   funnyWrong: JSON.parse(row.funny_wrong) as string[],
   sources: JSON.parse(row.sources) as string[],
+  ...withVariants(variantsOf(row.variants)),
   addedBy: row.added_by,
   addedAt: row.added_at,
   status: row.status,
 });
 
-const COLUMNS = "locale, id, status, word, meaning, examples, origin, funny_wrong, sources, added_by, added_at";
+const COLUMNS = "locale, id, status, word, meaning, examples, origin, funny_wrong, sources, added_by, added_at, variants";
 
 /** GET /api/admin/words?locale=ko-KR&status=draft|active|retired|all → 200 `{ words }`, id 순. */
 export const getAdminWords: Handler = async (request, env) => {
@@ -52,6 +56,22 @@ export const getAdminWords: Handler = async (request, env) => {
 const isWordKeyConflict = (error: unknown): boolean =>
   error instanceof Error && error.message.includes("UNIQUE constraint failed: words.locale, words.word_key");
 
+/**
+ * 이 단어의 변형이 같은 로케일 다른 단어의 말 · 변형과 같거나, 이 단어의 말이 다른 단어의 변형과 같으면 그 단어의 아이디.
+ * 말끼리 같은 것은 유일 색인이 막는다(DUPLICATE). 겹치면 퀴즈에서 정답이 둘이 된다.
+ */
+async function variantConflict(env: Env, word: Word): Promise<string | null> {
+  const mine = new Set((word.variants ?? []).map(normKey));
+  const key = normKey(word.word);
+  const { results } = await env.DB.prepare("SELECT id, word_key, variants FROM words WHERE locale = ? AND id <> ?")
+    .bind(word.locale, word.id).all<{ id: string; word_key: string; variants: string }>();
+  for (const row of results) {
+    const theirs = variantsOf(row.variants).map(normKey);
+    if (mine.has(row.word_key) || theirs.some((v) => mine.has(v) || v === key)) return row.id;
+  }
+  return null;
+}
+
 /** PUT /api/admin/words `{ word }` → 새 단어는 draft 로 201, 있던 단어는 내용만 바꿔 200(상태는 그대로). 보낸 status 는 쓰지 않는다. */
 export const putAdminWord: Handler = async (request, env, now) => {
   if (!(await authorized(request, env))) return unauthorized();
@@ -63,22 +83,25 @@ export const putAdminWord: Handler = async (request, env, now) => {
   const problems = checkWord(word, bannedFor(word.locale));
   if (problems.length > 0) return Response.json({ code: "INVALID", problems }, { status: 422 });
 
+  const conflict = await variantConflict(env, word);
+  if (conflict !== null) return Response.json({ code: "VARIANT_CONFLICT", id: conflict }, { status: 409 });
+
   const at = new Date(now()).toISOString();
   const content = [
     word.word, normKey(word.word), word.meaning, JSON.stringify(word.examples), word.origin ?? null,
-    JSON.stringify(word.funnyWrong), JSON.stringify(word.sources), word.addedBy, word.addedAt, at,
+    JSON.stringify(word.funnyWrong), JSON.stringify(word.sources), word.addedBy, word.addedAt, at, JSON.stringify(word.variants ?? []),
   ];
   try {
     const inserted = await env.DB.prepare(
-      `INSERT INTO words (locale, id, status, word, word_key, meaning, examples, origin, funny_wrong, sources, added_by, added_at, updated_at)
-       VALUES (?1, ?2, 'draft', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+      `INSERT INTO words (locale, id, status, word, word_key, meaning, examples, origin, funny_wrong, sources, added_by, added_at, updated_at, variants)
+       VALUES (?1, ?2, 'draft', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
        ON CONFLICT (locale, id) DO NOTHING`,
     ).bind(word.locale, word.id, ...content).run();
     if (inserted.meta.changes > 0) return Response.json({ word: { ...word, status: "draft" } }, { status: 201 });
 
     const updated = await env.DB.prepare(
       `UPDATE words SET word = ?3, word_key = ?4, meaning = ?5, examples = ?6, origin = ?7, funny_wrong = ?8, sources = ?9,
-         added_by = ?10, added_at = ?11, updated_at = ?12
+         added_by = ?10, added_at = ?11, updated_at = ?12, variants = ?13
        WHERE locale = ?1 AND id = ?2 RETURNING status`,
     ).bind(word.locale, word.id, ...content).first<{ status: WordStatus }>();
     // 단어를 지우는 길이 없으니, 넣기가 (locale, id) 충돌로 건너뛰었으면 그 줄은 있다.

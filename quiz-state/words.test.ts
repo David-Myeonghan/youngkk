@@ -67,6 +67,12 @@ describe("parseWords", () => {
     expect(parseWords({ words: [{ ...good, sources }, { ...good, id: "w2" }] })).toEqual([good, { ...good, id: "w2" }]);
   });
 
+  it("variants 는 글 배열이면 옮기고, 글이 아닌 것은 버리고, 비거나 배열이 아니면 칸을 만들지 않는다", () => {
+    expect(parseWords({ words: [{ ...good, variants: ["갓생러", "갓생하다"] }] })).toEqual([{ ...good, variants: ["갓생러", "갓생하다"] }]);
+    expect(parseWords({ words: [{ ...good, variants: ["갓생러", 3] }] })).toEqual([{ ...good, variants: ["갓생러"] }]);
+    for (const variants of [[], [3], "갓생러", null]) expect(parseWords({ words: [{ ...good, variants }] })).toEqual([good]);
+  });
+
   it("모르는 필드는 옮기지 않는다", () => {
     expect(parseWords({ words: [{ ...good, extra: "x" }] })).toEqual([good]);
   });

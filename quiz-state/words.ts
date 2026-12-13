@@ -25,6 +25,8 @@ function toWord(raw: unknown): Word | null {
   if (Array.isArray(funnyWrong)) result.funnyWrong = funnyWrong.filter(isString);
   const sources = sourcesOf(raw.sources);
   if (sources !== undefined) result.sources = sources;
+  const variants = Array.isArray(raw.variants) ? raw.variants.filter(isString) : [];
+  if (variants.length > 0) result.variants = variants;
   return result;
 }
 

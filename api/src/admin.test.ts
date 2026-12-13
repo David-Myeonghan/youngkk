@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { Word } from "../../registry/word-rules";
 import { admin, BASE, clearWords, listWords, putWord, sampleWord, setStatus } from "../test/words-kit";
 import { createHandler, routes } from "./index";
 import { MAX_BODY_BYTES } from "./validate";
@@ -118,6 +119,43 @@ describe("PUT /api/admin/words", () => {
     const res = await putWord(sampleWord({ id: "jmt" }));
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ code: "DUPLICATE", id: "gatsaeng" });
+  });
+
+  it("변형을 넣고 바꾸면 그대로 읽히고, 빼고 보내면 칸이 없어진다", async () => {
+    expect((await putWord(sampleWord({ variants: ["갓생러"] }))).status).toBe(201);
+    expect((await listWords("all"))[0].variants).toEqual(["갓생러"]);
+    expect((await putWord(sampleWord({ variants: ["갓생러", "갓생하다"] }))).status).toBe(200);
+    expect((await listWords("all"))[0].variants).toEqual(["갓생러", "갓생하다"]);
+    expect((await putWord(sampleWord())).status).toBe(200);
+    expect(await listWords("all")).toEqual([sampleWord({ status: "draft" })]);
+  });
+
+  it("변형이 다른 단어의 말이나 변형과 같으면 409 VARIANT_CONFLICT 와 그 아이디(퀴즈 정답이 둘이 된다)", async () => {
+    await putWord(sampleWord({ variants: ["갓생러"] }));
+    const jmt = (o: Partial<Word>) => sampleWord({ id: "jmt", word: "존맛", examples: ["존맛 탱", "존맛 이다"], ...o });
+    for (const variants of [[" 갓 생"], ["갓생러"]]) {
+      const res = await putWord(jmt({ variants }));
+      expect(res.status, variants.join()).toBe(409);
+      expect(await res.json()).toEqual({ code: "VARIANT_CONFLICT", id: "gatsaeng" });
+    }
+    expect((await listWords("all")).map((w) => w.id)).toEqual(["gatsaeng"]);
+  });
+
+  it("새 말이 다른 단어의 변형과 같아도 409 VARIANT_CONFLICT", async () => {
+    await putWord(sampleWord({ variants: ["존맛"] }));
+    const res = await putWord(sampleWord({ id: "jmt", word: "존맛", examples: ["존맛 탱", "존맛 이다"] }));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ code: "VARIANT_CONFLICT", id: "gatsaeng" });
+  });
+
+  it("다른 로케일의 같은 변형은 충돌이 아니다", async () => {
+    await putWord(sampleWord({ variants: ["갓생러"] }));
+    expect((await putWord(sampleWord({ locale: "en-US", id: "jmt", word: "존맛", examples: ["존맛 탱", "존맛 이다"], variants: ["갓생러"] }))).status).toBe(201);
+  });
+
+  it("같은 단어를 같은 변형으로 다시 보내는 것은 충돌이 아니다", async () => {
+    await putWord(sampleWord({ variants: ["갓생러"] }));
+    expect((await putWord(sampleWord({ variants: ["갓생러"] }))).status).toBe(200);
   });
 
   it("다른 로케일의 같은 말은 중복이 아니다", async () => {

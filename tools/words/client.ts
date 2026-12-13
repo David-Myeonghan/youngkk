@@ -26,7 +26,8 @@ export class AdminApiError extends Error {
     const code = isRecord(body) && isString(body.code) ? body.code : undefined;
     const problems = isRecord(body) && Array.isArray(body.problems) ? body.problems.filter(isProblem) : [];
     const duplicateOf = code === "DUPLICATE" && isRecord(body) && isString(body.id) ? body.id : undefined;
-    super([`${request} → ${status}${code === undefined ? "" : ` ${code}`}`, ...explain(status, problems, duplicateOf)].join("\n  "));
+    const variantOf = code === "VARIANT_CONFLICT" && isRecord(body) && isString(body.id) ? body.id : undefined;
+    super([`${request} → ${status}${code === undefined ? "" : ` ${code}`}`, ...explain(status, problems, duplicateOf, variantOf)].join("\n  "));
     this.name = "AdminApiError";
     this.status = status;
     this.code = code;
@@ -36,9 +37,10 @@ export class AdminApiError extends Error {
 }
 
 /** 사람이 읽을 까닭. 401 은 토큰이 틀린 것밖에 없어 그렇게 적는다. */
-function explain(status: number, problems: RuleProblem[], duplicateOf: string | undefined): string[] {
+function explain(status: number, problems: RuleProblem[], duplicateOf: string | undefined, variantOf: string | undefined): string[] {
   if (status === 401) return ["토큰이 없거나 틀렸어요(YK_ADMIN_TOKEN 또는 토큰 파일)."];
   if (duplicateOf !== undefined) return [`같은 말이 이미 있어요: ${duplicateOf}`];
+  if (variantOf !== undefined) return [`변형이 다른 단어와 겹쳐요: ${variantOf}(퀴즈 정답이 둘이 돼요)`];
   return problems.map((p) => `[${p.rule}] ${p.message}`);
 }
 

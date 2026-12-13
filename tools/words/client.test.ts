@@ -89,6 +89,13 @@ describe("실패는 읽히는 오류가 된다", () => {
     expect(String(error)).toContain("gatsaeng");
   });
 
+  it("409 VARIANT_CONFLICT 는 겹친 단어의 아이디를 글에 적는다", async () => {
+    const { admin } = client(() => Response.json({ code: "VARIANT_CONFLICT", id: "gatsaeng" }, { status: 409 }));
+    const error = await failure(() => admin.put(sampleWord({ id: "jmt" })));
+    expect(error).toMatchObject({ status: 409, code: "VARIANT_CONFLICT", duplicateOf: undefined });
+    expect(String(error)).toContain("변형이 다른 단어와 겹쳐요: gatsaeng");
+  });
+
   it("422 는 규칙 문제 목록을 담는다", async () => {
     const problems = [{ rule: "출처", message: "서로 다른 사이트 2개 이상 필요" }, { rule: "퀴즈", message: "예문 1 에 「갓생」 없음" }];
     const { admin } = client(() => Response.json({ code: "INVALID", problems }, { status: 422 }));

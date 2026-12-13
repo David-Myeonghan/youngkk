@@ -100,7 +100,8 @@ describe("방침이 코드와 맞는다", () => {
       // 퀴즈 단어 원본. 사람에 관한 칸이 없다. 출처 주소는 word-rules 가 거른다: 계정 정보(user:pass@)와 /@계정 경로는
       // 어느 사이트든, 유튜브 · 인스타그램 · 틱톡은 콘텐츠 주소가 아니면 막는다. 그 밖의 사이트의 프로필 주소
       // (예: https://x.com/name)는 사이트를 모르면 글 주소와 구별할 수 없어 막지 못한다.
-      words: ["added_at", "added_by", "examples", "funny_wrong", "id", "locale", "meaning", "origin", "sources", "status", "updated_at", "word", "word_key"],
+      // variants 는 같은 뜻의 다른 꼴이고, word-rules 가 개인정보(이메일 · @아이디 · 전화번호)를 막는다.
+      words: ["added_at", "added_by", "examples", "funny_wrong", "id", "locale", "meaning", "origin", "sources", "status", "updated_at", "variants", "word", "word_key"],
     });
   });
 

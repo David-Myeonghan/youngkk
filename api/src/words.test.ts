@@ -64,6 +64,16 @@ describe("GET /words.<로케일>.json", () => {
     expect(JSON.stringify(words)).not.toMatch(/초안말|은퇴말/);
   });
 
+  it("변형이 있으면 variants 칸이 나가고, 없으면 칸이 없다(변형 없는 단어의 응답은 전과 같다)", async () => {
+    await putWord(sampleWord({ variants: ["갓생러", "갓생하다"] }));
+    await putWord(sampleWord({ id: "jmt", word: "존맛", examples: ["존맛 탱", "존맛 이다"] }));
+    await publish("gatsaeng", "jmt");
+    const [gat, jmt] = (await body()).words;
+    expect(gat.variants).toEqual(["갓생러", "갓생하다"]);
+    expect(Object.keys(jmt)).not.toContain("variants");
+    expect((await readPublicWord(env, "ko-KR", "gatsaeng"))?.variants).toEqual(["갓생러", "갓생하다"]);
+  });
+
   it("유래가 없는 단어는 origin 칸이 없다", async () => {
     const w = sampleWord();
     delete w.origin;
