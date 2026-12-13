@@ -41,6 +41,12 @@ export default async function WordPage(props: PageProps<"/w/[id]">) {
         <h2 id="meaning" className={t.label}>뜻</h2>
         <p className={s.meaning}>{word.meaning}</p>
       </section>
+      {word.variants !== undefined && (
+        <section className={t.section} aria-labelledby="variants">
+          <h2 id="variants" className={t.label}>이렇게도 써요</h2>
+          <p>{word.variants.join(" · ")}</p>
+        </section>
+      )}
       <section className={t.section} aria-labelledby="examples">
         <h2 id="examples" className={t.label}>예문</h2>
         <ul className={t.list}>

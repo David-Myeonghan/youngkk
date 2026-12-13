@@ -6,7 +6,7 @@ import { openExternal } from "../native/links";
 import { captureCard, shareCard } from "../native/share";
 import { CARD_COPY } from "../quiz/questionModel";
 import { wordCard } from "../quiz/shareCard";
-import { WORD_COPY, sourceLinks, wordShare } from "../quiz/wordContentModel";
+import { WORD_COPY, sourceLinks, variantLine, wordShare } from "../quiz/wordContentModel";
 import { Button } from "./Button";
 import { Row } from "./Row";
 import { Offscreen, WordCard } from "./ShareCard";
@@ -45,12 +45,13 @@ export function useWordShare(word: Word | undefined): WordShare {
 }
 
 /**
- * 단어 · 뜻 · 예문 · 유래 · 출처와 맨 끝의 「공유하기」(useWordShare). 판의 단어 카드와 단어 상세가 같이 쓴다.
+ * 단어 · 뜻 · 이렇게도 써요(변형이 있을 때) · 예문 · 유래 · 출처와 맨 끝의 「공유하기」(useWordShare). 판의 단어 카드와 단어 상세가 같이 쓴다.
  * 예문은 부르는 쪽이 고른다: 단어 카드는 웹 카드처럼 둘까지, 단어 상세는 전부. 출처 줄은 기기 브라우저로 연다(출처가 없는 단어는 칸이 없다).
  */
 export function WordContent({ word, examples, share }: { word: Word; examples: readonly string[]; share: WordShare }) {
   const palette = usePalette();
   const sources = sourceLinks(word);
+  const variants = variantLine(word);
   return (
     <>
       <Text
@@ -62,6 +63,15 @@ export function WordContent({ word, examples, share }: { word: Word; examples: r
         {word.word}
       </Text>
       <Text style={{ fontSize: FONT.xl, fontWeight: "700", letterSpacing: -0.3 }}>{word.meaning}</Text>
+
+      {variants !== null && (
+        <View testID="word-variants" style={{ marginTop: SPACE.md }}>
+          <Text accessibilityRole="header" style={{ marginBottom: SPACE.xs, color: palette.muted, fontSize: FONT.sm, fontWeight: "700" }}>
+            {WORD_COPY.variants}
+          </Text>
+          <Text>{variants}</Text>
+        </View>
+      )}
 
       {examples.length > 0 && (
         <View style={{ marginTop: SPACE.xl }}>

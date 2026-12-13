@@ -2,7 +2,10 @@ import type { Word } from "../../../quiz-core/types";
 import type { SharePieces } from "../share";
 
 /** 단어 화면(단어 카드 · 단어 상세)의 「출처」 칸 이름, 「공유하기」 버튼 글, 출처 줄을 누르면 일어날 일. */
-export const WORD_COPY = { sources: "출처", share: "공유하기", sourceHint: "브라우저에서 열어요" } as const;
+export const WORD_COPY = { sources: "출처", share: "공유하기", sourceHint: "브라우저에서 열어요", variants: "이렇게도 써요" } as const;
+
+/** 「이렇게도 써요」 줄의 글: 변형을 적힌 순서대로 「 · 」로 이은 것. 변형이 없으면 null(줄이 없다). 웹 단어 페이지와 같은 모양이다. */
+export const variantLine = (word: Word): string | null => (word.variants !== undefined && word.variants.length > 0 ? word.variants.join(" · ") : null);
 
 /** 출처 한 줄: 누르면 여는 주소와 줄에 보이는 사이트 이름. */
 export interface SourceLink {

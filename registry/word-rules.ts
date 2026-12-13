@@ -9,11 +9,13 @@ export const WORD_STATUSES: readonly WordStatus[] = ["draft", "active", "retired
 export interface Word {
   id: string; locale: string; kind: "word"; word: string; meaning: string;
   examples: string[]; origin?: string; funnyWrong: string[]; sources: string[];
+  /** 같은 뜻으로 늘여 쓰거나 바꿔 쓰는 꼴(늘여 쓴 꼴 · 「-하다」를 붙인 꼴 등). 화면의 「이렇게도 써요」 줄이다. 없으면 칸이 없다(빈 목록은 받지 않는다). */
+  variants?: string[];
   addedBy: "auto" | "human" | "report"; addedAt: string; status: WordStatus;
 }
 
 /** 웹 · 앱에 내주는 칸만 남긴 단어. 상태 · 등록한 쪽 · 로케일은 밖으로 나가지 않는다. sources 는 DB 에 적힌 https 주소 그대로다(앱의 단어 화면 · 웹 단어 페이지가 그린다). */
-export interface PublicWord { id: string; word: string; meaning: string; examples: string[]; origin?: string; funnyWrong: string[]; addedAt: string; sources: string[] }
+export interface PublicWord { id: string; word: string; meaning: string; examples: string[]; origin?: string; funnyWrong: string[]; addedAt: string; sources: string[]; variants?: string[] }
 
 export interface RuleProblem { rule: "형식" | "출처" | "금지어" | "퀴즈" | "개인정보"; message: string }
 
@@ -91,11 +93,12 @@ const FIELDS: Record<keyof Word, FieldRule> = {
   origin: text(1, 80),
   funnyWrong: list(1, 3, text(1, 60)),
   sources: list(2, 6, httpsUrl),
+  variants: list(1, 5, text(1, 30)),
   addedBy: oneOf(["auto", "human", "report"]),
   addedAt: v => (typeof v === "string" && isDate(v) ? null : "날짜(YYYY-MM-DD)가 아니에요"),
   status: oneOf(WORD_STATUSES),
 };
-const OPTIONAL: ReadonlySet<string> = new Set<keyof Word>(["origin"]);
+const OPTIONAL: ReadonlySet<string> = new Set<keyof Word>(["origin", "variants"]);
 
 /** 단어 아이디 모양(영문 소문자 · 숫자 · -, 40자 이하)인지. 상태만 바꾸는 요청도 같은 판정을 쓴다. */
 export const isWordId = (value: unknown): value is string => FIELDS.id(value) === null;
@@ -174,7 +177,7 @@ export const sourceProblems = (word: Word): RuleProblem[] =>
 
 /** 칸마다 따로 본다. 칸을 이어 붙이면 칸 경계에서 우연히 금지어가 만들어진다. */
 export function bannedProblems(word: Word, banned: readonly string[]): RuleProblem[] {
-  const fields = [word.word, word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(normText);
+  const fields = [word.word, ...(word.variants ?? []), word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(normText);
   const hit = banned.filter(b => { const nb = normText(b); return nb !== "" && fields.some(f => f.includes(nb)); });
   return hit.length ? [{ rule: "금지어", message: `금지어 포함: ${hit.join(", ")}` }] : [];
 }
@@ -187,6 +190,13 @@ export function quizProblems(word: Word): RuleProblem[] {
   if (word.funnyWrong.some(f => normKey(f) === m)) out.push({ rule: "퀴즈", message: "웃긴 오답이 뜻과 같음" });
   word.examples.forEach((e, i) => { const ek = normKey(e); if (!needles.some(n => ek.includes(n))) out.push({ rule: "퀴즈", message: `예문 ${i + 1} 에 「${word.word}」 없음` }); });
   if (m === k) out.push({ rule: "퀴즈", message: "뜻이 말과 같음" });
+  // 변형이 말과 같거나 변형끼리 같으면 화면에 같은 말이 두 번 보인다.
+  const seen = new Set([k]);
+  for (const v of word.variants ?? []) {
+    const vk = normKey(v);
+    if (seen.has(vk)) out.push({ rule: "퀴즈", message: `변형 「${v}」 가 말이나 다른 변형과 같음` });
+    seen.add(vk);
+  }
   return out;
 }
 
@@ -212,7 +222,7 @@ function contentUrlOk(u: string): boolean {
 }
 export function piiProblems(word: Word): RuleProblem[] {
   const out: RuleProblem[] = [];
-  const texts = [word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(t => t.normalize("NFKC"));
+  const texts = [...(word.variants ?? []), word.meaning, word.origin ?? "", ...word.examples, ...word.funnyWrong].map(t => t.normalize("NFKC"));
   for (const [name, re] of PII) if (texts.some(t => re.test(t))) out.push({ rule: "개인정보", message: `${name} 들어 있음` });
   // 출처가 사람 계정을 가리키지 않게 한다. 계정 정보(user:pass@)와 /@계정 경로는 어느 사이트든 막고,
   // 플랫폼(유튜브 · 인스타그램 · 틱톡)은 콘텐츠 주소 모양까지 본다.

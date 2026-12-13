@@ -20,7 +20,7 @@ const wordOf = (id: string, word: string, over: Partial<Word> = {}): Word =>
     ...over,
   });
 
-const published = wordOf(`e2e-page-${tag}`, `페이지말${tag}`);
+const published = wordOf(`e2e-page-${tag}`, `페이지말${tag}`, { variants: [`페이지말렁${tag}`, `페이지말하다${tag}`] });
 const draft = wordOf(`e2e-draft-${tag}`, `초안말${tag}`);
 const retired = wordOf(`e2e-retired-${tag}`, `내린말${tag}`);
 // 단어 규칙(제어 글자 금지 · 60자 이하)을 지나면서 본문(<script>, <img onerror>)과 속성(" 로 content="…" 닫기) 둘 다 깨 보려는 글.
@@ -54,7 +54,8 @@ test("게시한 단어는 200 이고 단어 · 뜻 · 예문 전부 · 유래 ·
   await expect(page.getByText(published.meaning)).toBeVisible();
   for (const example of published.examples) await expect(page.getByText(example, { exact: true })).toBeVisible();
   await expect(page.getByText("God + 인생")).toBeVisible();
-  for (const label of ["뜻", "예문", "유래", "출처"]) await expect(page.getByRole("heading", { level: 2, name: label })).toBeVisible();
+  for (const label of ["뜻", "이렇게도 써요", "예문", "유래", "출처"]) await expect(page.getByRole("heading", { level: 2, name: label })).toBeVisible();
+  await expect(page.getByRole("region", { name: "이렇게도 써요" })).toContainText(`페이지말렁${tag} · 페이지말하다${tag}`);
 
   const sources = page.getByRole("region", { name: "출처" }).getByRole("link");
   await expect(sources).toHaveText(["www.youtube.com", "www.instagram.com"]);
@@ -122,6 +123,8 @@ test("뜻 · 단어에 든 <script> · 따옴표 · <img onerror> 는 글자로�
   await page.waitForLoadState("networkidle");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(hostile.word);
+  // 변형이 없는 단어는 「이렇게도 써요」 칸이 없다.
+  await expect(page.getByRole("heading", { level: 2, name: "이렇게도 써요" })).toHaveCount(0);
   await expect(page.locator("h1 b")).toHaveCount(0);
   await expect(page.getByText(HOSTILE_MEANING, { exact: true })).toBeVisible();
   await expect(page.locator('img[src="x"]')).toHaveCount(0);

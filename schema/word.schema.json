@@ -84,6 +84,17 @@
         "pattern": "^https://"
       }
     },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "$ref": "#/$defs/text",
+        "minLength": 1,
+        "maxLength": 30
+      }
+    },
     "addedBy": {
       "enum": [
         "auto",

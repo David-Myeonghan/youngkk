@@ -14,6 +14,8 @@ const PARITY: [string, unknown, boolean][] = [
   ["초안 상태", sampleWord({ status: "draft" }), true],
   ["은퇴 상태", sampleWord({ status: "retired" }), true],
   ["유래가 없어도 된다", without("origin"), true],
+  ["변형이 있어도 된다", sampleWord({ variants: ["갓생러", "갓생하다"] }), true],
+  ["변형 5개", sampleWord({ variants: ["가1", "가2", "가3", "가4", "가5"] }), true],
   ["id 40자", sampleWord({ id: "a".repeat(40) }), true],
   ["이모지 30개(코드 포인트로 센다)", sampleWord({ word: "😀".repeat(30) }), true],
   ["이모지 이음 글자(ZWJ)", sampleWord({ examples: ["갓생 👨\u200d👩\u200d👧", "갓생 살기"] }), true],
@@ -43,6 +45,11 @@ const PARITY: [string, unknown, boolean][] = [
   ["예문에 글이 아닌 것", { ...sampleWord(), examples: ["갓생 살기", 3] }, false],
   ["유래가 공백만", sampleWord({ origin: "  " }), false],
   ["유래 81자", sampleWord({ origin: "가".repeat(81) }), false],
+  ["변형 0개(비면 칸을 안 적는다)", sampleWord({ variants: [] }), false],
+  ["변형 6개", sampleWord({ variants: ["가1", "가2", "가3", "가4", "가5", "가6"] }), false],
+  ["변형 31자", sampleWord({ variants: ["가".repeat(31)] }), false],
+  ["변형이 공백만", sampleWord({ variants: ["  "] }), false],
+  ["변형에 글이 아닌 것", { ...sampleWord(), variants: [3] }, false],
   ["웃긴 오답 0개", sampleWord({ funnyWrong: [] }), false],
   ["웃긴 오답 4개", sampleWord({ funnyWrong: ["가", "나", "다", "라"] }), false],
   ["출처 1개", sampleWord({ sources: ["https://a.com/1"] }), false],
@@ -164,6 +171,15 @@ describe("규칙의 세부(금지어 · 퀴즈 · 개인정보 · 플랫폼)", (
     expect(rules({ funnyWrong: ["부지런하고 계획적으로 사는 삶"] })).toEqual(["퀴즈"]);
   });
   test("뜻이 말 자체면 퀴즈 문제", () => expect(rules({ meaning: "갓생" })).toEqual(["퀴즈"]));
+  test("변형: 말과 같거나(띄어쓰기 · 보이지 않는 글자 무시) 변형끼리 겹치면 퀴즈 문제", () => {
+    expect(problems({ variants: ["갓생러", "갓생하다"] })).toEqual([]);
+    expect(rules({ variants: ["갓 생"] })).toEqual(["퀴즈"]);
+    expect(rules({ variants: ["갓생러", "갓생\u200b러"] })).toEqual(["퀴즈"]);
+  });
+  test("변형도 금지어 · 개인정보를 본다", () => {
+    expect(rules({ variants: ["욕1생"] }, ["욕1"])).toEqual(["금지어"]);
+    expect(rules({ variants: ["@kim_01"] })).toEqual(["개인정보"]);
+  });
   test("-다 로 끝나는 말은 예문의 활용형(킹받네)도 받는다", () => {
     expect(problems({ word: "킹받다", examples: ["아 진짜 킹받네", "킹받아서 잠이 안 와"] })).toEqual([]);
     expect(rules({ word: "킹받다", examples: ["아 진짜 킹받네", "아무 말"] })).toEqual(["퀴즈"]);

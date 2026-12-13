@@ -10,9 +10,12 @@ export const WORDS_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
 type PublicRow = {
   id: string; word: string; meaning: string; examples: string; origin: string | null; funny_wrong: string; added_at: string; sources: string;
+  variants: string;
 };
 
-const PUBLIC_COLUMNS = "id, word, meaning, examples, origin, funny_wrong, added_at, sources";
+const PUBLIC_COLUMNS = "id, word, meaning, examples, origin, funny_wrong, added_at, sources, variants";
+
+const withVariants = (variants: string[]) => (variants.length === 0 ? {} : { variants });
 
 const toPublic = (row: PublicRow): PublicWord => ({
   id: row.id,
@@ -23,6 +26,8 @@ const toPublic = (row: PublicRow): PublicWord => ({
   funnyWrong: JSON.parse(row.funny_wrong) as string[],
   addedAt: row.added_at,
   sources: JSON.parse(row.sources) as string[],
+  // 변형이 없는 단어는 칸을 싣지 않는다(그 단어의 응답 바이트가 전과 같다). 앱 1.0.0 은 이 칸을 모르고 버린다(quiz-state/words.ts).
+  ...withVariants(JSON.parse(row.variants) as string[]),
 });
 
 export async function readPublicWords(env: Env, locale: string): Promise<PublicWord[]> {

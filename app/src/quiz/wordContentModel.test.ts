@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
-import { WORD_COPY, sourceLinks, wordShare } from "./wordContentModel";
+import { WORD_COPY, sourceLinks, variantLine, wordShare } from "./wordContentModel";
 
 const word: Word = { id: "gatsaeng", word: "갓생", meaning: "부지런하고 계획적으로 사는 삶", examples: ["갓생 살자"], addedAt: "2026-12-01" };
 
 describe("WORD_COPY", () => {
   it("칸 이름 · 버튼 글 · 출처 줄의 힌트", () => {
-    expect(WORD_COPY).toEqual({ sources: "출처", share: "공유하기", sourceHint: "브라우저에서 열어요" });
+    expect(WORD_COPY).toEqual({ sources: "출처", share: "공유하기", sourceHint: "브라우저에서 열어요", variants: "이렇게도 써요" });
+  });
+});
+
+describe("variantLine", () => {
+  it("변형이 없으면 null(화면에 「이렇게도 써요」 줄이 없다)", () => {
+    expect(variantLine(word)).toBeNull();
+    expect(variantLine({ ...word, variants: [] })).toBeNull();
+  });
+  it("변형을 적힌 순서대로 「 · 」로 잇는다", () => {
+    expect(variantLine({ ...word, variants: ["갓생러", "갓생하다"] })).toBe("갓생러 · 갓생하다");
   });
 });
 
