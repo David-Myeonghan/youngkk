@@ -244,6 +244,9 @@ function checkItems(items: Item[], existing: Existing, today: string): { entries
   return { entries, problems };
 }
 
+/** 단어의 말과 변형의 normKey. 다른 단어의 말 · 변형과 하나라도 같으면 퀴즈 정답이 둘이 된다(서버 admin.ts 의 VARIANT_CONFLICT 와 같은 판정). */
+const formsOf = (word: Word): string[] => [normKey(word.word), ...(word.variants ?? []).map(normKey)];
+
 /** 한 묶음 안에서 아이디나 같은 말(normKey)이 겹치는 것. 서버는 한 번에 한 단어씩 받으므로 묶음 안의 겹침은 여기서만 보인다. */
 function batchDuplicates(entries: Entry[]): Problem[] {
   const ids = new Map<string, Entry>();
@@ -257,10 +260,14 @@ function batchDuplicates(entries: Entry[]): Problem[] {
       continue;
     }
     ids.set(`${word.locale}\u0000${word.id}`, entry);
-    const key = `${word.locale}\u0000${normKey(word.word)}`;
-    const same = keys.get(key);
-    if (same !== undefined) out.push({ where, id: word.id, rule: "중복", message: `「${word.word}」 이 이 묶음에 또 있어요: ${same.word.id} (${same.where})` });
-    else keys.set(key, entry);
+    const forms = formsOf(word).map((f) => `${word.locale}\u0000${f}`);
+    const same = keys.get(forms[0]);
+    const clash = forms.map((f) => keys.get(f)).find((e) => e !== undefined);
+    if (same !== undefined && normKey(same.word.word) === normKey(word.word)) {
+      out.push({ where, id: word.id, rule: "중복", message: `「${word.word}」 이 이 묶음에 또 있어요: ${same.word.id} (${same.where})` });
+    } else if (clash !== undefined) {
+      out.push({ where, id: word.id, rule: "중복", message: `「${word.word}」 의 말 · 변형이 이 묶음의 ${clash.word.id} 의 말 · 변형과 겹쳐요 (${clash.where})` });
+    } else for (const f of forms) keys.set(f, entry);
   }
   return out;
 }
@@ -268,9 +275,14 @@ function batchDuplicates(entries: Entry[]): Problem[] {
 /** 서버에 같은 말이 다른 아이디로 있는 것(내린 단어 포함). 같은 아이디면 그 단어의 내용을 바꾸는 것이라 괜찮다. */
 function serverDuplicates(entries: Entry[], existing: Existing): Problem[] {
   const keys = new Map([...existing].map(([locale, words]) => [locale, new Map([...words.values()].map((w) => [normKey(w.word), w.id]))]));
+  // 서버 단어의 말 · 변형 전부. 변형이 겹치는 것은 서버가 409 VARIANT_CONFLICT 로 막는 것을 보내기 전에 본다.
+  const forms = new Map([...existing].map(([locale, words]) => [locale, [...words.values()].flatMap((w) => formsOf(w).map((f) => [f, w.id] as const))]));
   return entries.flatMap(({ where, word }) => {
     const other = keys.get(word.locale)?.get(normKey(word.word));
-    return other !== undefined && other !== word.id ? [{ where, id: word.id, rule: "중복", message: `「${word.word}」 이 서버에 이미 있어요: ${other}` }] : [];
+    if (other !== undefined && other !== word.id) return [{ where, id: word.id, rule: "중복", message: `「${word.word}」 이 서버에 이미 있어요: ${other}` }];
+    const mine = new Set(formsOf(word));
+    const clash = (forms.get(word.locale) ?? []).find(([f, id]) => id !== word.id && mine.has(f));
+    return clash !== undefined ? [{ where, id: word.id, rule: "중복", message: `「${word.word}」 의 말 · 변형이 서버의 ${clash[1]} 의 말 · 변형과 겹쳐요` }] : [];
   });
 }
 

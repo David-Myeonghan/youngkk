@@ -15,7 +15,8 @@ type PublicRow = {
 
 const PUBLIC_COLUMNS = "id, word, meaning, examples, origin, funny_wrong, added_at, sources, variants";
 
-const withVariants = (variants: string[]) => (variants.length === 0 ? {} : { variants });
+/** 변형이 있을 때만 variants 칸을 단다(관리 응답 · 공개 응답이 같이 쓴다). */
+export const withVariants = (variants: string[]) => (variants.length === 0 ? {} : { variants });
 
 const toPublic = (row: PublicRow): PublicWord => ({
   id: row.id,

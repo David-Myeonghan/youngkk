@@ -148,6 +148,11 @@ describe("PUT /api/admin/words", () => {
     expect(await res.json()).toEqual({ code: "VARIANT_CONFLICT", id: "gatsaeng" });
   });
 
+  it("다른 로케일의 같은 변형은 충돌이 아니다", async () => {
+    await putWord(sampleWord({ variants: ["갓생러"] }));
+    expect((await putWord(sampleWord({ locale: "en-US", id: "jmt", word: "존맛", examples: ["존맛 탱", "존맛 이다"], variants: ["갓생러"] }))).status).toBe(201);
+  });
+
   it("같은 단어를 같은 변형으로 다시 보내는 것은 충돌이 아니다", async () => {
     await putWord(sampleWord({ variants: ["갓생러"] }));
     expect((await putWord(sampleWord({ variants: ["갓생러"] }))).status).toBe(200);

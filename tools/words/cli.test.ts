@@ -204,6 +204,35 @@ describe("add", () => {
     expect(server.calls.filter((c) => c.method === "GET")).toHaveLength(1);
   });
 
+  it("변형이 묶음 안 다른 단어의 말 · 변형과 겹치면 막는다(두 방향)", async () => {
+    const gatReo = input({ id: "gatsaengreo", word: "갓생러", examples: ["갓생러 등장", "나는 갓생러"] });
+    for (const words of [[input({ variants: ["갓생러"] }), gatReo], [gatReo, input({ variants: ["갓생러"] })], [input({ variants: ["갓생러"] }), input({ ...jmt, variants: ["갓 생러"] })]]) {
+      const r = await run(["add", "a.json"], { files: { "a.json": JSON.stringify(words) } });
+      expect(r.code, JSON.stringify(words.map((w) => w.id))).toBe(1);
+      expect(r.server.puts()).toHaveLength(0);
+      expect(r.all).toContain("[중복]");
+      expect(r.all).toContain("아무것도 보내지 않았어요");
+    }
+  });
+
+  it("변형이 서버의 다른 단어의 말 · 변형과 겹치면 막는다(두 방향, 같은 아이디는 괜찮다)", async () => {
+    const withVariant = sampleWord({ status: "active", variants: ["갓생러"] });
+    const cases: [Word[], unknown][] = [
+      [[withVariant], input({ id: "gatsaengreo", word: "갓생러", examples: ["갓생러 등장", "나는 갓생러"] })],
+      [[sampleWord({ id: "gatsaengreo", word: "갓생러", examples: ["갓생러 등장", "나는 갓생러"] })], input({ variants: ["갓생러"] })],
+      [[withVariant], input({ ...jmt, variants: ["갓생러"] })],
+    ];
+    for (const [initial, word] of cases) {
+      const server = fakeServer(initial);
+      const r = await run(["add", "a.json"], { files: { "a.json": JSON.stringify([word]) }, server });
+      expect(r.code).toBe(1);
+      expect(server.puts()).toHaveLength(0);
+      expect(r.all).toContain("[중복]");
+    }
+    const same = fakeServer([withVariant]);
+    expect((await run(["add", "a.json"], { files: { "a.json": JSON.stringify([input({ variants: ["갓생러"] })]) }, server: same })).code).toBe(0);
+  });
+
   it("서버가 거절하면 거기서 멈추고 1 로 끝난다", async () => {
     const server = fakeServer();
     let puts = 0;

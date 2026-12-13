@@ -5,6 +5,7 @@ import { bannedFor } from "../../registry/banned";
 import { checkWord, isWordId, isWordStatus, normKey, parseWord, type Word, type WordStatus } from "../../registry/word-rules";
 import { isAuthorized } from "./auth";
 import { json, type Handler } from "./http";
+import { withVariants } from "./words";
 import { badRequest, parseLocale, readJsonObject } from "./validate";
 
 const MAX_STATUS_IDS = 200;
@@ -29,7 +30,7 @@ const toWord = (row: WordRow): Word => ({
   ...(row.origin === null ? {} : { origin: row.origin }),
   funnyWrong: JSON.parse(row.funny_wrong) as string[],
   sources: JSON.parse(row.sources) as string[],
-  ...(variantsOf(row.variants).length === 0 ? {} : { variants: variantsOf(row.variants) }),
+  ...withVariants(variantsOf(row.variants)),
   addedBy: row.added_by,
   addedAt: row.added_at,
   status: row.status,
