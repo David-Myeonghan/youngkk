@@ -10,6 +10,7 @@
       "origin": "문장 첫 글자를 이어 붙인 줄임말",
       "funnyWrong": ["알람을 잘 끄고 딱 깔끔하게 센터로 출근"],
       "sources": ["https://www.example.com/words/al-jal-ttak-kkal-sen", "https://example.org/dictionary?q=al-jal-ttak-kkal-sen"],
+      "variants": ["알잘딱깔센렁"],
       "addedAt": "2026-03-02"
     },
     {
@@ -20,6 +21,7 @@
       "origin": "‘별걸 다 줄인다’를 다시 줄인 말",
       "funnyWrong": ["별을 다 줄 세운다"],
       "sources": ["https://www.example.com/words/byeol-da-jul", "https://example.org/dictionary?q=byeol-da-jul"],
+      "variants": ["별다줄렁"],
       "addedAt": "2026-02-11"
     },
     {
@@ -30,6 +32,7 @@
       "origin": "‘분위기 좋은 카페’의 줄임말",
       "funnyWrong": ["분식이 좋은 카레집"],
       "sources": ["https://www.example.com/words/boon-jo-ka", "https://example.org/dictionary?q=boon-jo-ka"],
+      "variants": ["분좋카렁"],
       "addedAt": "2026-11-22"
     },
     {
@@ -40,6 +43,7 @@
       "origin": "‘억지 텐션’에서 왔어요",
       "funnyWrong": ["억 단위로 버는 텐트"],
       "sources": ["https://www.example.com/words/eok-ten", "https://example.org/dictionary?q=eok-ten"],
+      "variants": ["억텐렁"],
       "addedAt": "2026-05-14"
     },
     {
@@ -50,6 +54,7 @@
       "origin": "‘갓(God)’과 ‘인생’을 합친 말",
       "funnyWrong": ["갓 태어난 생선"],
       "sources": ["https://www.example.com/words/god-saeng", "https://example.org/dictionary?q=god-saeng"],
+      "variants": ["갓생렁"],
       "addedAt": "2026-11-20"
     },
     {
@@ -60,6 +65,7 @@
       "origin": "‘점심 메뉴 추천’의 줄임말",
       "funnyWrong": ["점점 메워지는 추억"],
       "sources": ["https://www.example.com/words/jeom-me-chu", "https://example.org/dictionary?q=jeom-me-chu"],
+      "variants": ["점메추렁"],
       "addedAt": "2026-11-21"
     },
     {
@@ -70,6 +76,7 @@
       "origin": "‘저녁 메뉴 추천’의 줄임말",
       "funnyWrong": ["저 멀리 메아리 추적"],
       "sources": ["https://www.example.com/words/jeo-me-chu", "https://example.org/dictionary?q=jeo-me-chu"],
+      "variants": ["저메추렁"],
       "addedAt": "2026-04-08"
     },
     {
@@ -80,6 +87,7 @@
       "origin": "경기 뒤 인터뷰 한마디가 줄임말로 퍼졌어요",
       "funnyWrong": ["중간에 꺾어 먹는 마카롱"],
       "sources": ["https://www.example.com/words/jung-kkeok-ma", "https://example.org/dictionary?q=jung-kkeok-ma"],
+      "variants": ["중꺾마렁"],
       "addedAt": "2026-01-19"
     },
     {
@@ -90,6 +98,7 @@
       "origin": "‘킹(King)’과 ‘열받다’를 합친 말",
       "funnyWrong": ["왕에게 상을 받다"],
       "sources": ["https://www.example.com/words/king-bat-da", "https://example.org/dictionary?q=king-bat-da"],
+      "variants": ["킹받다렁"],
       "addedAt": "2026-06-30"
     },
     {
@@ -100,6 +109,7 @@
       "origin": "‘오늘 운동 완료’의 줄임말",
       "funnyWrong": ["오늘 운세 완벽"],
       "sources": ["https://www.example.com/words/o-un-wan", "https://example.org/dictionary?q=o-un-wan"],
+      "variants": ["오운완렁"],
       "addedAt": "2026-11-18"
     },
     {
@@ -110,6 +120,7 @@
       "origin": "‘스스로 불러온 재앙’의 줄임말",
       "funnyWrong": ["스프를 불에 올린 재료"],
       "sources": ["https://www.example.com/words/seu-bul-jae", "https://example.org/dictionary?q=seu-bul-jae"],
+      "variants": ["스불재렁"],
       "addedAt": "2026-07-25"
     },
     {
@@ -120,6 +131,7 @@
       "origin": "‘완전 내 스타일’의 줄임말",
       "funnyWrong": ["완두콩 내놓는 스님"],
       "sources": ["https://www.example.com/words/wan-nae-seu", "https://example.org/dictionary?q=wan-nae-seu"],
+      "variants": ["완내스렁"],
       "addedAt": "2026-08-03"
     }
   ]
