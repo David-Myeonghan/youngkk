@@ -8,7 +8,7 @@ test("루트는 퀴즈 없이 앱 소개 · 스토어 안내 · 처리방침 · 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: "모래" })).toBeVisible();
   await expect(page.getByText("요즘 말 퀴즈는 앱에서 풀어요.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "App Store에서 받기" })).toHaveAttribute("href", "https://apps.apple.com/app/id6842565038");
+  await expect(page.getByRole("link", { name: "App Store에서 받기" })).toHaveAttribute("href", "https://apps.apple.com/kr/app/id6842565038");
   await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute("content", "app-id=6842565038");
   await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toHaveAttribute("href", "/privacy/");
   await expect(page.getByRole("link", { name: "문의" })).toHaveAttribute("href", "/support");
