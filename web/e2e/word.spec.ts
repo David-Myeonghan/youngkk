@@ -72,6 +72,7 @@ test("게시한 단어는 200 이고 단어 · 뜻 · 예문 전부 · 유래 ·
   expect(await meta('meta[property="og:description"]')).toBe(published.meaning);
   expect(await meta('meta[property="og:url"]')).toBe(pageUrl(published));
   expect(await meta('meta[property="og:type"]')).toBe("article");
+  expect(await meta('meta[name="apple-itunes-app"]')).toBe("app-id=6842565038");
   expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toBe(pageUrl(published));
 
   // 퀴즈로 가는 길이 없다(앱 안 웹뷰에서 웹 퀴즈로 새지 않게).

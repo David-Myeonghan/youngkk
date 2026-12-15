@@ -16,7 +16,6 @@ describe("landing — 웹 루트의 앱 소개", () => {
 
   it("앱이 스토어에 나와 App Store 링크를 건다", () => {
     expect(APP_STORE.live).toBe(true);
-    expect(APP_STORE.url).toBe(`https://apps.apple.com/app/id${APP_STORE.id}`);
     expect(landing(undefined).store).toEqual({ href: "https://apps.apple.com/app/id6842565038", text: "App Store에서 받기" });
   });
 
