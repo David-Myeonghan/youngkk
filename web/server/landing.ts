@@ -1,11 +1,15 @@
 // 웹 루트(/)의 글. 퀴즈는 앱에서만 풀고, 웹 루트는 앱을 소개한다(2026-12-08).
 import { ROUND_SIZE } from "../../quiz-core/round";
 
+const APP_STORE_ID = "6842565038";
+
 /**
- * App Store 의 앱 주소. 앱이 스토어에 나오기 전에는 live 가 false 라 링크를 걸지 않는다(걸면 없는 페이지로 간다).
- * 출시 뒤 true 로 바꾼다. 아이디는 app/eas.json 의 ascAppId 와 같다.
+ * App Store 의 앱. live 가 false 면 링크와 Safari 스마트 앱 배너를 걸지 않는다(스토어에 없는 앱이면 없는 페이지로 간다).
+ * 1.0.0 이 2026-12-14 한국 App Store 에 나와 true 다. 앱을 스토어에서 내리면 false 로 되돌린다.
+ * 아이디는 app/eas.json 의 ascAppId 와 같다. 판매 국가가 한국뿐이라 주소에 /kr/ 을 넣는다: 지역 없는 주소는 404 였고(2026-12-16),
+ * App Store 조회(itunes lookup)의 trackViewUrl 도 /kr/ 주소다.
  */
-export const APP_STORE = { url: "https://apps.apple.com/app/id6842565038", live: false } as const;
+export const APP_STORE = { id: APP_STORE_ID, url: `https://apps.apple.com/kr/app/id${APP_STORE_ID}`, live: true } as const;
 
 /** 소개 페이지의 본문 한 줄. 배포 확인(web/smoke)이 루트가 이 페이지인지 이 글로 본다. */
 export const LANDING_MARK = "요즘 말 퀴즈는 앱에서 풀어요.";

@@ -21,7 +21,7 @@
 | 키워드 | 아래 | 100바이트 | 제안 |
 | 카테고리 | 교육(Education). 2순위 없음 | | 정함(2026-12-02) |
 | 지원 URL | `https://mwonmal.mydav.dev/support/`(제안) | 필수. 실제 연락처로 이어져야 한다 | 이 페이지는 2026-12-02에 200이고 `support@mydav.dev`를 보인다(`tools/support/contact.ts`). 2026-12-11에 본 것: 도메인의 Email Routing이 켜져 있고, `support@` · `privacy@` 두 주소를 확인된 받을 곳으로 전달하는 규칙이 켜져 있다. 메일 서버는 두 주소를 받고 없는 주소는 거절한다. 보통 메일함에서 보낸 메일이 실제로 닿는 것은 아직 보지 못했다(이 맥에서 바로 보낸 시험 메일은 발신 인증이 없어 거절됐다. 전달 기록은 0건이다) |
-| 마케팅 URL | `https://mydav.dev/` | 선택 | 2026-12-10에 넣었다. 그 주소는 앱 소개 `https://mwonmal.mydav.dev/`로 넘긴다 |
+| 마케팅 URL | `https://mydav.dev/` | 선택 | 2026-12-10에 넣었다. 그 주소는 2026-12-10부터 같은 도메인의 블로그다(앱 소개로 넘기지 않는다). AdMob은 iOS에서 이 칸을 개발자 웹사이트로 보고 그 루트의 `app-ads.txt`를 읽는다(AdMob 도움말 9363762). `https://mydav.dev/app-ads.txt`가 있다(2026-12-16) |
 | 개인정보 처리방침 URL | `https://mwonmal.mydav.dev/privacy/` | 필수 | 페이지는 이 저장소의 `web/public/privacy/index.html` |
 | 저작권 | `2026 <이름>` | 필수 | 2026-12-11에 넣었다. 이름은 계정 주인의 이름이고 이 저장소에 적지 않는다 |
 
