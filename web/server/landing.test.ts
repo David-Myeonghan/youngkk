@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_STORE, landing } from "./landing";
+import { APP_STORE, STORE_LINK, landing } from "./landing";
 
 describe("landing — 웹 루트의 앱 소개", () => {
   it("퀴즈 없이 앱 소개 · 처리방침 · 문의 링크", () => {
@@ -16,7 +16,9 @@ describe("landing — 웹 루트의 앱 소개", () => {
 
   it("앱이 스토어에 나와 App Store 링크를 건다", () => {
     expect(APP_STORE.live).toBe(true);
-    expect(landing(undefined).store).toEqual({ href: "https://apps.apple.com/kr/app/id6842565038", text: "App Store에서 받기" });
+    expect(STORE_LINK).toEqual({ href: "https://apps.apple.com/kr/app/id6842565038", text: "App Store에서 받기" });
+    // 소개 페이지와 단어 페이지가 같은 줄을 쓴다
+    expect(landing(undefined).store).toBe(STORE_LINK);
   });
 
   it("결과 공유 링크(?r=0~10)로 오면 친구 점수 한 줄", () => {

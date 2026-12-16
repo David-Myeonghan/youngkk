@@ -11,6 +11,14 @@ const APP_STORE_ID = "6842565038";
  */
 export const APP_STORE = { id: APP_STORE_ID, url: `https://apps.apple.com/kr/app/id${APP_STORE_ID}`, live: true } as const;
 
+/**
+ * 스토어 안내 한 줄. 소개 페이지(/)와 단어 페이지(/w/<id>) · 그 404 가 같이 쓴다.
+ * 앱이 스토어에 나오기 전(live false)에는 href 가 null 이고 글만 보인다.
+ */
+export const STORE_LINK: { href: string | null; text: string } = APP_STORE.live
+  ? { href: APP_STORE.url, text: "App Store에서 받기" }
+  : { href: null, text: "곧 App Store에 나와요." };
+
 /** 소개 페이지의 본문 한 줄. 배포 확인(web/smoke)이 루트가 이 페이지인지 이 글로 본다. */
 export const LANDING_MARK = "요즘 말 퀴즈는 앱에서 풀어요.";
 
@@ -40,7 +48,7 @@ export function landing(r: string | string[] | undefined): Landing {
     lead: "요즘 말, 얼마나 알아요?",
     body: LANDING_MARK,
     friend: score === null ? null : `친구가 ${ROUND_SIZE}문제 중 ${score}개 맞혔어요. 나는 몇 개 알까요?`,
-    store: APP_STORE.live ? { href: APP_STORE.url, text: "App Store에서 받기" } : { href: null, text: "곧 App Store에 나와요." },
+    store: STORE_LINK,
     links: [
       { href: "/privacy/", text: "개인정보 처리방침" },
       { href: "/support", text: "문의" },
