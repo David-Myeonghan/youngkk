@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { loadPublicWord, wordPageUrl, type WordPageWord } from "../../../server/word-page";
 import * as t from "../../textPage.css";
 import { ShareButton } from "./ShareButton";
+import { StoreLine } from "./StoreLine";
 import * as s from "./word.css";
 
 // 요청마다 DB 에서 읽는다. 앞에서 Worker 의 가장자리 캐시(web/server/edge-cache.ts)가 1분씩 담아 둔다.
@@ -74,6 +75,7 @@ export default async function WordPage(props: PageProps<"/w/[id]">) {
         </ul>
       </section>
       <ShareButton data={{ title: word.word, text: `${word.word}: ${word.meaning}`, url }} />
+      <StoreLine />
     </main>
   );
 }

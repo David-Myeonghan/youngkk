@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { landing } from "../server/landing";
+import { StoreLink } from "./StoreLink";
 import * as t from "./textPage.css";
 
 // 웹 루트는 앱 소개만 보인다. 퀴즈는 앱에서만 푼다(2026-12-08). 글은 server/landing.ts 에 있다.
@@ -18,7 +19,9 @@ export default async function Page(props: PageProps<"/">) {
         </p>
       )}
       <p className={t.section}>{page.body}</p>
-      <p className={t.section}>{page.store.href === null ? page.store.text : <a href={page.store.href}>{page.store.text}</a>}</p>
+      <p className={t.section}>
+        <StoreLink store={page.store} />
+      </p>
       <ul className={`${t.section} ${t.list}`}>
         {page.links.map((link) => (
           <li key={link.href}>

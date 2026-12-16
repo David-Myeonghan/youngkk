@@ -73,6 +73,8 @@ test("게시한 단어는 200 이고 단어 · 뜻 · 예문 전부 · 유래 ·
   expect(await meta('meta[property="og:url"]')).toBe(pageUrl(published));
   expect(await meta('meta[property="og:type"]')).toBe("article");
   expect(await meta('meta[name="apple-itunes-app"]')).toBe("app-id=6842565038");
+  // 카카오톡 · 인스타 안 브라우저는 스마트 앱 배너를 띄우지 않아서 글 링크도 둔다
+  await expect(page.getByTestId("store-line").getByRole("link", { name: "App Store에서 받기" })).toHaveAttribute("href", "https://apps.apple.com/kr/app/id6842565038");
   expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toBe(pageUrl(published));
 
   // 퀴즈로 가는 길이 없다(앱 안 웹뷰에서 웹 퀴즈로 새지 않게).
@@ -105,12 +107,13 @@ test("단어 페이지 HTML 은 User-Agent 에 따라 달라지지 않는다(가
   expect(await bot.text()).toBe(await browser.text());
 });
 
-test("초안 · 내린 단어 · 없는 아이디 · 아이디 모양이 아닌 주소는 404 이고, 퀴즈로 가는 링크가 없다", async ({ page }) => {
+test("초안 · 내린 단어 · 없는 아이디 · 아이디 모양이 아닌 주소는 404 이고, 퀴즈로 가는 링크 없이 앱 받기 링크만 있다", async ({ page }) => {
   for (const path of [`/w/${draft.id}`, `/w/${retired.id}`, `/w/e2e-nope-${tag}`, "/w/Not_An_Id"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("찾는 말이 없어요");
     await expect(page.locator('a[href="/"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "App Store에서 받기" }), path).toHaveAttribute("href", "https://apps.apple.com/kr/app/id6842565038");
   }
 });
 
