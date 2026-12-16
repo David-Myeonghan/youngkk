@@ -1,5 +1,5 @@
 import { STORE_LINK } from "../../../server/landing";
-import * as t from "../../textPage.css";
+import * as s from "./StoreLine.css";
 
 /**
  * 단어 페이지 · 그 404 맨 아래의 앱 안내. 공유받은 링크는 카카오톡 · 인스타 안 브라우저로 많이 열리는데,
@@ -8,9 +8,11 @@ import * as t from "../../textPage.css";
  */
 export function StoreLine() {
   return (
-    <p className={t.section} data-testid="store-line">
-      요즘 말 퀴즈 앱 「모래」{" "}
-      {STORE_LINK.href === null ? STORE_LINK.text : <a href={STORE_LINK.href}>{STORE_LINK.text}</a>}
-    </p>
+    <div className={s.storeLine} data-testid="store-line">
+      <p>
+        요즘 말 퀴즈 앱 「모래」{" "}
+        {STORE_LINK.href === null ? STORE_LINK.text : <a href={STORE_LINK.href}>{STORE_LINK.text}</a>}
+      </p>
+    </div>
   );
 }
