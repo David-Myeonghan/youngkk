@@ -11,11 +11,8 @@ const APP_STORE_ID = "6842565038";
  */
 export const APP_STORE = { id: APP_STORE_ID, url: `https://apps.apple.com/kr/app/id${APP_STORE_ID}`, live: true } as const;
 
-/**
- * 스토어 안내 한 줄. 소개 페이지(/)와 단어 페이지(/w/<id>) · 그 404 가 같이 쓴다.
- * 앱이 스토어에 나오기 전(live false)에는 href 가 null 이고 글만 보인다.
- */
-export const STORE_LINK: { href: string | null; text: string } = APP_STORE.live
+/** 스토어 안내 한 줄(모양 · null 의 뜻은 Landing.store). 소개 페이지(/)와 단어 페이지(/w/<id>) · 그 404 가 같이 쓴다. */
+export const STORE_LINK: Landing["store"] = APP_STORE.live
   ? { href: APP_STORE.url, text: "App Store에서 받기" }
   : { href: null, text: "곧 App Store에 나와요." };
 
@@ -28,7 +25,7 @@ export interface Landing {
   body: string;
   /** 결과 공유 링크(?r=<점수>)로 왔을 때 친구 점수 한 줄. 아니면 null. */
   friend: string | null;
-  /** 스토어 안내. 앱이 스토어에 나오기 전에는 href 가 null 이다. */
+  /** 스토어 안내. 앱이 스토어에 나오기 전(APP_STORE.live false)에는 href 가 null 이고 글만 보인다. */
   store: { href: string | null; text: string };
   links: { href: string; text: string }[];
 }
