@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Question } from "../quiz-core/question";
 import type { Word } from "../quiz-core/types";
 import type { Progress } from "../quiz-state/progress";
-import { answeredProps, roundStartProps } from "./props";
+import { answeredProps, armProps, roundStartProps } from "./props";
 
 // 판은 2026-03-10 KST 정오에 시작했다. 새 말은 그날로부터 7일 안에 더한 말이다.
 const STARTED = Date.UTC(2026, 2, 10, 3);
@@ -52,5 +52,16 @@ describe("question_answered 속성", () => {
       isNew: false,
       funny: false,
     });
+  });
+});
+
+describe("armProps", () => {
+  const base: Progress = { roundId: "r", wordIds: ["a"], answers: [], startedAt: STARTED };
+  it("실험 칸이 없으면 빈 값", () => {
+    expect(armProps(base)).toEqual({});
+  });
+  it("실험 칸이 있으면 이름과 변형, 강제면 forced: true", () => {
+    expect(armProps({ ...base, arm: { exp: "funny-wrong-1", variant: "off" } })).toEqual({ exp: "funny-wrong-1", variant: "off" });
+    expect(armProps({ ...base, arm: { exp: "funny-wrong-1", variant: "on", forced: true } })).toEqual({ exp: "funny-wrong-1", variant: "on", forced: true });
   });
 });

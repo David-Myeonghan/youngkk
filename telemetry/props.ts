@@ -1,7 +1,7 @@
 import type { Question } from "../quiz-core/question";
 import { isNew } from "../quiz-core/round";
 import type { Word } from "../quiz-core/types";
-import type { Progress } from "../quiz-state/progress";
+import type { Progress, RoundArm } from "../quiz-state/progress";
 import { roundDay } from "../quiz-state/session";
 
 // 웹과 앱이 같은 이벤트를 같은 속성으로 보내야 서버 통계에서 둘을 나란히 볼 수 있다. 그래서 속성 모양은 여기 한 곳에서만 만든다.
@@ -31,4 +31,9 @@ export function answeredProps({ progress, index, question, word, correct }: Answ
     isNew: isNew(word, roundDay(progress)),
     funny: question.hasFunnyWrong,
   };
+}
+
+/** 판이 든 실험 칸을 이벤트 속성으로. 실험 중에 만든 판이 아니면 빈 값. 테스트 도구로 고른 기기는 forced: true(서버 통계에서 빠진다). */
+export function armProps(progress: Progress): RoundArm | Record<string, never> {
+  return progress.arm ?? {};
 }

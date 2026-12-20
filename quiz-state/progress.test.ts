@@ -36,6 +36,23 @@ function sample(overrides: Partial<Progress> = {}): Progress {
   };
 }
 
+describe("progress — 판의 웃긴 오답 · 실험 칸", () => {
+  it("funnyWrong · arm 을 같이 저장하고 그대로 읽는다", () => {
+    const store = memory();
+    const p = sample({ funnyWrong: false, arm: { exp: "funny-wrong-2", variant: "off", forced: true } });
+    saveProgress(store, p);
+    expect(loadProgress(store, T0)).toEqual(p);
+  });
+
+  it("옛 판(두 칸 없음)은 칸 없이 읽힌다", () => {
+    const store = memory();
+    saveProgress(store, sample());
+    const loaded = loadProgress(store, T0);
+    expect(loaded).toEqual(sample());
+    expect(loaded && "funnyWrong" in loaded).toBe(false);
+  });
+});
+
 describe("progress — 저장과 읽기", () => {
   it("저장 → 읽기 왕복", () => {
     const store = memory();
@@ -84,6 +101,11 @@ describe("progress — 저장과 읽기", () => {
     ["answer.wordId 순서 불일치", { ...sample(), answers: [{ wordId: "b", choice: 0, correct: true }] }],
     ["startedAt 문자열", { ...sample(), startedAt: "now" }],
     ["startedAt NaN 대신 null", { ...sample(), startedAt: null }],
+    ["funnyWrong 문자열", { ...sample(), funnyWrong: "yes" }],
+    ["arm 이 글", { ...sample(), arm: "funny-wrong-1" }],
+    ["arm.exp 없음", { ...sample(), arm: { variant: "on" } }],
+    ["arm.variant 에 @", { ...sample(), arm: { exp: "funny-wrong-1", variant: "a@b" } }],
+    ["arm.forced 가 false", { ...sample(), arm: { exp: "funny-wrong-1", variant: "on", forced: false } }],
     [
       "answers 가 wordIds 보다 길다",
       {

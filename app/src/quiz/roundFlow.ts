@@ -3,13 +3,16 @@ import { score } from "../../../quiz-core/score";
 import type { Word } from "../../../quiz-core/types";
 import { isRoundCompleted, markRoundCompleted } from "../../../quiz-state/completed";
 import { newRoundId } from "../../../quiz-state/ids";
-import { clearProgress, loadProgress, saveProgress, type KeyValue, type Progress } from "../../../quiz-state/progress";
+import { clearProgress, loadProgress, saveProgress, type KeyValue, type Progress, type RoundChoice } from "../../../quiz-state/progress";
 import { answer, isFinished, questionAt, startRound, startRoundFrom } from "../../../quiz-state/session";
 import { localDate } from "../../../quiz-state/today";
 import { loadHistory, recordAnswer, recordRoundDone, solvedAt } from "../history/history";
 
-/** 앱에는 실험 배정이 없어서 웃긴 오답을 늘 켠다. 문제를 만드는 곳은 모두 questionFor 를 거친다. */
-export const FUNNY_WRONG = true;
+/** flag 를 모를 때의 판: 웃긴 오답을 섞고 실험 칸이 없다(모두 A). */
+export const DEFAULT_CHOICE: RoundChoice = { funnyWrong: true };
+
+const withChoice = (progress: Progress, choice: RoundChoice): Progress =>
+  choice.arm === undefined ? { ...progress, funnyWrong: choice.funnyWrong } : { ...progress, funnyWrong: choice.funnyWrong, arm: choice.arm };
 
 /**
  * 홈에서 본 저장된 판. resume 은 덜 푼 판, result 는 다 풀었지만 결과 화면을 아직 못 본 판
@@ -19,20 +22,23 @@ export type RoundState = { kind: "none" } | { kind: "resume"; progress: Progress
 
 export type ResumeCheck = RoundState | { kind: "words-changed" };
 
-/** 새 판. 마지막에 맞힌 단어는 빼고 틀린 단어 · 안 푼 단어에서 고른다(모자라면 오래전에 맞힌 것부터 채운다). */
-export function beginRound(store: KeyValue, words: Word[], now: number): Progress {
-  const progress = startRound(words, {
+/**
+ * 새 판. 마지막에 맞힌 단어는 빼고 틀린 단어 · 안 푼 단어에서 고른다(모자라면 오래전에 맞힌 것부터 채운다).
+ * choice(웃긴 오답 · 실험 칸)는 판에 같이 저장한다 — 판 도중에 flag 가 바뀌어도 이 판의 보기는 그대로다.
+ */
+export function beginRound(store: KeyValue, words: Word[], now: number, choice: RoundChoice = DEFAULT_CHOICE): Progress {
+  const progress = withChoice(startRound(words, {
     today: localDate(new Date(now)),
     roundId: newRoundId(),
     now,
     solvedAt: solvedAt(loadHistory(store)),
-  });
+  }), choice);
   saveProgress(store, progress);
   return progress;
 }
 
-export function beginReview(store: KeyValue, wordIds: string[], now: number): Progress {
-  const progress = startRoundFrom(wordIds, { roundId: newRoundId(), now });
+export function beginReview(store: KeyValue, wordIds: string[], now: number, choice: RoundChoice = DEFAULT_CHOICE): Progress {
+  const progress = withChoice(startRoundFrom(wordIds, { roundId: newRoundId(), now }), choice);
   saveProgress(store, progress);
   return progress;
 }
@@ -60,8 +66,9 @@ export function checkResume(store: KeyValue, words: Word[], now: number): Resume
   return roundState(store, progress);
 }
 
+/** 문제를 만드는 곳은 모두 여기를 거친다. 웃긴 오답은 판에 적힌 값을 따르고, 옛 판(값 없음)은 섞는다. */
 export function questionFor(progress: Progress, words: Word[], index: number): Question | null {
-  return questionAt(progress, words, index, { funnyWrong: FUNNY_WRONG });
+  return questionAt(progress, words, index, { funnyWrong: progress.funnyWrong ?? DEFAULT_CHOICE.funnyWrong });
 }
 
 /**

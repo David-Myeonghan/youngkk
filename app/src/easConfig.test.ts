@@ -7,6 +7,7 @@ import { PLACEHOLDER_IDENTIFIER, isValidIdentifier } from "./releaseCheck";
 const STORE_IDENTIFIER = "dev.mydav.mwonmal";
 
 interface Profile {
+  extends?: string;
   distribution?: string;
   developmentClient?: boolean;
   autoIncrement?: boolean;
@@ -15,15 +16,23 @@ interface Profile {
 interface Eas {
   cli: { version: string; appVersionSource: string };
   build: Record<string, Profile>;
-  submit: { production: { ios?: { ascAppId?: string } } };
+  submit: Record<"production" | "testflight", { ios?: { ascAppId?: string } } | undefined> & { production: { ios?: { ascAppId?: string } } };
 }
 
 const eas = JSON.parse(readFileSync(join(import.meta.dirname, "..", "eas.json"), "utf8")) as Eas;
-const ALLOWED_ENV = ["APP_PROFILE", "APP_IDENTIFIER", "EXPO_PUBLIC_WEB_URL", "EAS_PROJECT_ID", "ADMOB_IOS_APP_ID", "ADMOB_ANDROID_APP_ID", "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID", "EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID"];
+const ALLOWED_ENV = ["APP_PROFILE", "APP_IDENTIFIER", "EXPO_PUBLIC_WEB_URL", "EAS_PROJECT_ID", "ADMOB_IOS_APP_ID", "ADMOB_ANDROID_APP_ID", "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID", "EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID", "EXPO_PUBLIC_DEV_TOOLS"];
 
 describe("eas.json 모양", () => {
-  it("프로필 셋이 있다", () => {
-    expect(Object.keys(eas.build).sort()).toEqual(["development", "preview", "production"]);
+  it("프로필 넷이 있다", () => {
+    expect(Object.keys(eas.build).sort()).toEqual(["development", "preview", "production", "testflight"]);
+  });
+
+  it("testflight 는 production 과 같은 스토어 빌드에 테스트 도구 깃발만 더한다 (심사 · 판매는 production 으로 낸다)", () => {
+    const testflight = eas.build.testflight;
+    expect(testflight.extends).toBe("production");
+    expect(testflight.env).toEqual({ ...eas.build.production.env, APP_PROFILE: "testflight", EXPO_PUBLIC_DEV_TOOLS: "testflight" });
+    expect(eas.build.production.env?.EXPO_PUBLIC_DEV_TOOLS).toBeUndefined();
+    expect(eas.submit.testflight?.ios?.ascAppId).toBe(eas.submit.production.ios?.ascAppId);
   });
 
   it("production 은 스토어용이다 (internal 로 바꾸면 빨개진다)", () => {

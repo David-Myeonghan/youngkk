@@ -1,0 +1,50 @@
+# 테스트 도구로 웃긴 오답을 강제해 두 화면을 다 본다: 「끔」이면 첫 문제 보기에 웃긴 오답이 없고(choices-plain),
+# 「켬」이면 있다(choices-funny). 테스트 도구는 개발 빌드, 또는 EXPO_PUBLIC_DEV_TOOLS=testflight 로 만든 빌드가 sandbox(시뮬레이터 · TestFlight)에 깔렸을 때만 보인다.
+# 시뮬레이터에 그렇게 만든 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/funny-wrong.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+# 꾸러미 단어마다 웃긴 오답이 있어야 「켬」 쪽이 choices-funny 가 된다(스토어 꾸러미 100개는 모두 있다).
+appId: app.example.youngkk
+---
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+# 끔으로 강제 → 한 판 → 첫 문제에 웃긴 오답이 없다
+- tapOn:
+    id: "home-settings"
+- assertVisible: "테스트 도구"
+- tapOn:
+    id: "devtools-funny-off"
+- assertVisible:
+    id: "devtools-status"
+    text: "서버: .*"
+- tapOn:
+    id: "screen-back"
+- tapOn:
+    id: "home-start"
+- assertVisible:
+    id: "choices-plain"
+- assertNotVisible:
+    id: "choices-funny"
+# 판을 닫으면 홈은 「이어 풀기」가 되어 같은 판(끔)으로 돌아간다. 그래서 앱을 지우고 다시 깔아(clearState) 켬으로 새 판을 본다.
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+- tapOn:
+    id: "home-settings"
+- tapOn:
+    id: "devtools-funny-on"
+- tapOn:
+    id: "screen-back"
+- tapOn:
+    id: "home-start"
+- assertVisible:
+    id: "choices-funny"
+- assertNotVisible:
+    id: "choices-plain"

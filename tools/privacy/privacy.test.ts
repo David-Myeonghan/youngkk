@@ -13,7 +13,7 @@ import { renderHtml, renderMarkdown } from "./render";
 
 const root = join(import.meta.dirname, "..", "..");
 const read = (...path: string[]) => readFileSync(join(root, ...path), "utf8");
-const storageKeysIn = (src: string): string[] => [...src.matchAll(/["'`](yk\.[a-z0-9-]+(?:\.[a-z0-9-]+)*)["'`]/g)].map((m) => m[1]);
+const storageKeysIn = (src: string): string[] => [...src.matchAll(/["'`](yk\.[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)["'`]/g)].map((m) => m[1]);
 const textOf = (doc: ReturnType<typeof policy>) =>
   doc.sections.flatMap((s) => [s.title, ...s.blocks.flatMap((b) => ("p" in b ? [b.p] : b.ul))]).join("\n");
 
@@ -71,20 +71,27 @@ describe("방침이 코드와 맞는다", () => {
       .split("\n")
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
     const inCode = new Set(files.flatMap((f) => storageKeysIn(read(f))));
-    const inPolicy = new Set(text.match(/yk\.[a-z0-9-]+(?:\.[a-z0-9-]+)*/g) ?? []);
+    const inPolicy = new Set(text.match(/yk\.[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*/g) ?? []);
     expect([...inCode].sort()).toEqual([
       "yk.anon.v1",
       "yk.completed.v1",
       "yk.consent.usage-granted-at.v1",
       "yk.consent.usage.v1",
+      "yk.devtools.funny-wrong.v1",
       "yk.events.v1",
+      "yk.flags.v1",
       "yk.history.v1",
+      "yk.install.v1",
       "yk.progress.v1",
       "yk.words.v1",
     ]);
     // 2026-12-08 에 내린 웹 퀴즈가 브라우저에 남겼을 수 있는 키. 코드에는 없고 방침에만 「남아 있을 수 있다」로 적는다.
     const legacyWebOnly = ["yk.round-flags.v1"];
     expect([...inPolicy].sort()).toEqual([...inCode, ...legacyWebOnly].sort());
+  });
+
+  it("키 찾기는 대문자가 든 키도 잡는다 (camelCase 키가 검사를 빠져나가지 않게)", () => {
+    expect(storageKeysIn('const K = "yk.devtools.funnyWrong.v1";')).toEqual(["yk.devtools.funnyWrong.v1"]);
   });
 
   it("키 찾기는 -, 숫자가 든 키도 잡는다", () => {

@@ -33,7 +33,7 @@ React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 ·
 틀린 단어 다시 풀기는 지금 단어 목록에 있는, 마지막에 틀린 단어로 판을 만든다(`beginReview`. 열 개가 넘으면 그중 열 개). 판이 열 문제보다 작아도 위쪽 「n / N」, 진행 막대, 결과의 점수와 등급 문구(맞힌 비율)는 판 크기를 따른다. 풀던 판이 있어도 묻지 않고 새 판으로 바꾼다(「새로 시작」과 같다).
 
 문제와 단어 카드는 서로를 바꿔(replace) 가며 탭 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 단어장 탭에서 시작한 판도 닫거나 「처음으로」를 누르면 퀴즈 탭의 홈이다(`src/navigation/actions.ts`의 `goHome`). 마지막 카드에서 닫거나 그때 앱이 꺼져도 홈의 「결과 보기」가 그 판의 결과로 보내고, 결과 화면에 들어갈 때 푼 판 수를 한 번 세고, 그때 판을 끝낸 날(기기 현지 날짜)과 최고 점수도 적는다(`finish`). 결과에서 밀면 판을 시작한 탭이다. 단어 상세 · 설정은 밀거나 「뒤로」를 누르면 연 화면으로 돌아간다. 출처를 연 브라우저에서 앱으로 돌아오면 그 화면 그대로다.
-웃긴 오답은 늘 켠다(앱에는 실험 배정이 없다). 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
+웃긴 오답은 서버의 기능 스위치 `funny-wrong`을 따른다. 앱은 켤 때와 앞으로 돌아올 때 `/api/flags`를 받아 보관하고, 판을 만들 때 보관한 값을 판에 적는다(바뀐 값은 다음 판부터, 이어 푸는 판은 처음 값 그대로). 받은 값이 없으면 모두 A(웃긴 오답 켬)다. 반반(split)이면 기기 안의 무작위 값(`yk.install.v1`, 서버로 보내지 않음)과 실험 이름으로 켬 · 끔을 고정해 나눈다. 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
 
 ## 시뮬레이터에서 돌려 보기 (Release 빌드)
 
@@ -80,6 +80,12 @@ maestro --device <시뮬레이터 UDID> test app/e2e/ads.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/reminder.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/reminder-denied.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/home.yaml
+```
+
+설정의 「테스트 도구」(웃긴 오답 자동 · 켬 · 끔)는 개발 빌드, 또는 `EXPO_PUBLIC_DEV_TOOLS=testflight`로 만든 빌드가 sandbox(TestFlight · Xcode로 깐 빌드 · 시뮬레이터)에 깔렸을 때만 보인다. 스토어에 내는 `production` 프로필에는 이 값이 없고, TestFlight로 돌려 볼 빌드는 `testflight` 프로필로 만든다. 고른 기기의 실험 이벤트에는 `forced: true`가 붙어 통계에서 빠진다. 이 흐름은 위 Release 빌드 명령의 `expo prebuild` · `xcodebuild` 앞에 `EXPO_PUBLIC_DEV_TOOLS=testflight`를 붙여 만든 앱으로 돌린다(2026-12-21 yk-agent에서 통과).
+
+```
+maestro --device <시뮬레이터 UDID> test app/e2e/funny-wrong.yaml
 ```
 
 ## 폰 · 시뮬레이터에서 돌려 보기
@@ -149,7 +155,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - `App.tsx` 켤 때 단어와 저장된 판을 읽고, 단어 뒤 받기를 걸고, 사용 기록과 화면 쌓기를 띄운다.
 - `src/navigation/RootNavigator.tsx` 아래 탭(퀴즈 · 단어장)과 그 위의 화면 쌓기(문제 · 단어 카드 · 결과 · 단어 상세 · 설정), 밀기 설정. `src/navigation/types.ts` 화면 이름과 인자. `src/navigation/actions.ts` 홈으로 가기(`goHome`)와 탭 화면에서 판을 여는 훅(`useRoundStarter`, 두 번 눌러도 판 하나). `src/navigation/QuizSession.tsx` 이번 실행의 단어 목록 · 풀던 판 · 홈 알림 한 줄을 화면들이 함께 본다.
 - `src/screens/` 화면 일곱(홈 · 문제 · 단어 카드 · 결과 · 단어장 · 단어 상세 · 설정). 그리기만 하고 판단은 아래 `src/quiz/` · `src/wordbook/` · `src/settings/`의 순수 함수에 맡긴다.
-- `src/quiz/roundFlow.ts` 한 판의 동작: `beginRound` · `beginReview`(판을 만들어 저장), `checkResume`(저장된 판이 이어 풀 판 · 결과를 못 본 판 · 없음인지, 단어가 사라진 판은 지운다) · `roundState`(메모리의 판으로 같은 판정), `questionFor`(웃긴 오답을 켠 문제), `pick`(답을 판과 단어 기록에 남긴다), `finish`(완주를 적고 처음 끝낸 판만 판 수를 센다. 점수는 `resultModel`이 계산한다).
+- `src/quiz/roundFlow.ts` 한 판의 동작: `beginRound` · `beginReview`(판을 만들어 저장), `checkResume`(저장된 판이 이어 풀 판 · 결과를 못 본 판 · 없음인지, 단어가 사라진 판은 지운다) · `roundState`(메모리의 판으로 같은 판정), `questionFor`(판에 적힌 웃긴 오답 여부를 따른 문제. 값이 없는 옛 판은 켬), `pick`(답을 판과 단어 기록에 남긴다), `finish`(완주를 적고 처음 끝낸 판만 판 수를 센다. 점수는 `resultModel`이 계산한다).
 - `src/quiz/homeModel.ts` · `questionModel.ts` · `resultModel.ts` 화면이 그릴 글과 상태(주 버튼 글, 홈의 오늘의 단어(`todayWord`) · 최근 푼 단어 · 내 기록 카드 글, 보기마다의 상태와 읽어 줄 글, 단어 카드의 다음 화면, 점수 · 공유 글 · 단어 목록, 단어 줄의 맞힘 · 틀림 표시 `markOf`). `src/quiz/wordContentModel.ts` 단어 화면의 출처 줄(`sourceLinks`: 주소와 사이트 이름)과 공유 내용(`wordShare`), 그 글(`WORD_COPY`). `src/quiz/shareCard.ts` 공유 카드에 실을 것(`resultCard`: 점수 · 등급 문구 · 사이트 이름, `wordCard`: 단어 · 뜻 · 첫 예문 · 사이트 이름)과 그림 크기(`CARD_IMAGE` 1080 x 1350, `captureSize`). `src/quiz/review.ts` 「틀린 단어 다시 풀기 (n)」과 그 단어들(`reviewEntry`. 홈 · 결과 · 단어장의 「다시 풀기」가 모두 이것을 쓴다).
 - `src/wordbook/model.ts` 단어장의 줄(`wordbookRows`: 풀어 본 단어만, 지금 목록에 있는 것만, 가나다순, 거르기 셋), 빈 이유(`emptyReason`), 글. `src/settings/model.ts` 설정의 글, 개인정보 처리방침 주소, 문의 메일 주소.
 - `src/ui/` 공용 조각: `tokens.ts`(간격 · 글자 크기 · 글자 크기 상한 · 색 훅), `Text`, `Bubble`, `Button`, `ChoiceButton`, `Segments`, `Screen`(안전 영역 · 위쪽 막대 · 오른쪽 위 자리 · 아래 버튼 자리. 몸통은 스크롤되는 내용 또는 스스로 스크롤되는 목록), `WordRow`(단어 한 줄, 결과 · 단어장 · 홈의 최근 푼 단어), `WordContent`(단어 · 뜻 · 예문 · 유래 · 출처 줄 · 「공유하기」, 단어 카드 · 단어 상세), `SegmentedControl`(단어장 거르기), `Marks`(톱니 · 탭 표시를 상자로 그린 것), `ShareCard`(공유 그림: `ResultCard` · `WordCard`와 같은 틀, 화면 밖에 두는 `Offscreen`), `faceMark.ts`(얼굴 표식의 숫자 `EYE` · `MOUTH`와 그것을 상자 셋으로 옮기는 `faceMark`. 아이콘 스크립트도 이 숫자를 쓴다).

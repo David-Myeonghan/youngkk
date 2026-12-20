@@ -3,7 +3,7 @@ import { View, type HostInstance } from "react-native";
 import type { Progress } from "../../../quiz-state/progress";
 import { score } from "../../../quiz-core/score";
 import { isFinished } from "../../../quiz-state/session";
-import { roundStartProps } from "../../../telemetry/props";
+import { armProps } from "../../../telemetry/props";
 import { WEB_ORIGIN } from "../config";
 import type { SharePieces } from "../share";
 import { captureCard, shareCard } from "../native/share";
@@ -24,6 +24,8 @@ import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
 import { useUsage } from "../usage/UsageContext";
 import { WordRow } from "../ui/WordRow";
+import { currentRoundChoice } from "../flags/roundChoice";
+import { trackRoundStart } from "../usage/roundStart";
 
 export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
   const session = useQuizSession();
@@ -43,7 +45,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
     }
     // 다시 불려도 finish 는 판마다 처음 한 번만 판 수를 센다. round_complete 도 그 처음 한 번에만 부른다.
     const { firstTime } = finish(store, progress, Date.now());
-    if (firstTime) trackRound(progress.startedAt, "round_complete", score(progress.answers));
+    if (firstTime) trackRound(progress.startedAt, "round_complete", { ...score(progress.answers), ...armProps(progress) });
   }, [progress, store, navigation, trackRound]);
 
   if (progress === null) return null;
@@ -60,14 +62,14 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
     trackRound(progress.startedAt, "share_click");
     // 카드 그림과 글을 함께 넘긴다. 그림을 못 만들면 글만 공유하고, 어느 길이든 끝나면 버튼이 다시 눌린다.
     void shareCard(captureCard(cardRef), content).then(({ completed }) => {
-      trackRound(progress.startedAt, "share_done", { via: "native", completed });
+      trackRound(progress.startedAt, "share_done", { via: "native", completed, ...armProps(progress) });
       setSharing(false);
     });
   };
 
   // 「한 판 더」 · 「틀린 단어 다시 풀기」: 결과 화면 자리에 새 판의 첫 문제가 온다(뒤로 밀어도 결과로 돌아오지 않는다).
   const replaceRound = (next: Progress) => {
-    trackRound(next.startedAt, "round_start", roundStartProps(next, words, false));
+    trackRoundStart(usage, next, words, false);
     session.setProgress(next);
     navigation.replace("Question", { index: 0 });
   };
@@ -99,14 +101,14 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
             testID="result-again"
             kind={share === null ? "primary" : "secondary"}
             label={RESULT_ACTIONS.again}
-            onPress={() => replaceRound(beginRound(store, words, Date.now()))}
+            onPress={() => replaceRound(beginRound(store, words, Date.now(), currentRoundChoice(store)))}
           />
           <Button testID="result-home" kind="secondary" label={RESULT_ACTIONS.home} onPress={() => goHome(navigation)} />
         </View>
 
         {review !== null && (
           <View style={{ marginTop: SPACE.sm }}>
-            <Button testID="result-review" kind="secondary" label={review.label} onPress={() => replaceRound(beginReview(store, review.wordIds, Date.now()))} />
+            <Button testID="result-review" kind="secondary" label={review.label} onPress={() => replaceRound(beginReview(store, review.wordIds, Date.now(), currentRoundChoice(store)))} />
           </View>
         )}
 

@@ -1,8 +1,10 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { match } from "ts-pattern";
 import { WEB_ORIGIN } from "./src/config";
+import { flagsUrlFor, refreshFlags } from "./src/flags/remoteFlags";
 import { QuizSessionProvider } from "./src/navigation/QuizSession";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { deviceStore } from "./src/native/storage";
@@ -31,6 +33,17 @@ export default function App() {
   // 새 단어는 첫 화면을 그린 뒤 뒤에서 받아 보관만 한다(다음 실행부터 쓴다). 실패는 조용히 지나간다.
   useEffect(() => {
     void refreshWords({ fetchFn: fetch, url: wordsUrlFor(WEB_ORIGIN), store: deviceStore, bundledCount: bundledWords.length });
+  }, []);
+
+  // 기능 스위치(웃긴 오답 실험 등)는 켤 때와 앞으로 돌아올 때 뒤에서 받아 보관만 한다. 판을 만들 때 보관한 값을 읽으니
+  // 바뀐 값은 다음 판부터 쓴다. 실패하면 보관한 값(없으면 모두 A)을 그대로 쓴다.
+  useEffect(() => {
+    const refresh = () => void refreshFlags({ fetchFn: fetch, url: flagsUrlFor(WEB_ORIGIN), store: deviceStore });
+    refresh();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => subscription.remove();
   }, []);
 
   return (
