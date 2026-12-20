@@ -185,6 +185,22 @@ export const checks: Check[] = [
     },
   },
   {
+    name: "flags",
+    writes: false,
+    async run(ctx) {
+      // 앱이 켤 때 읽는 기능 스위치. 표(0004_flags)가 없으면 500 이 난다.
+      const res = await get(ctx, "/api/flags", 200);
+      const body = (await res.json().catch(() => null)) as { version?: unknown; flags?: unknown } | null;
+      if (body?.version !== 1) fail(`GET /api/flags: version ${JSON.stringify(body?.version)} (기대 1)`);
+      const flags = body.flags;
+      if (typeof flags !== "object" || flags === null || Array.isArray(flags)) fail("GET /api/flags: flags 가 객체가 아님");
+      for (const [name, flag] of Object.entries(flags)) {
+        const state = (flag as { state?: unknown } | null)?.state;
+        if (state !== "all_a" && state !== "split" && state !== "all_b") fail(`GET /api/flags: ${name} 의 state ${JSON.stringify(state)}`);
+      }
+    },
+  },
+  {
     name: "words",
     writes: false,
     async run(ctx) {

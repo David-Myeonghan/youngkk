@@ -1,0 +1,17 @@
+{
+  "public": {
+    "all_a": { "version": 1, "flags": { "funny-wrong": { "state": "all_a" } } },
+    "split": { "version": 1, "flags": { "funny-wrong": { "state": "split", "experiment": "funny-wrong-1" } } },
+    "all_b": { "version": 1, "flags": { "funny-wrong": { "state": "all_b" } } }
+  },
+  "put": { "name": "funny-wrong", "state": "split", "by": "admin" },
+  "adminFlag": {
+    "name": "funny-wrong",
+    "a": "on",
+    "b": "off",
+    "note": "오답 보기에 웃긴 뜻을 섞는다",
+    "state": "split",
+    "experiment": "funny-wrong-1",
+    "run": 1
+  }
+}

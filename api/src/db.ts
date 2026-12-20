@@ -91,6 +91,7 @@ export const readStats = async (env: Env, from: string, to: string): Promise<Sta
        FROM events
        WHERE name = 'experiment_exposure' AND day BETWEEN ?1 AND ?2
          AND json_type(props, '$.exp') = 'text' AND json_type(props, '$.variant') = 'text'
+         AND json_type(props, '$.forced') IS NOT 'true'
      ) x
      GROUP BY x.id, x.variant ORDER BY x.id, x.variant`,
   ).bind(from, to);

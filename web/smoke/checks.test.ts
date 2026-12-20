@@ -51,7 +51,7 @@ describe("확인 목록", () => {
     const names = [...checks, ...adminChecks].map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
     expect(checks.map((c) => c.name)).toEqual([
-      "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats",
+      "health", "home", "config", "flags", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats",
       "word-missing", "support", "robots",
     ]);
     expect(adminChecks.map((c) => c.name)).toEqual(["word-put", "word-publish", "word-listed", "word-page", "word-duplicate", "word-retire"]);
@@ -237,7 +237,7 @@ describe("읽기만(실서버 확인)", () => {
     const { spy } = recording();
     const results = await runChecks(readOnly(spy));
     expect(results.map((r) => r.name)).toEqual([
-      "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "word-missing", "support", "robots",
+      "health", "home", "config", "flags", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "word-missing", "support", "robots",
     ]);
     expect(failed(results)).toEqual([]);
   });
