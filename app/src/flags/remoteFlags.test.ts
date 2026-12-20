@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
-import type { KeyValue } from "../../../quiz-state/progress";
+import contract from "../../../api/src/flags.contract.json";
+import { memoryStore as memory } from "../testing/memoryStore";
 import { FLAGS_KEY, flagsUrlFor, loadFlags, parseFlags, refreshFlags } from "./remoteFlags";
-
-const memory = (init: Record<string, string> = {}): KeyValue & { data: Map<string, string> } => {
-  const data = new Map(Object.entries(init));
-  return { data, get: (k) => data.get(k) ?? null, set: (k, v) => void data.set(k, v), remove: (k) => void data.delete(k) };
-};
 const answer = (body: string, status = 200): typeof fetch => (async () => new Response(body, { status })) as typeof fetch;
 
-// 서버 계약 예시(api/src/flags.contract.json)와 같은 모양.
-const SPLIT = { version: 1, flags: { "funny-wrong": { state: "split", experiment: "funny-wrong-1" } } };
+// 서버가 시험으로 지키는 계약 예시(api/src/flags.contract.json). 계약이 바뀌면 여기도 빨개진다.
+const SPLIT = contract.public.split;
 
 describe("parseFlags", () => {
+  it("서버 계약의 세 예시를 그대로 읽는다", () => {
+    expect(parseFlags(contract.public.all_a)).toEqual({ "funny-wrong": { state: "all_a" } });
+    expect(parseFlags(contract.public.split)).toEqual({ "funny-wrong": { state: "split", experiment: "funny-wrong-1" } });
+    expect(parseFlags(contract.public.all_b)).toEqual({ "funny-wrong": { state: "all_b" } });
+  });
+
   it("세 상태를 읽고 모르는 칸은 무시한다", () => {
     expect(parseFlags(SPLIT)).toEqual({ "funny-wrong": { state: "split", experiment: "funny-wrong-1" } });
     expect(parseFlags({ version: 1, flags: { a: { state: "all_a", extra: 1 }, b: { state: "all_b" } }, more: true })).toEqual({ a: { state: "all_a" }, b: { state: "all_b" } });

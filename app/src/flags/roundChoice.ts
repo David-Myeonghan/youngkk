@@ -1,8 +1,7 @@
 // 지금 기기에서 새 판의 웃긴 오답 · 실험 칸. 화면이 판을 만들 때(beginRound · beginReview) 넘긴다.
 import { randomUUID } from "expo-crypto";
-import type { KeyValue } from "../../../quiz-state/progress";
+import type { KeyValue, RoundChoice } from "../../../quiz-state/progress";
 import { devToolsOn } from "../devTools";
-import type { RoundChoice } from "../quiz/roundFlow";
 import { chooseFunnyWrong, installSeed, loadOverride } from "./funnyWrong";
 import { loadFlags } from "./remoteFlags";
 

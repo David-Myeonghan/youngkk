@@ -2,7 +2,7 @@
 // 반반일 때 변형은 「기기 안의 설치 값 + 실험 이름」 해시로 정한다. 설치 값은 서버로 보내지 않고,
 // 사용 기록의 익명 번호와 달리 동의를 끄고 켜도 바뀌지 않아 한 기기의 변형이 뒤집히지 않는다.
 import { assignVariant } from "../../../quiz-core/experiment";
-import type { KeyValue, RoundArm } from "../../../quiz-state/progress";
+import type { KeyValue, RoundChoice } from "../../../quiz-state/progress";
 import type { Flags } from "./remoteFlags";
 
 export const FUNNY_WRONG_FLAG = "funny-wrong";
@@ -14,8 +14,6 @@ export const OVERRIDE_KEY = "yk.devtools.funny-wrong.v1";
 
 /** 테스트 도구의 강제값. auto 면 flag 를 따른다. */
 export type FunnyOverride = "auto" | "on" | "off";
-
-export type RoundChoice = { funnyWrong: boolean; arm?: RoundArm };
 
 /** 기기의 설치 값. 처음 부를 때 만들고 보관한다. 저장이 막힌 기기는 이번 실행 동안만 같은 값이다. */
 export function installSeed(store: KeyValue, newId: () => string): string {

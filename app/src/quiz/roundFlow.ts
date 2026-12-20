@@ -3,13 +3,10 @@ import { score } from "../../../quiz-core/score";
 import type { Word } from "../../../quiz-core/types";
 import { isRoundCompleted, markRoundCompleted } from "../../../quiz-state/completed";
 import { newRoundId } from "../../../quiz-state/ids";
-import { clearProgress, loadProgress, saveProgress, type KeyValue, type Progress, type RoundArm } from "../../../quiz-state/progress";
+import { clearProgress, loadProgress, saveProgress, type KeyValue, type Progress, type RoundChoice } from "../../../quiz-state/progress";
 import { answer, isFinished, questionAt, startRound, startRoundFrom } from "../../../quiz-state/session";
 import { localDate } from "../../../quiz-state/today";
 import { loadHistory, recordAnswer, recordRoundDone, solvedAt } from "../history/history";
-
-/** 판을 만들 때 정하는 웃긴 오답 여부와 실험 칸(app/src/flags/funnyWrong.ts 의 chooseFunnyWrong). */
-export type RoundChoice = { funnyWrong: boolean; arm?: RoundArm };
 
 /** flag 를 모를 때의 판: 웃긴 오답을 섞고 실험 칸이 없다(모두 A). */
 export const DEFAULT_CHOICE: RoundChoice = { funnyWrong: true };

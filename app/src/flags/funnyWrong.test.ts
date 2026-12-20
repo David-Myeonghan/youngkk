@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { KeyValue } from "../../../quiz-state/progress";
+import { brokenStore as broken, memoryStore as memory } from "../testing/memoryStore";
 import { chooseFunnyWrong, INSTALL_KEY, installSeed, loadOverride, OVERRIDE_KEY, saveOverride } from "./funnyWrong";
 import type { Flags } from "./remoteFlags";
-
-const memory = (init: Record<string, string> = {}): KeyValue & { data: Map<string, string> } => {
-  const data = new Map(Object.entries(init));
-  return { data, get: (k) => data.get(k) ?? null, set: (k, v) => void data.set(k, v), remove: (k) => void data.delete(k) };
-};
-const broken: KeyValue = {
-  get: () => { throw new Error("get"); },
-  set: () => { throw new Error("set"); },
-  remove: () => { throw new Error("remove"); },
-};
 
 const split = (experiment = "funny-wrong-1"): Flags => ({ "funny-wrong": { state: "split", experiment } });
 

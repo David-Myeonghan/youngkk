@@ -19,9 +19,9 @@ const EVENT_DESCRIPTIONS: Record<(typeof EVENT_NAMES)[number], string> = {
   experiment_exposure: "기능을 비교하는 실험에서 어느 쪽 화면을 보았는지(실험 이름, 묶음 이름, 테스트 기기인지). 묶음은 기기 안에서 만든 무작위 값으로 정하고, 그 값은 서버로 보내지 않습니다.",
   round_start: "한 판을 시작한 기록. 문제 수, 새 단어 수, 이어 푸는 판인지를 담습니다.",
   question_answered: "한 문제에 답한 기록. 몇 번째 문제인지, 단어 번호, 정답 여부, 새 단어인지, 웃긴 오답 보기가 있었는지를 담습니다.",
-  round_complete: "한 판을 끝낸 기록. 맞힌 수, 전체 문제 수, 실험 묶음을 담습니다.",
+  round_complete: "한 판을 끝낸 기록. 맞힌 수, 전체 문제 수, 실험 묶음(실험 이름, 묶음 이름, 테스트 기기인지)을 담습니다.",
   share_click: "공유 버튼을 누른 기록. 다른 값은 담지 않습니다.",
-  share_done: "공유를 마친 기록. 공유 방법(앱 공유 창, 웹 공유 창, 복사, 실패), 끝까지 마쳤는지, 실험 묶음을 담습니다.",
+  share_done: "공유를 마친 기록. 공유 방법(앱 공유 창, 웹 공유 창, 복사, 실패), 끝까지 마쳤는지, 실험 묶음(실험 이름, 묶음 이름, 테스트 기기인지)을 담습니다.",
 };
 
 export const policy = (contact: string): PrivacyDoc => ({
