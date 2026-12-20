@@ -2,10 +2,10 @@
 // 상태는 셋: all_a(모두 A, 기본값이자 비상 정지) · split(반반 실험) · all_b(모두 B).
 // split 이 아닌 상태에서 split 으로 들어갈 때마다 run 이 1 오르고, 실험 이름은 <name>-<run> 이다.
 // 그래서 멈췄다 다시 연 실험은 이름이 달라 앞 숫자와 섞이지 않는다.
-import { isVisibleText } from "../../registry/word-rules";
+import { isSchemaText } from "../../registry/word-rules";
 import { isAuthorized } from "./auth";
 import { isFlagState, type FlagState } from "./flag-state";
-import { json, type Handler } from "./http";
+import { json, unauthorized, type Handler } from "./http";
 import { badRequest, readJsonObject } from "./validate";
 
 export { FLAG_STATES, isFlagState, type FlagState } from "./flag-state";
@@ -57,7 +57,6 @@ export const getFlags: Handler = async (_request, env) => {
   return Response.json(body, { headers: { "Cache-Control": "public, max-age=60" } });
 };
 
-const unauthorized = () => json("UNAUTHORIZED", 401);
 const NO_STORE = { "Cache-Control": "no-store" };
 
 /** GET /api/admin/flags → 200 `{ flags, log }`. log 는 최근 50건, 새것부터. */
@@ -73,9 +72,9 @@ export const getAdminFlags: Handler = async (request, env) => {
   return Response.json({ flags: FLAGS.map((def) => toAdmin(def, rows.get(def.name))), log }, { headers: NO_STORE });
 };
 
-// 바꾼 사람 이름. 빈 글 · 제어 글자 · 방향 바꾸기 같은 서식 글자는 받지 않는다(기록 화면을 깨뜨린다). 판정은 단어 칸과 같다(registry/word-rules.ts).
+// 바꾼 사람 이름. 공백만인 글과 제어 · 서식 글자(방향 바꾸기 등, ZWJ 는 허용)는 받지 않는다(기록 화면을 깨뜨린다). 판정은 단어 칸과 같다(registry/word-rules.ts 의 isSchemaText).
 const parseBy = (value: unknown): string | null =>
-  typeof value === "string" && value.length <= MAX_BY && isVisibleText(value) ? value.trim() : null;
+  typeof value === "string" && value.length <= MAX_BY && isSchemaText(value) ? value.trim() : null;
 
 /**
  * PUT /api/admin/flags `{ name, state, by }` → 200 `{ flag }`.

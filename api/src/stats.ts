@@ -1,6 +1,6 @@
 import { isAuthorized } from "./auth";
 import { readStats } from "./db";
-import { json, type Handler } from "./http";
+import { unauthorized, type Handler } from "./http";
 import { badRequest } from "./validate";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,7 +14,7 @@ const parseDay = (value: string | null): number | null => {
 };
 
 export const getStats: Handler = async (request, env) => {
-  if (!(await isAuthorized(request, env.STATS_TOKEN))) return json("UNAUTHORIZED", 401);
+  if (!(await isAuthorized(request, env.STATS_TOKEN))) return unauthorized();
   const params = new URL(request.url).searchParams;
   const from = params.get("from");
   const to = params.get("to");

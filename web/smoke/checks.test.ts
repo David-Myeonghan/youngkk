@@ -142,6 +142,30 @@ describe("확인 목록", () => {
     expect(errorOf(results, "bad-url")).toBe("GET /%ff: 상태 500 (기대 400)");
   });
 
+  describe("flag 응답", () => {
+    const flags = (status: number, body: unknown) =>
+      fakeFetch({ "/api/flags": () => ({ status, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
+    const flagsResult = async (fetchFn: typeof fetch) => runChecks(ctx(fetchFn), only("flags"));
+
+    it("200 · version 1 · 세 상태 가운데 하나면 통과", async () => {
+      expect(failed(await flagsResult(flags(200, { version: 1, flags: { a: { state: "split", experiment: "a-1" }, b: { state: "all_b" } } })))).toEqual([]);
+    });
+    it("표가 없어 500 이면 실패", async () => {
+      const results = await flagsResult(flags(500, { code: "INTERNAL_ERROR" }));
+      expect(failed(results)).toEqual(["flags"]);
+      expect(errorOf(results, "flags")).toContain("상태 500");
+    });
+    it("version 이 1 이 아니면 실패", async () => {
+      expect(errorOf(await flagsResult(flags(200, { version: 2, flags: {} })), "flags")).toContain("version");
+    });
+    it("flags 가 객체가 아니면 실패", async () => {
+      expect(errorOf(await flagsResult(flags(200, { version: 1, flags: [] })), "flags")).toContain("flags 가 객체가 아님");
+    });
+    it("모르는 상태가 있으면 실패", async () => {
+      expect(errorOf(await flagsResult(flags(200, { version: 1, flags: { a: { state: "half" } } })), "flags")).toContain("a 의 state");
+    });
+  });
+
   describe("단어 응답", () => {
     const words = (over: { status?: number; headers?: Record<string, string>; body?: unknown }) =>
       fakeFetch({

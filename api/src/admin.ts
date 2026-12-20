@@ -4,13 +4,12 @@ import { match } from "ts-pattern";
 import { bannedFor } from "../../registry/banned";
 import { checkWord, isWordId, isWordStatus, normKey, parseWord, type Word, type WordStatus } from "../../registry/word-rules";
 import { isAuthorized } from "./auth";
-import { json, type Handler } from "./http";
+import { unauthorized, type Handler } from "./http";
 import { withVariants } from "./words";
 import { badRequest, parseLocale, readJsonObject } from "./validate";
 
 const MAX_STATUS_IDS = 200;
 
-const unauthorized = () => json("UNAUTHORIZED", 401);
 const authorized = (request: Request, env: Env) => isAuthorized(request, env.ADMIN_TOKEN);
 
 type WordRow = {
