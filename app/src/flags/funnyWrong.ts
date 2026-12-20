@@ -65,6 +65,7 @@ export function chooseFunnyWrong(flags: Flags, seed: string, override: FunnyOver
       enabled: true,
       variants: [{ name: VARIANT_ON, weight: 1 }, { name: VARIANT_OFF, weight: 1 }],
     });
+    // assigned 는 enabled · 가중치 1:1 이라 늘 값이 있다. ?? VARIANT_ON 은 타입(string | null)을 닫으려고 둔다.
     const variant = forced ?? assigned ?? VARIANT_ON;
     return { funnyWrong: variant === VARIANT_ON, arm: forced === null ? { exp: flag.experiment, variant } : { exp: flag.experiment, variant, forced: true } };
   }

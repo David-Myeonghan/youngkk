@@ -1,6 +1,7 @@
 // 서버의 기능 스위치(GET /api/flags)를 받아 기기에 보관한다. 판을 만들 때는 보관한 값만 읽는다 —
 // 받기를 기다리느라 화면을 막지 않고, 받은 값은 다음 판부터 쓴다(하던 판의 보기가 중간에 바뀌지 않게).
 // 받기가 실패하면 보관한 값, 보관한 값도 없으면 모두 A(지금처럼 웃긴 오답 켬)다.
+import { isRecord } from "../../../quiz-state/guards";
 import { ARM_NAME, type KeyValue } from "../../../quiz-state/progress";
 import { refreshStored, type RefreshResult } from "../net/refreshStored";
 
@@ -9,8 +10,6 @@ export const FLAGS_TIMEOUT_MS = 5_000;
 
 export type FlagValue = { state: "all_a" } | { state: "split"; experiment: string } | { state: "all_b" };
 export type Flags = Record<string, FlagValue>;
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** 한 flag 의 값. 모르는 상태 · 틀린 실험 이름은 null(그 flag 만 버리고 다른 flag 는 쓴다). 모르는 칸은 무시한다. */
 function toFlag(raw: unknown): FlagValue | null {

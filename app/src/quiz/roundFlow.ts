@@ -68,7 +68,7 @@ export function checkResume(store: KeyValue, words: Word[], now: number): Resume
 
 /** 문제를 만드는 곳은 모두 여기를 거친다. 웃긴 오답은 판에 적힌 값을 따르고, 옛 판(값 없음)은 섞는다. */
 export function questionFor(progress: Progress, words: Word[], index: number): Question | null {
-  return questionAt(progress, words, index, { funnyWrong: progress.funnyWrong ?? true });
+  return questionAt(progress, words, index, { funnyWrong: progress.funnyWrong ?? DEFAULT_CHOICE.funnyWrong });
 }
 
 /**

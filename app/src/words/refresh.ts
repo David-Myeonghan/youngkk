@@ -3,8 +3,6 @@ import { WORDS_TIMEOUT_MS } from "../../../quiz-state/words";
 import { refreshStored, type RefreshResult } from "../net/refreshStored";
 import { SAVED_WORDS_KEY, acceptable } from "./source";
 
-export type { RefreshResult };
-
 export interface RefreshDeps {
   fetchFn: typeof fetch;
   url: string;
