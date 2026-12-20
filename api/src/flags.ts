@@ -29,7 +29,9 @@ type Row = { name: string; state: FlagState; run: number; updated_at: string };
 export const isFlagState = (value: unknown): value is FlagState =>
   typeof value === "string" && (FLAG_STATES as readonly string[]).includes(value);
 
-const experimentOf = (name: string, state: FlagState, run: number): string | null => (state === "split" ? `${name}-${run}` : null);
+/** 실험 이름 꼴은 여기 한 곳에서만 만든다. */
+const experimentName = (name: string, run: number): string => `${name}-${run}`;
+const experimentOf = (name: string, state: FlagState, run: number): string | null => (state === "split" ? experimentName(name, run) : null);
 
 const readRows = async (env: Env): Promise<Map<string, Row>> => {
   const { results } = await env.DB.prepare("SELECT name, state, run, updated_at FROM flags").all<Row>();
@@ -42,14 +44,17 @@ const toAdmin = (def: FlagDef, row: Row | undefined): AdminFlag => {
   return { ...def, state, experiment: experimentOf(def.name, state, run), run, updatedAt: row?.updated_at ?? null };
 };
 
-const toPublic = (flag: AdminFlag): PublicFlag =>
-  flag.state === "split" && flag.experiment !== null ? { state: "split", experiment: flag.experiment } : { state: flag.state === "all_b" ? "all_b" : "all_a" };
+const toPublic = (name: string, state: FlagState, run: number): PublicFlag =>
+  state === "split" ? { state, experiment: experimentName(name, run) } : { state };
 
 /** GET /api/flags → 200 `{ version: 1, flags }`. 누구나 읽는다. 앱이 켤 때 · 앞으로 돌아올 때 읽으니 60초 캐시를 허락한다. */
 export const getFlags: Handler = async (_request, env) => {
   const rows = await readRows(env);
   const flags: Record<string, PublicFlag> = {};
-  for (const def of FLAGS) flags[def.name] = toPublic(toAdmin(def, rows.get(def.name)));
+  for (const def of FLAGS) {
+    const flag = toAdmin(def, rows.get(def.name));
+    flags[def.name] = toPublic(def.name, flag.state, flag.run);
+  }
   const body: PublicFlags = { version: 1, flags };
   return Response.json(body, { headers: { "Cache-Control": "public, max-age=60" } });
 };
@@ -70,8 +75,8 @@ export const getAdminFlags: Handler = async (request, env) => {
   return Response.json({ flags: FLAGS.map((def) => toAdmin(def, rows.get(def.name))), log }, { headers: NO_STORE });
 };
 
-// 바꾼 사람 이름. 제어 문자는 받지 않는다(기록 화면을 깨뜨린다).
-const hasControl = (text: string): boolean => [...text].some((ch) => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) === 0x7f);
+// 바꾼 사람 이름. 제어 문자 · 서식 문자(방향 바꾸기 등)는 받지 않는다(기록 화면을 깨뜨린다). 단어 규칙(registry/word-rules.ts)과 같은 판정.
+const hasControl = (text: string): boolean => /[\p{Cc}\p{Cf}]/u.test(text);
 const parseBy = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length >= 1 && value.length <= MAX_BY && !hasControl(value) ? value.trim() : null;
 

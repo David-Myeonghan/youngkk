@@ -2,8 +2,10 @@ import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import contract from "./flags.contract.json";
 import { admin, BASE } from "../test/words-kit";
+import { createHandler, routes } from "./index";
 import type { AdminFlag, FlagLogEntry } from "./flags";
 
+const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
 const publicFlags = () => exports.default.fetch(new Request(`${BASE}/api/flags`));
 const put = (body: unknown, init: { auth?: string | null; origin?: string } = {}) =>
   admin("/api/admin/flags", { method: "PUT", body, ...init });
@@ -33,10 +35,6 @@ describe("GET /api/flags", () => {
     expect(await (await publicFlags()).json()).toEqual(contract.public.all_b);
     await setState("all_a");
     expect(await (await publicFlags()).json()).toEqual(contract.public.all_a);
-  });
-
-  it("토큰 없이도 읽힌다(앱이 읽는다)", async () => {
-    expect((await publicFlags()).status).toBe(200);
   });
 });
 
@@ -83,10 +81,38 @@ describe("PUT /api/admin/flags", () => {
     expect(flags).toMatchObject([{ name: "funny-wrong", a: "on", b: "off", state: "all_b", run: 1, experiment: null }]);
   });
 
-  it("동시에 split 을 두 번 눌러도 run 은 한 번만 오른다", async () => {
-    const [x, y] = await Promise.all([setState("split"), setState("split")]);
-    expect([x.experiment, y.experiment]).toEqual(["funny-wrong-1", "funny-wrong-1"]);
-    expect((await adminList()).log).toHaveLength(1);
+  it("읽은 뒤 다른 화면이 먼저 바꿨으면 덮어쓰지 않고 다시 읽는다", async () => {
+    // 첫 읽기(all_a, run 0) 바로 뒤에 다른 관리 화면이 split · run 5 로 바꾼 것처럼 끼워 넣는다.
+    let fired = false;
+    const racing = new Proxy(env.DB, {
+      get(target, key) {
+        if (key === "prepare") {
+          return (sql: string) => {
+            const statement = target.prepare(sql);
+            if (!sql.startsWith("SELECT name, state, run") || fired) return statement;
+            return {
+              all: async () => {
+                const result = await statement.all();
+                fired = true;
+                await target.prepare("INSERT INTO flags (name, state, run, updated_at) VALUES ('funny-wrong', 'split', 5, 'x')").run();
+                return result;
+              },
+            };
+          };
+        }
+        const value: unknown = Reflect.get(target, key);
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    });
+    const res = await createHandler(routes).fetch(
+      new Request(`${BASE}/api/admin/flags`, { method: "PUT", headers: { Authorization: `Bearer ${env.ADMIN_TOKEN}` }, body: JSON.stringify(contract.put) }),
+      { ...env, DB: racing } as unknown as Env,
+      ctx,
+    );
+    expect(fired).toBe(true);
+    expect((await res.json<{ flag: AdminFlag }>()).flag.experiment).toBe("funny-wrong-5");
+    expect(await (await publicFlags()).json()).toEqual({ version: 1, flags: { "funny-wrong": { state: "split", experiment: "funny-wrong-5" } } });
+    expect((await adminList()).log).toEqual([]);
   });
 
   it("모양이 틀리면 400, 모르는 flag 는 404, 아무것도 안 바뀐다", async () => {
@@ -97,6 +123,8 @@ describe("PUT /api/admin/flags", () => {
       { name: "funny-wrong", state: "split", by: "   " },
       { name: "funny-wrong", state: "split", by: "x".repeat(101) },
       { name: "funny-wrong", state: "split", by: "a\nb" },
+      { name: "funny-wrong", state: "split", by: "a\u202eb" },
+      { name: "funny-wrong", state: "split", by: "a\u0085b" },
       { name: 3, state: "split", by: "a" },
       { state: "split", by: "a" },
     ];

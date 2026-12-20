@@ -17,4 +17,3 @@ CREATE TABLE flag_log (
   by TEXT NOT NULL,
   at TEXT NOT NULL
 );
-CREATE INDEX flag_log_by_name ON flag_log (name, id);
