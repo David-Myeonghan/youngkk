@@ -1,6 +1,7 @@
 import { getAdminWords, postAdminWordStatus, putAdminWord } from "./admin";
 import { postAsk } from "./ask";
 import { postEvents } from "./events";
+import { getAdminFlags, getFlags, putAdminFlag } from "./flags";
 import { postReports } from "./reports";
 import { getStats } from "./stats";
 import { json, type Handler, type Now } from "./http";
@@ -13,6 +14,8 @@ export const routes: Routes = {
   "/api/reports": { POST: postReports },
   "/api/stats": { GET: getStats },
   "/api/ask": { POST: postAsk },
+  "/api/flags": { GET: getFlags },
+  "/api/admin/flags": { GET: getAdminFlags, PUT: putAdminFlag },
   "/api/admin/words": { GET: getAdminWords, PUT: putAdminWord },
   "/api/admin/words/status": { POST: postAdminWordStatus },
 };

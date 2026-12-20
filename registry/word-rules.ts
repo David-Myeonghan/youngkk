@@ -30,6 +30,9 @@ export const normText = (s: string) => s.normalize("NFKC").replace(/\p{Cf}/gu, "
 
 /** 스키마의 $defs.text. 공백만인 글, 제어 · 서식 글자(방향 뒤집기 등)를 막고 이모지 이음 글자(ZWJ)만 허용한다. */
 const TEXT = /^(?!\s*$)(?:[^\p{Cc}\p{Cf}]|\u200D)+$/u;
+
+/** 스키마의 $defs.text 판정: 공백만인 글이 아니고, 제어 · 서식 글자가 없다(이모지 이음 글자 ZWJ 만 허용). 단어 칸과 flag 기록의 「바꾼 사람」이 같이 쓴다. */
+export const isSchemaText = (value: string): boolean => TEXT.test(value);
 const DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
 const DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** ajv-formats 의 "uri"(full 모드) 정규식을 그대로 옮겼다. 스키마는 여기에 `^https://` 를 더 건다. */

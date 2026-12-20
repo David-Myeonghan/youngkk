@@ -195,6 +195,31 @@ describe("GET /api/stats 집계", () => {
     ]);
   });
 
+  it("테스트 도구로 변형을 강제한 기기(forced: true)는 노출 · 완주에서 빠진다", async () => {
+    const forced = { props: { exp: "funny-wrong-1", variant: "off", forced: true } };
+    const plain = { props: { exp: "funny-wrong-1", variant: "off" } };
+    await insertEvents(env, [
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", forced),
+      seed(D2, "anon-aaaaaaaa", "round_complete", forced),
+      seed(D2, "anon-bbbbbbbb", "experiment_exposure", plain),
+      seed(D2, "anon-bbbbbbbb", "round_complete", plain),
+      seed(D2, "anon-cccccccc", "experiment_exposure", { props: { ...plain.props, forced: false } }),
+    ]);
+    expect((await stats()).experiments).toEqual([{ id: "funny-wrong-1", variant: "off", exposed: 2, completed: 1, shared: 0 }]);
+  });
+
+  it("강제를 풀고 다시 노출된 기기는 노출로 세되, 강제 중에 한 완주 · 공유는 세지 않는다", async () => {
+    const forced = { exp: "funny-wrong-1", variant: "on", forced: true };
+    const plain = { exp: "funny-wrong-1", variant: "on" };
+    await insertEvents(env, [
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: forced }),
+      seed(D2, "anon-aaaaaaaa", "round_complete", { props: forced }),
+      seed(D2, "anon-aaaaaaaa", "share_done", { props: { ...forced, via: "native", completed: true } }),
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: plain }),
+    ]);
+    expect((await stats()).experiments).toEqual([{ id: "funny-wrong-1", variant: "on", exposed: 1, completed: 0, shared: 0 }]);
+  });
+
   it("hosts 는 host · 앱 버전(null 은 빈 글)별 app_open 사람 수", async () => {
     await insertEvents(env, [
       seed(D2, "anon-aaaaaaaa", "app_open", { host: "app", appVersion: "1.0.0" }),

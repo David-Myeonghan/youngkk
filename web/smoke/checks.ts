@@ -4,6 +4,7 @@
 // 주소는 파일로 받으므로 무엇이든 올 수 있다(계정 이름이 든 workers.dev 주소도). 그래서 오류 문구에는 경로만 적고,
 // fetch 가 던진 문구에 주소가 섞여 와도 결과에 담기 전에 지운다.
 import { WEAK_ETAG } from "../../api/src/etag";
+import { isFlagState } from "../../api/src/flag-state";
 import { dayOf } from "../../api/src/time";
 import type { Word } from "../../registry/word-rules";
 import { escapeHtml } from "../../tools/privacy/render";
@@ -182,6 +183,22 @@ export const checks: Check[] = [
         fail("GET /config.ko-KR.json: JSON 이 아님");
       }
       if (typeof value !== "object" || value === null || Array.isArray(value)) fail("GET /config.ko-KR.json: JSON 객체가 아님");
+    },
+  },
+  {
+    name: "flags",
+    writes: false,
+    async run(ctx) {
+      // 앱이 켤 때 읽는 기능 스위치. 표(0004_flags)가 없으면 500 이 난다.
+      const res = await get(ctx, "/api/flags", 200);
+      const body = (await res.json().catch(() => null)) as { version?: unknown; flags?: unknown } | null;
+      if (body?.version !== 1) fail(`GET /api/flags: version ${JSON.stringify(body?.version)} (기대 1)`);
+      const flags = body.flags;
+      if (typeof flags !== "object" || flags === null || Array.isArray(flags)) fail("GET /api/flags: flags 가 객체가 아님");
+      for (const [name, flag] of Object.entries(flags)) {
+        const state = (flag as { state?: unknown } | null)?.state;
+        if (!isFlagState(state)) fail(`GET /api/flags: ${name} 의 state ${JSON.stringify(state)}`);
+      }
     },
   },
   {

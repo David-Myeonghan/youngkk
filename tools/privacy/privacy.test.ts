@@ -95,6 +95,9 @@ describe("방침이 코드와 맞는다", () => {
     const dir = join(root, "api", "migrations");
     const sql = readdirSync(dir).sort().map((f) => read("api", "migrations", f));
     expect(tablesFrom(sql)).toEqual({
+      // 기능 스위치의 상태와 운영자가 바꾼 기록. by 는 관리 화면에 로그인한 운영자이고, 이용자에 관한 칸은 없다.
+      flag_log: ["at", "by", "from_state", "id", "name", "run", "to_state"],
+      flags: ["name", "run", "state", "updated_at"],
       events: ["anon_id", "app_version", "day", "host", "id", "locale", "name", "props", "received_at"],
       reports: ["anon_id", "day", "id", "locale", "received_at", "word"],
       // 퀴즈 단어 원본. 사람에 관한 칸이 없다. 출처 주소는 word-rules 가 거른다: 계정 정보(user:pass@)와 /@계정 경로는

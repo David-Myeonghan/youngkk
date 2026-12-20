@@ -53,6 +53,15 @@ npm run word -- retire jmt                # 내림(retired)
 `variants`(선택, 1~5개)는 같은 뜻으로 늘여 쓰거나 바꿔 쓰는 꼴이다(늘여 쓴 꼴 · 「-하다」를 붙인 꼴 등). 웹 단어 페이지와 앱 단어 화면의 뜻 아래 「이렇게도 써요」 줄로 보인다(앱은 1.0.0 빌드 10부터). 변형은 그 단어의 말과 같으면 안 되고, 같은 로케일 다른 단어의 말 · 변형과 같으면 서버가 409 `VARIANT_CONFLICT`로 막는다(퀴즈 정답이 둘이 된다). 다른 칸처럼 파일에서 빼고 보내면 서버에서도 지워진다.
 보내기 전에 서버와 같은 규칙(`registry/word-rules.ts`), 묶음 안의 중복, 서버에 이미 있는 같은 말을 본다. 하나라도 걸리면 아무것도 보내지 않고 문제를 전부 적은 뒤 1로 끝난다. 사용법 · 설정 오류는 2다. 자세한 것은 `npm run word -- --help`.
 
+## 기능 스위치(feature flag)
+
+flag마다 상태가 셋이다: `all_a`(모두 A, 기본값이자 비상 정지) · `split`(반반 실험) · `all_b`(모두 B). 어떤 flag가 있는지는 `api/src/flags.ts`의 `FLAGS`가 정하고, D1의 `flags` 표는 상태만 든다(줄이 없으면 `all_a`).
+
+- `GET /api/flags`는 누구나 읽는다. `{ "version": 1, "flags": { "funny-wrong": { "state": "split", "experiment": "funny-wrong-2" } } }` 꼴이고 60초 캐시를 허락한다. 앱이 켤 때 · 앞으로 돌아올 때 읽는다.
+- `PUT /api/admin/flags`에 `{ "name", "state", "by" }`를 보내 바꾼다(관리 토큰). `split`이 아닌 상태에서 `split`으로 들어갈 때마다 실험 이름의 번호가 오른다. 멈췄다 다시 연 실험은 이름이 달라 앞 숫자와 섞이지 않는다.
+- `GET /api/admin/flags`는 flag 목록과 바꾼 기록(최근 50건)이다.
+- 응답 모양의 예시는 `api/src/flags.contract.json`이고 시험이 이 파일과 맞춰 본다.
+
 ## 로컬에서 돌리기
 
 ```

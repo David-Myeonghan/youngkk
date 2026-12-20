@@ -76,6 +76,7 @@ function defaults(req: FakeRequest, state: FakeState): FakeResponse {
       body: `<!DOCTYPE html><html><body><main><p>${LANDING_MARK}</p></main></body></html>`,
     };
   if (route === "GET /config.ko-KR.json") return json(200, { version: 1 });
+  if (route === "GET /api/flags") return json(200, { version: 1, flags: { "funny-wrong": { state: "all_a" } } });
   if (route === "GET /words.ko-KR.json") {
     const words = [...state.words].filter(([, w]) => w.status === "active").map(([id]) => ({ id }));
     return {

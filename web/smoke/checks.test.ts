@@ -51,7 +51,7 @@ describe("확인 목록", () => {
     const names = [...checks, ...adminChecks].map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);
     expect(checks.map((c) => c.name)).toEqual([
-      "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats",
+      "health", "home", "config", "flags", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "events", "stats",
       "word-missing", "support", "robots",
     ]);
     expect(adminChecks.map((c) => c.name)).toEqual(["word-put", "word-publish", "word-listed", "word-page", "word-duplicate", "word-retire"]);
@@ -140,6 +140,30 @@ describe("확인 목록", () => {
     const results = await runChecks(ctx(fakeFetch({ "/%ff": () => ({ status: 500, body: "boom" }) }), FAKE_STATS_TOKEN));
     expect(failed(results)).toEqual(["bad-url"]);
     expect(errorOf(results, "bad-url")).toBe("GET /%ff: 상태 500 (기대 400)");
+  });
+
+  describe("flag 응답", () => {
+    const flags = (status: number, body: unknown) =>
+      fakeFetch({ "/api/flags": () => ({ status, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
+    const flagsResult = async (fetchFn: typeof fetch) => runChecks(ctx(fetchFn), only("flags"));
+
+    it("200 · version 1 · 세 상태 가운데 하나면 통과", async () => {
+      expect(failed(await flagsResult(flags(200, { version: 1, flags: { a: { state: "split", experiment: "a-1" }, b: { state: "all_b" } } })))).toEqual([]);
+    });
+    it("표가 없어 500 이면 실패", async () => {
+      const results = await flagsResult(flags(500, { code: "INTERNAL_ERROR" }));
+      expect(failed(results)).toEqual(["flags"]);
+      expect(errorOf(results, "flags")).toContain("상태 500");
+    });
+    it("version 이 1 이 아니면 실패", async () => {
+      expect(errorOf(await flagsResult(flags(200, { version: 2, flags: {} })), "flags")).toContain("version");
+    });
+    it("flags 가 객체가 아니면 실패", async () => {
+      expect(errorOf(await flagsResult(flags(200, { version: 1, flags: [] })), "flags")).toContain("flags 가 객체가 아님");
+    });
+    it("모르는 상태가 있으면 실패", async () => {
+      expect(errorOf(await flagsResult(flags(200, { version: 1, flags: { a: { state: "half" } } })), "flags")).toContain("a 의 state");
+    });
   });
 
   describe("단어 응답", () => {
@@ -237,7 +261,7 @@ describe("읽기만(실서버 확인)", () => {
     const { spy } = recording();
     const results = await runChecks(readOnly(spy));
     expect(results.map((r) => r.name)).toEqual([
-      "health", "home", "config", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "word-missing", "support", "robots",
+      "health", "home", "config", "flags", "words", "privacy", "not-found", "missing-static", "bad-url", "api-not-found", "word-missing", "support", "robots",
     ]);
     expect(failed(results)).toEqual([]);
   });
