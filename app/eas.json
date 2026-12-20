@@ -17,9 +17,14 @@
       "distribution": "store",
       "autoIncrement": true,
       "env": { "APP_PROFILE": "production", "APP_IDENTIFIER": "dev.mydav.mwonmal", "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev" }
+    },
+    "testflight": {
+      "extends": "production",
+      "env": { "APP_PROFILE": "testflight", "APP_IDENTIFIER": "dev.mydav.mwonmal", "EAS_PROJECT_ID": "31578e3b-f18b-44ac-96e5-8866295aecd3", "EXPO_PUBLIC_WEB_URL": "https://mwonmal.mydav.dev", "EXPO_PUBLIC_DEV_TOOLS": "testflight" }
     }
   },
   "submit": {
-    "production": { "ios": { "ascAppId": "6842565038" } }
+    "production": { "ios": { "ascAppId": "6842565038" } },
+    "testflight": { "ios": { "ascAppId": "6842565038" } }
   }
 }

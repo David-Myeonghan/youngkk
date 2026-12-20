@@ -11,12 +11,12 @@ export interface PrivacyDoc {
   sections: Section[];
 }
 
-export const POLICY_UPDATED = "2026-12-08";
+export const POLICY_UPDATED = "2026-12-21";
 
 const EVENT_DESCRIPTIONS: Record<(typeof EVENT_NAMES)[number], string> = {
   app_open: "앱(예전에는 웹)을 연 기록. 공유 링크로 들어왔는지를 함께 담습니다.",
   bridge_hello: "예전 웹 퀴즈가 앱 안에서 열렸는지와 연결에 걸린 시간(밀리초).",
-  experiment_exposure: "예전 웹 퀴즈에서 어떤 실험의 어느 쪽 화면을 보았는지(실험 이름과 묶음 이름).",
+  experiment_exposure: "기능을 비교하는 실험에서 어느 쪽 화면을 보았는지(실험 이름, 묶음 이름, 테스트 기기인지). 묶음은 기기 안에서 만든 무작위 값으로 정하고, 그 값은 서버로 보내지 않습니다.",
   round_start: "한 판을 시작한 기록. 문제 수, 새 단어 수, 이어 푸는 판인지를 담습니다.",
   question_answered: "한 문제에 답한 기록. 몇 번째 문제인지, 단어 번호, 정답 여부, 새 단어인지, 웃긴 오답 보기가 있었는지를 담습니다.",
   round_complete: "한 판을 끝낸 기록. 맞힌 수, 전체 문제 수, 실험 묶음을 담습니다.",
@@ -150,6 +150,9 @@ export const policy = (contact: string): PrivacyDoc => ({
             "푼 문제 진행(yk.progress.v1)과 끝낸 판 목록(yk.completed.v1)",
             "푼 기록(yk.history.v1): 단어별 마지막 답의 정답 여부와 시각, 즐겨찾기 표시, 끝낸 판 수, 열 문제 판의 최고 점수, 판을 끝낸 날짜. 날짜는 마지막으로 판을 끝낸 날까지 하루도 빠짐없이 이어진 날은 모두, 그보다 앞선 날은 60개까지만 남깁니다. 홈 화면의 「내 기록」 카드에 쓰입니다.",
             "서버에서 마지막으로 받은 단어 목록(yk.words.v1). 단어와 뜻 같은 퀴즈 내용만 있습니다.",
+            "서버에서 마지막으로 받은 기능 스위치(yk.flags.v1). 웃긴 오답을 켤지 같은 서비스 설정만 있습니다. 판을 만들 때 고른 값(웃긴 오답 사용 여부, 실험 묶음 이름)은 푼 문제 진행에 함께 둡니다.",
+            "설치 번호(yk.install.v1): 앱을 처음 켤 때 기기 안에서 만드는 무작위 값입니다. 기능을 비교하는 실험에서 이 기기가 어느 쪽을 볼지 정하는 데만 쓰고, 서버로 보내지 않습니다.",
+            "시험판(TestFlight) 앱에서만: 테스트 도구에서 고른 웃긴 오답 켬 · 끔(yk.devtools.funny-wrong.v1).",
             "사용 기록 보내기 선택(yk.consent.usage.v1). 「보내기」를 고르면 고른 시각(yk.consent.usage-granted-at.v1)도 함께 두고, 그 뒤에 시작한 판만 기록합니다. 다른 값으로 바꾸면 이 시각을 지웁니다.",
             "「보내기」를 고른 경우에만: 익명 번호(yk.anon.v1)와 아직 보내지 못한 기록(yk.events.v1). 「안 보내기」로 바꾸면 둘 다 지웁니다.",
           ],

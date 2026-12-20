@@ -84,7 +84,8 @@ export function QuestionScreen({ navigation, route }: StackScreenProps<"Question
         </Text>
       </Bubble>
       <View style={{ flex: 1, minHeight: SPACE.xl }} />
-      <View style={{ gap: SPACE.sm }} accessibilityLabel="보기">
+      {/* testID 는 자동 시험(Maestro)이 이 문제에 웃긴 오답이 섞였는지 보는 표시다. 화면 · 화면 읽기에는 안 드러난다. */}
+      <View testID={question.hasFunnyWrong ? "choices-funny" : "choices-plain"} style={{ gap: SPACE.sm }} accessibilityLabel="보기">
         {model.choices.map((choice, i) => (
           <ChoiceButton
             key={i}

@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import { match } from "ts-pattern";
 import { localDate } from "../../../quiz-state/today";
-import { roundStartProps } from "../../../telemetry/props";
 import { loadHistory } from "../history/history";
 import { useRoundStarter } from "../navigation/actions";
 import type { TabScreenProps } from "../navigation/types";
@@ -21,6 +20,8 @@ import { BarButton, Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { DISPLAY_FONT_SCALE, FONT, SPACE, usePalette } from "../ui/tokens";
 import { useUsage } from "../usage/UsageContext";
+import { currentRoundChoice } from "../flags/roundChoice";
+import { trackRoundStart } from "../usage/roundStart";
 
 export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   const session = useQuizSession();
@@ -43,14 +44,14 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   // 두 번 눌러도 판은 하나만 만든다. 홈에 다시 오면 풀린다.
   const { once, start: startRound } = useRoundStarter();
   const { review } = model;
-  const start = () => startRound(() => beginRound(session.store, session.words, Date.now()));
+  const start = () => startRound(() => beginRound(session.store, session.words, Date.now(), currentRoundChoice(session.store)));
 
   // 「이어 풀기」 · 「결과 보기」: 홈을 띄운 뒤 시간이 지났을 수 있어서 누르는 순간 저장소에서 다시 본다.
   const goOn = () =>
     match(checkResume(session.store, session.words, Date.now()))
       .with({ kind: "resume" }, ({ progress }) =>
         once(() => {
-          usage.trackRound(progress.startedAt, "round_start", roundStartProps(progress, session.words, true));
+          trackRoundStart(usage, progress, session.words, true);
           session.setProgress(progress);
           session.setNotice(null);
           navigation.navigate("Question", { index: progress.answers.length });
@@ -96,7 +97,7 @@ export function HomeScreen({ navigation }: TabScreenProps<"Home">) {
               testID="home-review"
               kind="secondary"
               label={review.label}
-              onPress={() => startRound(() => beginReview(session.store, review.wordIds, Date.now()))}
+              onPress={() => startRound(() => beginReview(session.store, review.wordIds, Date.now(), currentRoundChoice(session.store)))}
             />
           )}
         </>

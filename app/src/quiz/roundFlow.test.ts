@@ -4,7 +4,7 @@ import { COMPLETED_KEY } from "../../../quiz-state/completed";
 import { PROGRESS_KEY, loadProgress, saveProgress, type Progress } from "../../../quiz-state/progress";
 import { loadHistory } from "../history/history";
 import { memoryStore } from "../testing/memoryStore";
-import { FUNNY_WRONG, beginReview, beginRound, checkResume, finish, pick, questionFor, roundState } from "./roundFlow";
+import { beginReview, beginRound, checkResume, finish, pick, questionFor, roundState } from "./roundFlow";
 
 const NOW = new Date(2026, 10, 23, 12).getTime();
 const HOUR = 3_600_000;
@@ -143,12 +143,40 @@ describe("roundState", () => {
   });
 });
 
+describe("판의 웃긴 오답 · 실험 칸", () => {
+  it("판을 만들 때 고른 값을 판에 같이 저장하고, 다시 읽어도 같다", () => {
+    const store = memoryStore();
+    const choice = { funnyWrong: false, arm: { exp: "funny-wrong-1", variant: "off" } };
+    const progress = beginRound(store, WORDS, NOW, choice);
+    expect(progress.funnyWrong).toBe(false);
+    expect(progress.arm).toEqual(choice.arm);
+    const resumed = checkResume(store, WORDS, NOW);
+    expect(resumed).toEqual({ kind: "resume", progress });
+    const review = beginReview(store, ["w3", "w5"], NOW, { funnyWrong: true });
+    expect(review.funnyWrong).toBe(true);
+    expect("arm" in review).toBe(false);
+  });
+
+  it("값을 안 주면 웃긴 오답을 섞고 실험 칸이 없다", () => {
+    const progress = beginRound(memoryStore(), WORDS, NOW);
+    expect(progress.funnyWrong).toBe(true);
+    expect("arm" in progress).toBe(false);
+  });
+});
+
 describe("questionFor", () => {
-  it("웃긴 오답은 앱에서 늘 켠다", () => {
-    expect(FUNNY_WRONG).toBe(true);
+  it("옛 판(웃긴 오답 칸 없음)은 웃긴 오답을 섞는다", () => {
     const progress = progressOf(WORDS.slice(0, 10).map((w) => w.id));
     const questions = progress.wordIds.map((_, i) => questionFor(progress, WORDS, i));
     expect(questions.map((q) => q?.hasFunnyWrong)).toEqual(progress.wordIds.map(() => true));
+  });
+
+  it("판에 적힌 값을 따른다: funnyWrong false 면 한 문제도 웃긴 오답이 없다", () => {
+    const ids = WORDS.slice(0, 10).map((w) => w.id);
+    const off = { ...progressOf(ids), funnyWrong: false };
+    const on = { ...progressOf(ids), funnyWrong: true };
+    expect(ids.map((_, i) => questionFor(off, WORDS, i)?.hasFunnyWrong)).toEqual(ids.map(() => false));
+    expect(ids.map((_, i) => questionFor(on, WORDS, i)?.hasFunnyWrong)).toEqual(ids.map(() => true));
   });
 
   it("같은 판 같은 번호면 같은 문제 (이어 풀어도 보기가 같다)", () => {

@@ -32,3 +32,10 @@ export function answeredProps({ progress, index, question, word, correct }: Answ
     funny: question.hasFunnyWrong,
   };
 }
+
+/** 판이 든 실험 칸을 이벤트 속성으로. 실험 중에 만든 판이 아니면 빈 값. 테스트 도구로 고른 기기는 forced: true(서버 통계에서 빠진다). */
+export function armProps(progress: Progress): { exp: string; variant: string; forced?: true } | Record<string, never> {
+  const arm = progress.arm;
+  if (arm === undefined) return {};
+  return arm.forced === true ? { exp: arm.exp, variant: arm.variant, forced: true } : { exp: arm.exp, variant: arm.variant };
+}

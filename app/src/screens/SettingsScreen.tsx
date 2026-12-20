@@ -2,8 +2,11 @@ import { Pressable, Switch, View } from "react-native";
 import pkg from "../../package.json";
 import { PRIVACY_CONTACT } from "../../../tools/privacy/contact";
 import { WEB_ORIGIN } from "../config";
+import { devToolsOn } from "../devTools";
+import { DevToolsSection } from "../devTools/DevToolsSection";
 import { openExternal } from "../native/links";
 import { nativeNotify } from "../nativeNotify";
+import { useQuizSession } from "../navigation/QuizSession";
 import type { StackScreenProps } from "../navigation/types";
 import { ReminderControl } from "../reminder/ReminderControl";
 import { useReminder } from "../reminder/useReminder";
@@ -17,6 +20,7 @@ import { useUsage } from "../usage/UsageContext";
 export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
   const palette = usePalette();
   const usage = useUsage();
+  const session = useQuizSession();
   const reminder = useReminder(nativeNotify);
   const divider = <View style={{ height: 1, marginLeft: SPACE.md, backgroundColor: palette.line }} />;
   return (
@@ -79,6 +83,7 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
           </Text>
         </Row>
       </View>
+      {devToolsOn && <DevToolsSection store={session.store} />}
     </Screen>
   );
 }

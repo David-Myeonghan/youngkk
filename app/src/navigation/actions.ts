@@ -1,10 +1,10 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useRef } from "react";
 import type { Progress } from "../../../quiz-state/progress";
-import { roundStartProps } from "../../../telemetry/props";
 import { useUsage } from "../usage/UsageContext";
 import { useQuizSession } from "./QuizSession";
 import type { RootNavigation } from "./types";
+import { trackRoundStart } from "../usage/roundStart";
 
 /**
  * 판을 닫거나 끝내고 홈으로: 쌓인 것을 걷고 퀴즈 탭을 고른다.
@@ -35,7 +35,7 @@ export function useRoundStarter(): { once: (fn: () => void) => void; start: (mak
   const start = (make: () => Progress) =>
     once(() => {
       const progress = make();
-      usage.trackRound(progress.startedAt, "round_start", roundStartProps(progress, session.words, false));
+      trackRoundStart(usage, progress, session.words, false);
       session.setProgress(progress);
       session.setNotice(null);
       navigation.navigate("Question", { index: 0 });

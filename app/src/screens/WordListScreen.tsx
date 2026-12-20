@@ -17,6 +17,7 @@ import { Text } from "../ui/Text";
 import { FONT, SPACE, TAP, usePalette } from "../ui/tokens";
 import { WordRow } from "../ui/WordRow";
 import { FILTERS, WORDBOOK_COPY, emptyReason, leavesOnToggle, wordbookRows, type WordFilter, type WordbookRow } from "../wordbook/model";
+import { currentRoundChoice } from "../flags/roundChoice";
 
 function Star({ wordId, word, on, onPress }: { wordId: string; word: string; on: boolean; onPress: () => void }) {
   const palette = usePalette();
@@ -84,10 +85,10 @@ export function WordListScreen({ navigation }: TabScreenProps<"WordList">) {
   const review = filter === "wrong" ? reviewEntry(history, words) : null;
 
   const footer = match(empty)
-    .with("none-yet", () => <Button testID="wordbook-start" label={HOME_COPY.start} onPress={() => start(() => beginRound(store, words, Date.now()))} />)
+    .with("none-yet", () => <Button testID="wordbook-start" label={HOME_COPY.start} onPress={() => start(() => beginRound(store, words, Date.now(), currentRoundChoice(store)))} />)
     .with("no-match", null, () =>
       review === null ? undefined : (
-        <Button testID="wordbook-review" label={WORDBOOK_COPY.review} onPress={() => start(() => beginReview(store, review.wordIds, Date.now()))} />
+        <Button testID="wordbook-review" label={WORDBOOK_COPY.review} onPress={() => start(() => beginReview(store, review.wordIds, Date.now(), currentRoundChoice(store)))} />
       ),
     )
     .exhaustive();

@@ -18,8 +18,8 @@ interface UsageDeps<Timer> {
   clearTimer: (id: Timer) => void;
 }
 
-/** 한 판에 묶인 이벤트. 그 판이 「보내기」 뒤에 시작했을 때만 나간다. */
-type RoundEvent = "round_start" | "question_answered" | "round_complete" | "share_click" | "share_done";
+/** 한 판에 묶인 이벤트. 그 판이 「보내기」 뒤에 시작했을 때만 나간다. 실험 노출도 판에 묶는다 — 완주와 같은 거름을 거쳐야 노출 수와 완주 수가 같은 사람들로 세진다. */
+type RoundEvent = "round_start" | "question_answered" | "round_complete" | "share_click" | "share_done" | "experiment_exposure";
 
 export interface Usage {
   /** 판에 묶이지 않은 이벤트(app_open). */
