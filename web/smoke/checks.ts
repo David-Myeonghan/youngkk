@@ -4,7 +4,7 @@
 // 주소는 파일로 받으므로 무엇이든 올 수 있다(계정 이름이 든 workers.dev 주소도). 그래서 오류 문구에는 경로만 적고,
 // fetch 가 던진 문구에 주소가 섞여 와도 결과에 담기 전에 지운다.
 import { WEAK_ETAG } from "../../api/src/etag";
-import { isFlagState } from "../../api/src/flags";
+import { isFlagState } from "../../api/src/flag-state";
 import { dayOf } from "../../api/src/time";
 import type { Word } from "../../registry/word-rules";
 import { escapeHtml } from "../../tools/privacy/render";

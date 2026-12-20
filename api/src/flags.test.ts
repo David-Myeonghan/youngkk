@@ -115,6 +115,46 @@ describe("PUT /api/admin/flags", () => {
     expect((await adminList()).log).toEqual([]);
   });
 
+  it("바꾼 사람 이름은 단어 칸과 같은 판정 — 이모지 이음 글자(ZWJ)는 받는다", async () => {
+    const res = await put({ name: "funny-wrong", state: "all_b", by: "👩‍💻" });
+    expect(res.status).toBe(200);
+    expect((await adminList()).log[0]?.by).toBe("👩‍💻");
+  });
+
+  it("읽을 때마다 다른 화면이 먼저 바꾸면 세 번 뒤 409 CONFLICT 이고 이 요청의 기록은 없다", async () => {
+    await env.DB.prepare("INSERT INTO flags (name, state, run, updated_at) VALUES ('funny-wrong', 'all_b', 0, 'x')").run();
+    let reads = 0;
+    const racing = new Proxy(env.DB, {
+      get(target, key) {
+        if (key === "prepare") {
+          return (sql: string) => {
+            const statement = target.prepare(sql);
+            if (!sql.startsWith("SELECT name, state, run")) return statement;
+            return {
+              all: async () => {
+                const result = await statement.all();
+                reads += 1;
+                await target.prepare("UPDATE flags SET run = run + 1 WHERE name = 'funny-wrong'").run();
+                return result;
+              },
+            };
+          };
+        }
+        const value: unknown = Reflect.get(target, key);
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    });
+    const res = await createHandler(routes).fetch(
+      new Request(`${BASE}/api/admin/flags`, { method: "PUT", headers: { Authorization: `Bearer ${env.ADMIN_TOKEN}` }, body: JSON.stringify(contract.put) }),
+      { ...env, DB: racing } as unknown as Env,
+      ctx,
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ code: "CONFLICT" });
+    expect(reads).toBe(3);
+    expect((await adminList()).log).toEqual([]);
+  });
+
   it("모양이 틀리면 400, 모르는 flag 는 404, 아무것도 안 바뀐다", async () => {
     const bad = [
       { name: "funny-wrong", state: "half", by: "a" },
@@ -125,6 +165,7 @@ describe("PUT /api/admin/flags", () => {
       { name: "funny-wrong", state: "split", by: "a\nb" },
       { name: "funny-wrong", state: "split", by: "a\u202eb" },
       { name: "funny-wrong", state: "split", by: "a\u0085b" },
+      { name: "funny-wrong", state: "split", by: "\u200b" },
       { name: 3, state: "split", by: "a" },
       { state: "split", by: "a" },
     ];

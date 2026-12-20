@@ -2,12 +2,13 @@
 // 상태는 셋: all_a(모두 A, 기본값이자 비상 정지) · split(반반 실험) · all_b(모두 B).
 // split 이 아닌 상태에서 split 으로 들어갈 때마다 run 이 1 오르고, 실험 이름은 <name>-<run> 이다.
 // 그래서 멈췄다 다시 연 실험은 이름이 달라 앞 숫자와 섞이지 않는다.
+import { isVisibleText } from "../../registry/word-rules";
 import { isAuthorized } from "./auth";
+import { isFlagState, type FlagState } from "./flag-state";
 import { json, type Handler } from "./http";
 import { badRequest, readJsonObject } from "./validate";
 
-export const FLAG_STATES = ["all_a", "split", "all_b"] as const;
-export type FlagState = (typeof FLAG_STATES)[number];
+export { FLAG_STATES, isFlagState, type FlagState } from "./flag-state";
 
 export type FlagDef = { name: string; a: string; b: string; note: string };
 
@@ -25,9 +26,6 @@ const MAX_BY = 100;
 const MAX_TRIES = 3;
 
 type Row = { name: string; state: FlagState; run: number; updated_at: string };
-
-export const isFlagState = (value: unknown): value is FlagState =>
-  typeof value === "string" && (FLAG_STATES as readonly string[]).includes(value);
 
 /** 실험 이름 꼴은 여기 한 곳에서만 만든다. */
 const experimentName = (name: string, run: number): string => `${name}-${run}`;
@@ -75,10 +73,9 @@ export const getAdminFlags: Handler = async (request, env) => {
   return Response.json({ flags: FLAGS.map((def) => toAdmin(def, rows.get(def.name))), log }, { headers: NO_STORE });
 };
 
-// 바꾼 사람 이름. 제어 문자 · 서식 문자(방향 바꾸기 등)는 받지 않는다(기록 화면을 깨뜨린다). 단어 규칙(registry/word-rules.ts)과 같은 판정.
-const hasControl = (text: string): boolean => /[\p{Cc}\p{Cf}]/u.test(text);
+// 바꾼 사람 이름. 빈 글 · 제어 글자 · 방향 바꾸기 같은 서식 글자는 받지 않는다(기록 화면을 깨뜨린다). 판정은 단어 칸과 같다(registry/word-rules.ts).
 const parseBy = (value: unknown): string | null =>
-  typeof value === "string" && value.trim().length >= 1 && value.length <= MAX_BY && !hasControl(value) ? value.trim() : null;
+  typeof value === "string" && value.length <= MAX_BY && isVisibleText(value) ? value.trim() : null;
 
 /**
  * PUT /api/admin/flags `{ name, state, by }` → 200 `{ flag }`.
