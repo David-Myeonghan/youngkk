@@ -90,7 +90,7 @@ describe("GET /api/stats 기간 검사", () => {
 describe("GET /api/stats 집계", () => {
   const stats = async (from = D1, to = D3) => (await get(`?from=${from}&to=${to}`)).json<{
     days: { day: string; opened: number; started: number; completed: number; shared: number; returnedNextDay: number }[];
-    experiments: { id: string; variant: string; exposed: number; completed: number; shared: number }[];
+    experiments: { id: string; variant: string; exposed: number; completed: number; shared: number; opened: number }[];
     hosts: { host: string; appVersion: string; opened: number }[];
     shareVia: Record<string, number>;
     shareAttempts: Record<string, number>;
@@ -143,7 +143,7 @@ describe("GET /api/stats 집계", () => {
   it("실험별 수는 노출을 받은 사람의 같은 실험 · 같은 변형 표시가 붙은 이벤트만 센다", async () => {
     const exposure = (anon: string, exp: string, variant: string) =>
       seed(D2, anon, "experiment_exposure", { props: { exp, variant } });
-    const tag = (exp: string, variant: string, extra: Record<string, unknown> = {}) => ({ props: { exp, variant, ...extra } });
+    const tag = (exp: string, variant: string, extra: Record<string, unknown> = {}) => ({ props: { arms: `${exp}=${variant}`, ...extra } });
     await insertEvents(env, [
       exposure("anon-aaaaaaaa", "e1", "A"), exposure("anon-aaaaaaaa", "e1", "A"),
       exposure("anon-bbbbbbbb", "e1", "A"),
@@ -163,35 +163,36 @@ describe("GET /api/stats 집계", () => {
       seed(D2, "anon-ffffffff", "experiment_exposure", { props: { exp: 5, variant: "A" } }),
     ]);
     expect((await stats()).experiments).toEqual([
-      { id: "e1", variant: "A", exposed: 2, completed: 1, shared: 1 },
-      { id: "e1", variant: "B", exposed: 1, completed: 1, shared: 0 },
-      { id: "e2", variant: "X", exposed: 1, completed: 1, shared: 1 },
+      { id: "e1", variant: "A", exposed: 2, completed: 1, shared: 1, opened: 0 },
+      { id: "e1", variant: "B", exposed: 1, completed: 1, shared: 0, opened: 0 },
+      { id: "e2", variant: "X", exposed: 1, completed: 1, shared: 1, opened: 0 },
     ]);
   });
 
   it("노출 뒤 범위 밖에서만 완료한 사람은 completed 에 세지 않는다", async () => {
-    const arm = { props: { exp: "e1", variant: "A" } };
+    const arm = { props: { arms: "e1=A" } };
     await insertEvents(env, [
-      seed(D2, "anon-aaaaaaaa", "experiment_exposure", arm),
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: { exp: "e1", variant: "A" } }),
       seed("2026-12-30", "anon-aaaaaaaa", "round_complete", arm),
       seed("2026-12-30", "anon-aaaaaaaa", "share_done", { props: { ...arm.props, via: "native", completed: true } }),
     ]);
-    expect((await stats()).experiments).toEqual([{ id: "e1", variant: "A", exposed: 1, completed: 0, shared: 0 }]);
+    expect((await stats()).experiments).toEqual([{ id: "e1", variant: "A", exposed: 1, completed: 0, shared: 0, opened: 0 }]);
   });
 
   it("표시 없는 완료는 노출된 판이 아니므로 세지 않고, 표시 있는 완료와 겹쳐도 한 번만 센다", async () => {
-    const arm = (variant: string) => ({ props: { exp: "funny-wrong", variant } });
+    const exposed = (variant: string) => ({ props: { exp: "funny-wrong", variant } });
+    const arm = (variant: string) => ({ props: { arms: `funny-wrong=${variant}` } });
     await insertEvents(env, [
-      seed(D2, "anon-aaaaaaaa", "experiment_exposure", arm("off")),
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", exposed("off")),
       seed(D2, "anon-aaaaaaaa", "round_complete"),
       seed(D2, "anon-aaaaaaaa", "round_complete", arm("off")),
-      seed(D2, "anon-bbbbbbbb", "experiment_exposure", arm("off")),
+      seed(D2, "anon-bbbbbbbb", "experiment_exposure", exposed("off")),
       seed(D2, "anon-bbbbbbbb", "round_complete"),
-      seed(D2, "anon-cccccccc", "experiment_exposure", arm("off")),
+      seed(D2, "anon-cccccccc", "experiment_exposure", exposed("off")),
       seed(D2, "anon-cccccccc", "round_complete", arm("on")),
     ]);
     expect((await stats()).experiments).toEqual([
-      { id: "funny-wrong", variant: "off", exposed: 3, completed: 1, shared: 0 },
+      { id: "funny-wrong", variant: "off", exposed: 3, completed: 1, shared: 0, opened: 0 },
     ]);
   });
 
@@ -200,24 +201,65 @@ describe("GET /api/stats 집계", () => {
     const plain = { props: { exp: "funny-wrong-1", variant: "off" } };
     await insertEvents(env, [
       seed(D2, "anon-aaaaaaaa", "experiment_exposure", forced),
-      seed(D2, "anon-aaaaaaaa", "round_complete", forced),
+      seed(D2, "anon-aaaaaaaa", "round_complete", { props: { arms: "funny-wrong-1=off", forced: true } }),
       seed(D2, "anon-bbbbbbbb", "experiment_exposure", plain),
-      seed(D2, "anon-bbbbbbbb", "round_complete", plain),
+      seed(D2, "anon-bbbbbbbb", "round_complete", { props: { arms: "funny-wrong-1=off" } }),
       seed(D2, "anon-cccccccc", "experiment_exposure", { props: { ...plain.props, forced: false } }),
     ]);
-    expect((await stats()).experiments).toEqual([{ id: "funny-wrong-1", variant: "off", exposed: 2, completed: 1, shared: 0 }]);
+    expect((await stats()).experiments).toEqual([{ id: "funny-wrong-1", variant: "off", exposed: 2, completed: 1, shared: 0, opened: 0 }]);
   });
 
   it("강제를 풀고 다시 노출된 기기는 노출로 세되, 강제 중에 한 완주 · 공유는 세지 않는다", async () => {
     const forced = { exp: "funny-wrong-1", variant: "on", forced: true };
     const plain = { exp: "funny-wrong-1", variant: "on" };
+    const forcedArms = { arms: "funny-wrong-1=on", forced: true };
     await insertEvents(env, [
       seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: forced }),
-      seed(D2, "anon-aaaaaaaa", "round_complete", { props: forced }),
-      seed(D2, "anon-aaaaaaaa", "share_done", { props: { ...forced, via: "native", completed: true } }),
+      seed(D2, "anon-aaaaaaaa", "round_complete", { props: forcedArms }),
+      seed(D2, "anon-aaaaaaaa", "share_done", { props: { ...forcedArms, via: "native", completed: true } }),
       seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: plain }),
     ]);
-    expect((await stats()).experiments).toEqual([{ id: "funny-wrong-1", variant: "on", exposed: 1, completed: 0, shared: 0 }]);
+    expect((await stats()).experiments).toEqual([{ id: "funny-wrong-1", variant: "on", exposed: 1, completed: 0, shared: 0, opened: 0 }]);
+  });
+
+  it("한 판에 실린 실험 둘은 각 실험의 완주 · 공유에 함께 센다", async () => {
+    const arms = "funny-wrong-2=on;share-label-1=quiz";
+    await insertEvents(env, [
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: { exp: "funny-wrong-2", variant: "on" } }),
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: { exp: "share-label-1", variant: "quiz" } }),
+      seed(D2, "anon-aaaaaaaa", "round_complete", { props: { arms } }),
+      seed(D2, "anon-aaaaaaaa", "share_done", { props: { arms, ...done } }),
+    ]);
+    expect((await stats()).experiments).toEqual([
+      { id: "funny-wrong-2", variant: "on", exposed: 1, completed: 1, shared: 1, opened: 0 },
+      { id: "share-label-1", variant: "quiz", exposed: 1, completed: 1, shared: 1, opened: 0 },
+    ]);
+  });
+
+  it("실험 이름 · 변형은 통째로만 맞춘다(e1 은 e10 이 아니고, A 는 AB 가 아니다)", async () => {
+    await insertEvents(env, [
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: { exp: "e1", variant: "A" } }),
+      seed(D2, "anon-aaaaaaaa", "round_complete", { props: { arms: "e10=A;e1=AB" } }),
+      seed(D2, "anon-aaaaaaaa", "share_done", { props: { arms: "xe1=A", ...done } }),
+      seed(D2, "web-0001", "share_open", { props: { arms: "e1=AB;e10=A" } }),
+    ]);
+    expect((await stats()).experiments).toEqual([{ id: "e1", variant: "A", exposed: 1, completed: 0, shared: 0, opened: 0 }]);
+  });
+
+  it("opened 는 그 기간 share_open 중 그 실험 · 변형이 실린 건수(연 사람은 매번 새 번호라 건수로 센다)", async () => {
+    await insertEvents(env, [
+      seed(D2, "anon-aaaaaaaa", "experiment_exposure", { props: { exp: "share-label-1", variant: "quiz" } }),
+      seed(D2, "anon-bbbbbbbb", "experiment_exposure", { props: { exp: "share-label-1", variant: "share" } }),
+      seed(D2, "open-0001", "share_open", { props: { arms: "share-label-1=quiz;result-copy-1=now" } }),
+      seed(D3, "open-0002", "share_open", { props: { arms: "share-label-1=quiz" } }),
+      seed(D2, "open-0003", "share_open", { props: { arms: "share-label-1=share" } }),
+      seed("2026-12-30", "open-0004", "share_open", { props: { arms: "share-label-1=share" } }),
+      seed(D2, "open-0005", "share_open"),
+    ]);
+    expect((await stats()).experiments).toEqual([
+      { id: "share-label-1", variant: "quiz", exposed: 1, completed: 0, shared: 0, opened: 2 },
+      { id: "share-label-1", variant: "share", exposed: 1, completed: 0, shared: 0, opened: 1 },
+    ]);
   });
 
   it("hosts 는 host · 앱 버전(null 은 빈 글)별 app_open 사람 수", async () => {
@@ -255,10 +297,11 @@ describe("GET /api/stats 집계", () => {
 
   it("끝까지 공유한 사람만 shared: 취소한 공유와 via none 은 시도로만 센다", async () => {
     const arm = { exp: "e1", variant: "A" };
+    const arms = { arms: "e1=A" };
     await insertEvents(env, [
-      seed(D2, "anon-aaaaaaaa", "share_done", { props: { via: "native", completed: true, ...arm } }),
-      seed(D2, "anon-bbbbbbbb", "share_done", { props: { via: "web-share", completed: false, ...arm } }),
-      seed(D2, "anon-cccccccc", "share_done", { props: { via: "none", completed: false, ...arm } }),
+      seed(D2, "anon-aaaaaaaa", "share_done", { props: { via: "native", completed: true, ...arms } }),
+      seed(D2, "anon-bbbbbbbb", "share_done", { props: { via: "web-share", completed: false, ...arms } }),
+      seed(D2, "anon-cccccccc", "share_done", { props: { via: "none", completed: false, ...arms } }),
       ...["anon-aaaaaaaa", "anon-bbbbbbbb", "anon-cccccccc"].map((a) =>
         seed(D2, a, "experiment_exposure", { props: arm })),
     ]);
@@ -266,7 +309,7 @@ describe("GET /api/stats 집계", () => {
     expect(s.days[0]?.shared).toBe(1);
     expect(s.shareVia).toEqual({ native: 1 });
     expect(s.shareAttempts).toEqual({ native: 1, "web-share": 1, none: 1 });
-    expect(s.experiments).toEqual([{ id: "e1", variant: "A", exposed: 3, completed: 0, shared: 1 }]);
+    expect(s.experiments).toEqual([{ id: "e1", variant: "A", exposed: 3, completed: 0, shared: 1, opened: 0 }]);
   });
 
   it("POST 는 405", async () => {

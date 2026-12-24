@@ -17,6 +17,7 @@ on:
       - "bridge/**"
       - "quiz-core/**"
       - "quiz-state/**"
+      - "telemetry/**"
       - "api/**"
       - "tools/privacy/**"
       - "tools/support/**"

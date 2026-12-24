@@ -78,7 +78,11 @@ describe("PUT /api/admin/flags", () => {
       { name: "funny-wrong", from: "split", to: "all_b", experiment: null, by: "bo" },
       { name: "funny-wrong", from: "all_a", to: "split", experiment: "funny-wrong-1", by: "david" },
     ]);
-    expect(flags).toMatchObject([{ name: "funny-wrong", a: "on", b: "off", state: "all_b", run: 1, experiment: null }]);
+    expect(flags).toMatchObject([
+      { name: "funny-wrong", a: "on", b: "off", state: "all_b", run: 1, experiment: null },
+      { name: "share-label", a: "share", b: "quiz", state: "all_a", run: 0, experiment: null },
+      { name: "result-copy", a: "now", b: "new", state: "all_a", run: 0, experiment: null },
+    ]);
   });
 
   it("읽은 뒤 다른 화면이 먼저 바꿨으면 덮어쓰지 않고 다시 읽는다", async () => {
@@ -111,7 +115,10 @@ describe("PUT /api/admin/flags", () => {
     );
     expect(fired).toBe(true);
     expect((await res.json<{ flag: AdminFlag }>()).flag.experiment).toBe("funny-wrong-5");
-    expect(await (await publicFlags()).json()).toEqual({ version: 1, flags: { "funny-wrong": { state: "split", experiment: "funny-wrong-5" } } });
+    expect(await (await publicFlags()).json()).toEqual({
+      version: 1,
+      flags: { "funny-wrong": { state: "split", experiment: "funny-wrong-5" }, "share-label": { state: "all_a" }, "result-copy": { state: "all_a" } },
+    });
     expect((await adminList()).log).toEqual([]);
   });
 

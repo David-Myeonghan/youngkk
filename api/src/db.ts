@@ -49,11 +49,18 @@ export type DayStats = {
 
 export type Stats = {
   days: DayStats[];
-  experiments: { id: string; variant: string; exposed: number; completed: number; shared: number }[];
+  experiments: { id: string; variant: string; exposed: number; completed: number; shared: number; opened: number }[];
   hosts: { host: string; appVersion: string; opened: number }[];
   shareVia: Record<string, number>;
   shareAttempts: Record<string, number>;
 };
+
+/**
+ * 이벤트(표 별명 alias)의 arms 글에 노출 줄 x 의 「실험=변형」이 통째로 들었는가. 양쪽을 ";" 로 감싸서
+ * e1 이 e10 에, A 가 AB 에 걸리지 않는다. arms 글의 꼴은 quiz-core/shareArms.ts 가 정한다.
+ */
+const carriesArm = (alias: "c" | "s" | "o"): string =>
+  `instr(';' || json_extract(${alias}.props, '$.arms') || ';', ';' || x.id || '=' || x.variant || ';') > 0`;
 
 export const readStats = async (env: Env, from: string, to: string): Promise<Stats> => {
   const funnel = env.DB.prepare(
@@ -79,15 +86,19 @@ export const readStats = async (env: Env, from: string, to: string): Promise<Sta
        SUM(EXISTS (
          SELECT 1 FROM events c
          WHERE c.anon_id = x.anon_id AND c.name = 'round_complete' AND c.day BETWEEN ?1 AND ?2
-           AND json_extract(c.props, '$.exp') = x.id AND json_extract(c.props, '$.variant') = x.variant
+           AND ${carriesArm("c")}
            AND json_type(c.props, '$.forced') IS NOT 'true'
        )) AS completed,
        SUM(EXISTS (
          SELECT 1 FROM events s
          WHERE s.anon_id = x.anon_id AND s.name = 'share_done' AND json_extract(s.props, '$.completed') = 1 AND s.day BETWEEN ?1 AND ?2
-           AND json_extract(s.props, '$.exp') = x.id AND json_extract(s.props, '$.variant') = x.variant
+           AND ${carriesArm("s")}
            AND json_type(s.props, '$.forced') IS NOT 'true'
-       )) AS shared
+       )) AS shared,
+       (SELECT COUNT(*) FROM events o
+         WHERE o.name = 'share_open' AND o.day BETWEEN ?1 AND ?2
+           AND ${carriesArm("o")}
+       ) AS opened
      FROM (
        SELECT DISTINCT json_extract(props, '$.exp') AS id, json_extract(props, '$.variant') AS variant, anon_id
        FROM events
@@ -135,6 +146,7 @@ export const readStats = async (env: Env, from: string, to: string): Promise<Sta
       exposed: Number(row.exposed),
       completed: Number(row.completed),
       shared: Number(row.shared),
+      opened: Number(row.opened),
     })),
     hosts: (h.results).map((row) => ({
       host: String(row.host),

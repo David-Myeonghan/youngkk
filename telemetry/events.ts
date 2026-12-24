@@ -1,4 +1,4 @@
-import type { EventName } from "../quiz-core/events";
+import { MAX_PROP_STRING, type EventName } from "../quiz-core/events";
 import { LOCALE } from "../quiz-state/locale";
 import type { KeyValue } from "../quiz-state/progress";
 import { createQueue, type PropValue, type QueuedEvent } from "./queue";
@@ -6,7 +6,6 @@ import { buildBody, eventsUrl, sendEvents, type Envelope } from "./send";
 
 const FLUSH_DELAY_MS = 2000;
 const MAX_PROPS = 20;
-const MAX_STRING = 200;
 const PROP_KEY = /^[a-z][A-Za-z0-9_]{0,31}$/;
 
 /** 서버와 같은 규칙. 기기를 떠나기 전에 한 번 더 걸러서 개인정보가 나갈 길을 없앤다. */
@@ -18,7 +17,7 @@ export function sanitizeProps(raw: Record<string, unknown> | undefined): Record<
     if (count >= MAX_PROPS) break;
     if (!PROP_KEY.test(key)) continue;
     const ok =
-      (typeof value === "string" && !value.includes("@") && [...value].length <= MAX_STRING) ||
+      (typeof value === "string" && !value.includes("@") && [...value].length <= MAX_PROP_STRING) ||
       (typeof value === "number" && Number.isFinite(value)) ||
       typeof value === "boolean";
     if (!ok) continue;

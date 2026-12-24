@@ -9,13 +9,13 @@ const SPLIT = contract.public.split;
 
 describe("parseFlags", () => {
   it("서버 계약의 세 예시를 그대로 읽는다", () => {
-    expect(parseFlags(contract.public.all_a)).toEqual({ "funny-wrong": { state: "all_a" } });
-    expect(parseFlags(contract.public.split)).toEqual({ "funny-wrong": { state: "split", experiment: "funny-wrong-1" } });
-    expect(parseFlags(contract.public.all_b)).toEqual({ "funny-wrong": { state: "all_b" } });
+    expect(parseFlags(contract.public.all_a)).toEqual({ "funny-wrong": { state: "all_a" }, "share-label": { state: "all_a" }, "result-copy": { state: "all_a" } });
+    expect(parseFlags(contract.public.split)).toEqual({ "funny-wrong": { state: "split", experiment: "funny-wrong-1" }, "share-label": { state: "all_a" }, "result-copy": { state: "all_a" } });
+    expect(parseFlags(contract.public.all_b)).toEqual({ "funny-wrong": { state: "all_b" }, "share-label": { state: "all_a" }, "result-copy": { state: "all_a" } });
   });
 
   it("세 상태를 읽고 모르는 칸은 무시한다", () => {
-    expect(parseFlags(SPLIT)).toEqual({ "funny-wrong": { state: "split", experiment: "funny-wrong-1" } });
+    expect(parseFlags(SPLIT)).toEqual({ "funny-wrong": { state: "split", experiment: "funny-wrong-1" }, "share-label": { state: "all_a" }, "result-copy": { state: "all_a" } });
     expect(parseFlags({ version: 1, flags: { a: { state: "all_a", extra: 1 }, b: { state: "all_b" } }, more: true })).toEqual({ a: { state: "all_a" }, b: { state: "all_b" } });
   });
 
