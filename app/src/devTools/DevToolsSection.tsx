@@ -2,13 +2,13 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { View } from "react-native";
 import type { KeyValue } from "../../../quiz-state/progress";
-import { loadOverride, saveOverride, type ExperimentDef, type Override } from "../flags/experiments";
+import { EXPERIMENTS, loadOverride, saveOverride, type ExperimentDef, type Override } from "../flags/experiments";
 import { installSeed } from "../flags/funnyWrong";
 import { loadFlags } from "../flags/remoteFlags";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Text } from "../ui/Text";
 import { FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
-import { DEV_TOOLS_COPY, DEV_TOOLS_EXPERIMENTS, devToolsStatus, overrideOptions } from "./model";
+import { DEV_TOOLS_COPY, devToolsStatus, overrideOptions } from "./model";
 
 /** 실험 하나의 강제값 고르기. testID 는 devtools-<flag>-<자동|변형> 과 devtools-<flag>-status. */
 function ExperimentRow({ store, def, seed }: { store: KeyValue; def: ExperimentDef; seed: string }) {
@@ -34,7 +34,7 @@ export function DevToolsSection({ store }: { store: KeyValue }) {
   return (
     <View testID="devtools" style={{ marginTop: SPACE.lg, gap: SPACE.md, padding: SPACE.md, borderRadius: RADIUS.md, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface }}>
       <Text accessibilityRole="header" style={{ fontWeight: "800" }}>{DEV_TOOLS_COPY.title}</Text>
-      {DEV_TOOLS_EXPERIMENTS.map((def) => <ExperimentRow key={def.flag} store={store} def={def} seed={seed} />)}
+      {EXPERIMENTS.map((def) => <ExperimentRow key={def.flag} store={store} def={def} seed={seed} />)}
       <Text style={{ color: palette.muted, fontSize: FONT.xs }}>{DEV_TOOLS_COPY.hint}</Text>
     </View>
   );

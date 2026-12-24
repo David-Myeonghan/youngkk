@@ -87,12 +87,30 @@ describe("chooseRound", () => {
     expect(choice.resultCopy).toBe("now");
   });
 
-  it("강제는 실험마다 따로 먹는다. 모르는 강제값은 자동으로 본다", () => {
+  it("강제는 그 실험의 화면에만 먹고, 모르는 강제값은 자동으로 본다", () => {
+    const auto = chooseRound(all, "s");
     const choice = chooseRound(all, "s", (def) => (def.flag === "share-label" ? "quiz" : def.flag === "result-copy" ? "weird" : "auto"));
     expect(choice.shareLabel).toBe("quiz");
+    expect(choice.funnyWrong).toBe(auto.funnyWrong);
+    expect(choice.resultCopy).toBe(auto.resultCopy);
+  });
+
+  it("강제가 하나라도 있으면 그 판의 실험 칸 전부가 forced(통계에서 판이 통째로 빠진다)", () => {
+    const choice = chooseRound(all, "s", (def) => (def.flag === "share-label" ? "quiz" : "auto"));
+    expect(choice.arms.map((a) => a.forced)).toEqual([true, true, true]);
     expect(choice.arms[1]).toEqual({ exp: "share-label-1", variant: "quiz", forced: true });
-    expect(choice.arms[0]?.forced).toBeUndefined();
-    expect(choice.arms[2]?.forced).toBeUndefined();
+  });
+
+  it("모두 A 인 실험만 강제해도 반반인 다른 실험의 칸이 forced 가 된다", () => {
+    const flags: Flags = { "funny-wrong": { state: "split", experiment: "funny-wrong-2" }, "share-label": { state: "all_a" } };
+    const choice = chooseRound(flags, "s", (def) => (def.flag === "share-label" ? "quiz" : "auto"));
+    expect(choice.shareLabel).toBe("quiz");
+    expect(choice.arms).toHaveLength(1);
+    expect(choice.arms[0]).toMatchObject({ exp: "funny-wrong-2", forced: true });
+  });
+
+  it("강제가 없으면 forced 가 붙지 않는다", () => {
+    expect(chooseRound(all, "s").arms.every((a) => a.forced === undefined)).toBe(true);
   });
 });
 

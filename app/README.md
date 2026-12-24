@@ -23,7 +23,7 @@ React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 ·
 - 판 고르기(`beginRound`): 마지막에 맞힌 단어는 새 판에 넣지 않는다. 틀린 단어와 안 푼 단어에서 이번 주 새 단어 3개를 먼저 넣고 나머지를 무작위로 채운다. 그것으로 열 개가 안 되면 오래전에 맞힌 단어부터 채운다(`quiz-core/round.ts`의 `solvedAt`). 틀린 단어를 다시 맞히면 그 뒤로는 빠진다.
 - 문제: 왼쪽 위 「닫기」, 가운데 「n / N」, 진행 막대, 묻는 글, 말풍선, 보기 넷. 고르면 진동(맞음 · 틀림)과 정답 표시를 보이고 650ms 뒤 단어 카드로 바뀐다.
 - 단어 카드: 「맞았어요」 · 「아쉬워요」, 「정답: …」, 틀렸으면 「고른 답: …」, 단어 · 뜻 · 예문 · 유래 · 출처 · 「공유하기」(단어 상세와 같다), 「다음」 또는 마지막에 「결과 보기」.
-- 결과: 점수, 등급 문구, 그 바로 아래 버튼들 「공유하기」(기기 공유 창에 점수 카드 그림과 「{점수}점 — {문구} {웹 출처}/?r={점수}」 글. 아래 「결과 카드 공유」. 점수는 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세). 맨 아래 붙박이 자리에 광고 배너(아래 「광고」 절). 버튼은 화면 위쪽에 있어서 배너가 뜨고 사라져도 움직이지 않는다.
+- 결과: 점수, 등급 문구(`result-copy` 실험: 지금 문구 · 새 문구), 그 바로 아래 버튼들 「공유하기」 또는 「친구한테 문제 내기」(`share-label` 실험. 기기 공유 창에 점수 카드 그림과 「{점수}점 — {문구} {웹 출처}/?r={점수}」 글. 실험 중에 만든 판이면 주소 끝에 `&x=<실험.변형~…>`가 붙는다. 아래 「결과 카드 공유」. 점수는 열 문제 판의 점수라서 열 문제가 아닌 작은 복습 판에는 「공유하기」가 없고 「한 판 더」가 첫 버튼이다), 「한 판 더」, 「처음으로」, 틀린 단어가 있으면 「틀린 단어 다시 풀기 (n)」, 이번 판의 단어와 맞힘 · 틀림(누르면 단어 상세). 맨 아래 붙박이 자리에 광고 배너(아래 「광고」 절). 버튼은 화면 위쪽에 있어서 배너가 뜨고 사라져도 움직이지 않는다.
 - 단어장(단어장 탭): 풀어 본 단어만 가나다순으로, 단어 · 뜻 · 마지막 결과(결과 화면과 같은 줄) · 별(즐겨찾기). 거르기 「전체」 · 「틀린 것」 · 「즐겨찾기」. 「즐겨찾기」에서 별을 끄면 별이 먼저 꺼지고 0.15초 뒤 줄이 0.2초 동안 오른쪽으로 밀려 나가며 사라지고, 아래 줄들이 0.2초 동안 올라온다(`src/ui/SlideAway.tsx`, 기기의 「동작 줄이기」가 켜져 있으면 밀지 않고 흐려지기만 하고 아래 줄도 움직이지 않는다). 밀려 나가는 중에 별을 다시 켜면 제자리로 돌아온다. 아직 아무것도 풀지 않았으면 「한 판을 풀면 여기에 모여요」와 「시작」, 거르기에 맞는 단어가 없으면 「여기에 해당하는 단어가 아직 없어요」. 「틀린 것」에 줄이 있으면 「다시 풀기」(홈 · 결과의 버튼과 같은 `reviewEntry` 의 단어). 줄을 누르면 단어 상세. 목록은 `FlatList` 라 보이는 줄만 그린다. 기록은 답한 단어에만 생겨서 즐겨찾기도 풀어 본 단어에만 단다.
 - 단어 상세: 단어 · 뜻 · 예문 전부 · 유래 · 출처 · 「공유하기」(단어 카드와 같은 조각 `src/ui/WordContent.tsx`, 카드는 예문을 둘까지).
   - 「출처」: 단어의 출처 주소마다 한 줄. 줄의 글은 사이트 이름(주소의 호스트에서 맨 앞 `www.`를 뺀 것)이고, 누르면 기기 브라우저로 그 주소를 연다(화면 읽기: 사이트 이름, 링크, 힌트 「브라우저에서 열어요」). 줄 높이는 설정의 줄과 같은 56pt 이상이다. 출처가 없는 단어(출처를 싣기 전의 옛 꾸러미 · 옛 보관 단어)는 「출처」 칸이 없다.
@@ -33,7 +33,7 @@ React Navigation의 native stack이 맨 아래에 아래 탭 둘(「퀴즈」 ·
 틀린 단어 다시 풀기는 지금 단어 목록에 있는, 마지막에 틀린 단어로 판을 만든다(`beginReview`. 열 개가 넘으면 그중 열 개). 판이 열 문제보다 작아도 위쪽 「n / N」, 진행 막대, 결과의 점수와 등급 문구(맞힌 비율)는 판 크기를 따른다. 풀던 판이 있어도 묻지 않고 새 판으로 바꾼다(「새로 시작」과 같다).
 
 문제와 단어 카드는 서로를 바꿔(replace) 가며 탭 위에 한 장만 쌓인다. 이 둘에서는 가장자리 밀기로 뒤로 가지 않고, 「닫기」가 묻지 않고 홈으로 간다(판은 답할 때마다 저장돼 있다). 단어장 탭에서 시작한 판도 닫거나 「처음으로」를 누르면 퀴즈 탭의 홈이다(`src/navigation/actions.ts`의 `goHome`). 마지막 카드에서 닫거나 그때 앱이 꺼져도 홈의 「결과 보기」가 그 판의 결과로 보내고, 결과 화면에 들어갈 때 푼 판 수를 한 번 세고, 그때 판을 끝낸 날(기기 현지 날짜)과 최고 점수도 적는다(`finish`). 결과에서 밀면 판을 시작한 탭이다. 단어 상세 · 설정은 밀거나 「뒤로」를 누르면 연 화면으로 돌아간다. 출처를 연 브라우저에서 앱으로 돌아오면 그 화면 그대로다.
-웃긴 오답은 서버의 기능 스위치 `funny-wrong`을 따른다. 앱은 켤 때와 앞으로 돌아올 때 `/api/flags`를 받아 보관하고, 판을 만들 때 보관한 값을 판에 적는다(바뀐 값은 다음 판부터, 이어 푸는 판은 처음 값 그대로). 받은 값이 없으면 모두 A(웃긴 오답 켬)다. 반반(split)이면 기기 안의 무작위 값(`yk.install.v1`, 서버로 보내지 않음)과 실험 이름으로 켬 · 끔을 고정해 나눈다. 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
+웃긴 오답 · 결과 공유 버튼 글 · 등급 문구는 서버의 기능 스위치 `funny-wrong` · `share-label` · `result-copy`를 따른다(`src/flags/experiments.ts`). 앱은 켤 때와 앞으로 돌아올 때 `/api/flags`를 받아 보관하고, 판을 만들 때 보관한 값을 판에 적는다(바뀐 값은 다음 판부터, 이어 푸는 판은 처음 값 그대로). 받은 값이 없으면 모두 A(웃긴 오답 켬 · 「공유하기」 · 지금 문구)다. 반반(split)이면 기기 안의 무작위 값(`yk.install.v1`, 서버로 보내지 않음)과 실험 이름으로 변형을 고정해 나눈다. 실험 이름이 달라 실험끼리의 배정은 서로 따로다. 글자 크기 설정을 따르되 1.6배에서 멈추고, 이미 큰 제목 · 점수 · 단어는 1.2배에서 멈춘다. 누르는 곳은 48pt 이상, 색은 웹의 토큰 13개(밝은 · 어두운)다.
 
 ## 시뮬레이터에서 돌려 보기 (Release 빌드)
 
@@ -42,9 +42,9 @@ Metro 없이 JS 번들을 앱에 넣는 Release 구성으로 만든다. 꾸러�
 ```
 npm run words -w app -- --fixture
 cd app
-APP_PROFILE=development EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev npx expo prebuild --platform ios
+APP_PROFILE=development EXPO_PUBLIC_WEB_URL=http://localhost:9 npx expo prebuild --platform ios
 cd ios
-APP_PROFILE=development EXPO_PUBLIC_WEB_URL=https://mwonmal.mydav.dev xcodebuild -workspace app.xcworkspace -scheme app \
+APP_PROFILE=development EXPO_PUBLIC_WEB_URL=http://localhost:9 xcodebuild -workspace app.xcworkspace -scheme app \
   -configuration Release -sdk iphonesimulator -destination 'id=<시뮬레이터 UDID>' -derivedDataPath <빌드 폴더> build
 xcrun simctl boot <시뮬레이터 UDID>
 xcrun simctl install <시뮬레이터 UDID> <빌드 폴더>/Build/Products/Release-iphonesimulator/app.app
@@ -82,7 +82,7 @@ maestro --device <시뮬레이터 UDID> test app/e2e/reminder-denied.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/home.yaml
 ```
 
-설정의 「테스트 도구」(실험마다 자동 · A · B: 웃긴 오답 켬 · 끔, 공유 버튼 글 「공유하기」 · 「문제 내기」, 결과 문구 지금 · 새 문구)는 개발 빌드, 또는 `EXPO_PUBLIC_DEV_TOOLS=testflight`로 만든 빌드가 sandbox(TestFlight · Xcode로 깐 빌드 · 시뮬레이터)에 깔렸을 때만 보인다. 스토어에 내는 `production` 프로필에는 이 값이 없고, TestFlight로 돌려 볼 빌드는 `testflight` 프로필로 만든다. 고른 기기의 실험 이벤트에는 `forced: true`가 붙어 통계에서 빠지고, 결과 공유 주소에 실험 묶음(`x=`)을 붙이지 않아 링크 열림에서도 빠진다. 이 흐름은 위 Release 빌드 명령의 `expo prebuild` · `xcodebuild` 앞에 `EXPO_PUBLIC_DEV_TOOLS=testflight`를 붙여 만든 앱으로 돌린다(2026-12-21 yk-agent에서 통과).
+설정의 「테스트 도구」(실험마다 자동 · A · B: 웃긴 오답 켬 · 끔, 공유 버튼 글 「공유하기」 · 「문제 내기」, 결과 문구 지금 · 새 문구)는 개발 빌드, 또는 `EXPO_PUBLIC_DEV_TOOLS=testflight`로 만든 빌드가 sandbox(TestFlight · Xcode로 깐 빌드 · 시뮬레이터)에 깔렸을 때만 보인다. 스토어에 내는 `production` 프로필에는 이 값이 없고, TestFlight로 돌려 볼 빌드는 `testflight` 프로필로 만든다. 하나라도 고르면 그 판의 실험 칸 전부에 `forced: true`가 붙어 노출 · 완주 · 공유에서 빠지고, 결과 공유 주소에 실험 묶음(`x=`)을 붙이지 않아 링크 열림에서도 빠진다. 이 흐름은 위 Release 빌드 명령의 `expo prebuild` · `xcodebuild` 앞에 `EXPO_PUBLIC_DEV_TOOLS=testflight`를 붙여 만든 앱으로 돌린다(2026-12-21 yk-agent에서 통과).
 
 ```
 maestro --device <시뮬레이터 UDID> test app/e2e/funny-wrong.yaml

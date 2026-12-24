@@ -75,19 +75,27 @@ export function chooseVariant<D extends ExperimentDef>(flags: Flags, def: D, see
   return { variant: flag?.state === "all_b" ? def.b : def.a };
 }
 
-/** 새 판의 화면 값과 실험 칸들. override 는 실험마다 강제값을 준다(테스트 도구가 꺼진 빌드는 늘 auto). */
-export function chooseRound(flags: Flags, seed: string, override: (def: ExperimentDef) => string = () => "auto"): RoundChoice {
+/**
+ * 새 판의 화면 값과 실험 칸들. override 는 실험마다 강제값을 준다(테스트 도구가 꺼진 빌드는 늘 auto).
+ * 강제값이 하나라도 있으면(그 flag 가 반반이 아니어도) 그 판의 실험 칸 전부에 forced: true 를 붙인다.
+ * 강제한 판은 다른 실험의 화면도 섞인 판이라, 노출 · 완주 · 공유 · 링크 열림에서 통째로 빠져야 숫자가 맞는다.
+ */
+export function chooseRound(flags: Flags, seed: string, override: (def: ExperimentDef) => Override = () => "auto"): RoundChoice {
+  let anyForced = false;
   const pick = <D extends ExperimentDef>(def: D) => {
     const value = override(def);
-    return chooseVariant(flags, def, seed, value === def.a || value === def.b ? value : "auto");
+    const effective: Override<D> = value === def.a || value === def.b ? value : "auto";
+    if (effective !== "auto") anyForced = true;
+    return chooseVariant(flags, def, seed, effective);
   };
   const funny = pick(FUNNY_WRONG);
   const share = pick(SHARE_LABEL);
   const copy = pick(RESULT_COPY_FLAG);
+  const arms = [funny, share, copy].flatMap((p) => (p.arm === undefined ? [] : [p.arm]));
   return {
     funnyWrong: funny.variant === FUNNY_WRONG.a,
     shareLabel: share.variant satisfies ShareLabel,
     resultCopy: copy.variant satisfies ResultCopy,
-    arms: [funny, share, copy].flatMap((p) => (p.arm === undefined ? [] : [p.arm])),
+    arms: anyForced ? arms.map((arm) => ({ ...arm, forced: true as const })) : arms,
   };
 }
