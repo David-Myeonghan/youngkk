@@ -47,7 +47,7 @@ describe("progress — 판의 웃긴 오답 · 실험 칸", () => {
     expect(loadProgress(store, T0)).toEqual(p);
   });
 
-  it("1.0.0 이 저장한 판의 arm 하나는 arms 하나로 읽는다", () => {
+  it("#83 뒤 빌드(실험 하나짜리)가 저장한 판의 arm 하나는 arms 하나로 읽는다", () => {
     const store = memory({ [PROGRESS_KEY]: JSON.stringify({ ...sample(), arm: { exp: "funny-wrong-2", variant: "on" } }) });
     expect(loadProgress(store, T0)).toEqual(sample({ arms: [{ exp: "funny-wrong-2", variant: "on" }] }));
   });

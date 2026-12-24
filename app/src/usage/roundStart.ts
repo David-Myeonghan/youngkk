@@ -1,6 +1,6 @@
 import type { Word } from "../../../quiz-core/types";
 import type { Progress } from "../../../quiz-state/progress";
-import { exposures, roundStartProps } from "../../../telemetry/props";
+import { roundStartProps } from "../../../telemetry/props";
 import type { Usage } from "./telemetry";
 
 /**
@@ -9,5 +9,6 @@ import type { Usage } from "./telemetry";
  */
 export function trackRoundStart(usage: Pick<Usage, "trackRound">, progress: Progress, words: Word[], resumed: boolean): void {
   usage.trackRound(progress.startedAt, "round_start", roundStartProps(progress, words, resumed));
-  for (const arm of exposures(progress)) usage.trackRound(progress.startedAt, "experiment_exposure", arm);
+  // props 모양 { exp, variant, forced? } 는 서버 노출 집계(api/src/db.ts)가 읽는 그대로다.
+  for (const arm of progress.arms ?? []) usage.trackRound(progress.startedAt, "experiment_exposure", arm);
 }

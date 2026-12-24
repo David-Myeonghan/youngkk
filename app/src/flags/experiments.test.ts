@@ -142,7 +142,7 @@ describe("override", () => {
     expect(() => saveOverride(broken, FUNNY_WRONG, "on")).not.toThrow();
   });
 
-  it("저장 키는 실험마다 다르고, 웃긴 오답은 1.0.0 의 키 그대로다", () => {
+  it("저장 키는 실험마다 다르고, 웃긴 오답은 #83 의 키 그대로다", () => {
     expect(FUNNY_WRONG.overrideKey).toBe("yk.devtools.funny-wrong.v1");
     expect(new Set([FUNNY_WRONG.overrideKey, SHARE_LABEL.overrideKey, RESULT_COPY_FLAG.overrideKey]).size).toBe(3);
   });

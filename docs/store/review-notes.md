@@ -44,7 +44,7 @@ CONTACT: support@mydav.dev
 - Native screens and tabs: `app/src/screens/`, `app/src/navigation/RootNavigator.tsx` (tabs "퀴즈" and "단어장").
 - Home buttons and replay: `app/src/quiz/homeModel.ts`, `app/src/quiz/review.ts`.
 - Haptics: `app/src/screens/QuestionScreen.tsx` (`answerHaptic`).
-- Result buttons: `app/src/quiz/resultModel.ts` (`RESULT_ACTIONS`). Share only on 10-question rounds; a smaller replay round has no Share button.
+- Result buttons: `app/src/quiz/resultModel.ts` (`RESULT_ACTIONS`, share button text `SHARE_LABELS`). Share only on 10-question rounds; a smaller replay round has no Share button.
 - Bundled words, no network needed: `app/README.md` 「켤 때」, `app/src/words/source.ts`. Seen on the simulator with the server stopped (`docs/device-checklist.md` D51).
 - No web view: `react-native-webview` was removed from `app/package.json` on 2026-12-08. Word sources and Share: `app/src/ui/WordContent.tsx`, `app/src/quiz/wordContentModel.ts`; links open with `openExternal` (`app/src/native/links.ts`). The `expo` package still autolinks its own `@expo/dom-webview` module; the app code never uses it.
 - No pre-prompt: the app shows no screen of its own before the system prompt (`app/src/adsConsent.ts`). With the owner's AdMob ids (simulator, 2026-12-02) only the system prompt appeared, without Google's explainer message (`docs/device-checklist.md` D61). Whether that message shows is set in the AdMob account, not in the code. With Google's sample app id, Google's explainer ("Continue") does appear, so the simulator flows answer it.

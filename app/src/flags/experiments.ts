@@ -28,16 +28,20 @@ export const RESULT_COPY_FLAG = {
   flag: "result-copy", a: "now", b: "new", overrideKey: "yk.devtools.result-copy.v1", label: "결과 문구", aLabel: "지금", bLabel: "새 문구",
 } as const satisfies ExperimentDef;
 
-/** 판에 싣는 순서이기도 하다(arms 글은 200자를 넘으면 뒤에서부터 뺀다). */
+/** 테스트 도구에 보이는 순서. 판에 싣는 순서는 chooseRound 가 정한다. */
 export const EXPERIMENTS = [FUNNY_WRONG, SHARE_LABEL, RESULT_COPY_FLAG] as const;
 
 /** 테스트 도구의 강제값: auto(flag 를 따름) 또는 그 실험의 변형 이름. */
 export type Override<D extends ExperimentDef = ExperimentDef> = "auto" | D["a"] | D["b"];
 
+/** 강제값으로 받는 것은 그 실험의 변형 이름뿐이다. 그 밖의 값(모르는 글 · 없음)은 auto. */
+export function toOverride<D extends ExperimentDef>(def: D, value: string | null): Override<D> {
+  return value === def.a || value === def.b ? value : "auto";
+}
+
 export function loadOverride<D extends ExperimentDef>(store: KeyValue, def: D): Override<D> {
   try {
-    const value = store.get(def.overrideKey);
-    return value === def.a || value === def.b ? value : "auto";
+    return toOverride(def, store.get(def.overrideKey));
   } catch {
     return "auto";
   }
@@ -84,14 +88,14 @@ export function chooseVariant<D extends ExperimentDef>(flags: Flags, def: D, see
 export function chooseRound(flags: Flags, seed: string, override: (def: ExperimentDef) => Override = () => "auto"): RoundChoice {
   let anyForced = false;
   const pick = <D extends ExperimentDef>(def: D) => {
-    const value = override(def);
-    const effective: Override<D> = value === def.a || value === def.b ? value : "auto";
+    const effective = toOverride(def, override(def));
     if (effective !== "auto") anyForced = true;
     return chooseVariant(flags, def, seed, effective);
   };
   const funny = pick(FUNNY_WRONG);
   const share = pick(SHARE_LABEL);
   const copy = pick(RESULT_COPY_FLAG);
+  // 판에 싣는 순서. arms 글은 200자를 넘으면 뒤의 실험부터 빼므로(quiz-core/shareArms.ts) 앞에 둘수록 끝까지 남는다.
   const arms = [funny, share, copy].flatMap((p) => (p.arm === undefined ? [] : [p.arm]));
   return {
     funnyWrong: funny.variant === FUNNY_WRONG.a,
