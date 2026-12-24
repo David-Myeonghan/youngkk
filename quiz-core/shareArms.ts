@@ -10,12 +10,14 @@ export interface ShareArm {
   variant: string;
 }
 
-/** 서버의 실험 이름 꼴(<flag 이름>-<번호>, api/src/flags.ts)과 변형 이름 꼴. 이 밖의 글자가 끼면 구분 글자와 섞일 수 있어 버린다. */
-const EXP = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const VARIANT = /^[a-z]+$/;
+/**
+ * 실험 이름 · 변형 이름의 꼴(서버 flag 이름 + -숫자, 변형 이름). 판에 저장할 때(quiz-state/progress.ts)와 여기서 같은 규칙을 쓴다.
+ * 구분 글자(= ; . ~)와 「@」가 들어갈 수 없어, 이어 쓴 글이 섞이지 않고 사용 기록 속성에 그대로 실린다.
+ */
+export const ARM_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const MAX_ARMS_TEXT = 200;
 
-const isArm = (arm: ShareArm): boolean => EXP.test(arm.exp) && VARIANT.test(arm.variant);
+const isArm = (arm: ShareArm): boolean => ARM_NAME.test(arm.exp) && ARM_NAME.test(arm.variant);
 
 /** 꼴에 맞는 묶음만, 앞에서부터 이어 붙인 글이 max 자를 넘지 않을 때까지 담는다. 담을 것이 없으면 null. */
 function join(arms: readonly ShareArm[], pair: string, sep: string, max: number): string | null {

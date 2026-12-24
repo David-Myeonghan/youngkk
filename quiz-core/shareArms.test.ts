@@ -14,7 +14,7 @@ describe("armsText · armsParam", () => {
 
   it("묶음이 없거나 전부 꼴이 틀리면 null", () => {
     expect(armsText([])).toBeNull();
-    expect(armsParam([{ exp: "a;b", variant: "on" }, { exp: "e1", variant: "A" }, { exp: "e=1", variant: "on" }])).toBeNull();
+    expect(armsParam([{ exp: "a;b", variant: "on" }, { exp: "e1", variant: "A" }, { exp: "e=1", variant: "on" }, { exp: "e~1", variant: "on" }])).toBeNull();
   });
 
   it("꼴이 틀린 묶음만 빼고 나머지는 담는다", () => {
@@ -35,11 +35,12 @@ describe("armsFromParam", () => {
   it("공유 주소 값을 arms 글로 되돌린다", () => {
     expect(armsFromParam(armsParam(two))).toBe(armsText(two));
     expect(armsFromParam("result-copy-1.new")).toBe("result-copy-1=new");
+    expect(armsFromParam("e-1.v2")).toBe("e-1=v2");
   });
 
   it("꼴이 하나라도 틀리면 null", () => {
     for (const x of [undefined, null, 5, ["a.b"], "", "share-label-1", ".on", "share-label-1.", "share-label-1.on~", "share-label-1.ON",
-      "share label-1.on", "share-label-1.on;x", "a=b", "-x.on", "x-.on", "x.on~~y.on", "x".repeat(MAX_ARMS_TEXT) + ".on"]) {
+      "share label-1.on", "share-label-1.on;x", "a=b", "-x.on", "x.-on", "x.on~~y.on", "x.y.on", "x".repeat(MAX_ARMS_TEXT) + ".on"]) {
       expect(armsFromParam(x), String(x)).toBeNull();
     }
   });

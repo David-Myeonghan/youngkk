@@ -1,3 +1,4 @@
+import { ARM_NAME } from "../quiz-core/shareArms";
 import { isRecord } from "./guards";
 
 export interface KeyValue {
@@ -32,8 +33,7 @@ const MAX_FUTURE_MS = 5 * 60_000;
 
 const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 
-/** 실험 이름 · 변형 이름의 꼴(서버 flag 이름 + -숫자, 변형 이름). 사용 기록 속성(글 200자, @ 없음)에 그대로 실린다. */
-export const ARM_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
+export { ARM_NAME };
 
 function toArm(raw: unknown): RoundArm | null {
   if (!isRecord(raw)) return null;
