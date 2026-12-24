@@ -17,6 +17,8 @@
 | [store/](store/listing.ko.md) | 스토어 등록 초안: [등록 글](store/listing.ko.md) · [개인정보 신고](store/app-privacy.md) · [연령 등급](store/age-rating.md) · [심사 메모](store/review-notes.md) | 스토어 양식을 채울 때 |
 | [ai-log.md](ai-log.md) | 작업마다 한 줄: 수용 기준 · AI가 만든 것 · 리뷰가 잡은 것 · 내가 잡은 것 · 근거 | 매일 |
 | [experiment-funny-wrong.md](experiment-funny-wrong.md) | 「웃긴 오답」 실험의 가설 · 기준 · 결과 | 가설은 공개 전, 결과는 공개 뒤 |
+| [experiment-share-label.md](experiment-share-label.md) | 「공유 버튼 글」 실험의 변형 · 지표 · 결과 | 1.0.1 출시 뒤 |
+| [experiment-result-copy.md](experiment-result-copy.md) | 「결과 문구」 실험의 변형 · 지표 · 결과 | 1.0.1 출시 뒤 |
 | observation.md | 지인 5명이 푸는 것을 옆에서 본 기록 | 공개한 주 |
 | metrics.md | 연 사람 → 시작 → 완주 → 공유 → 다음 날 재방문 | 공개한 날부터 매일 |
 

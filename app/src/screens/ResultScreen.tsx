@@ -95,7 +95,7 @@ export function ResultScreen({ navigation }: StackScreenProps<"Result">) {
         </View>
 
         <View style={{ marginTop: SPACE.lg, gap: SPACE.sm }}>
-          {share !== null && <Button testID="result-share" label={RESULT_ACTIONS.share} onPress={() => onShare(share)} disabled={sharing} />}
+          {share !== null && <Button testID="result-share" label={model.shareLabel} onPress={() => onShare(share)} disabled={sharing} />}
           {/* 공유할 수 없는 작은 판에서는 「한 판 더」가 첫 버튼이 된다 */}
           <Button
             testID="result-again"

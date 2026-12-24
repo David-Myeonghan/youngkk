@@ -16,9 +16,9 @@ appId: app.example.youngkk
     id: "home-settings"
 - assertVisible: "테스트 도구"
 - tapOn:
-    id: "devtools-funny-off"
+    id: "devtools-funny-wrong-off"
 - assertVisible:
-    id: "devtools-status"
+    id: "devtools-funny-wrong-status"
     text: "서버: .*"
 - tapOn:
     id: "screen-back"
@@ -39,7 +39,7 @@ appId: app.example.youngkk
 - tapOn:
     id: "home-settings"
 - tapOn:
-    id: "devtools-funny-on"
+    id: "devtools-funny-wrong-on"
 - tapOn:
     id: "screen-back"
 - tapOn:

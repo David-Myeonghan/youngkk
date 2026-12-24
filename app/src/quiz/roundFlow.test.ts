@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
 import { COMPLETED_KEY } from "../../../quiz-state/completed";
-import { PROGRESS_KEY, loadProgress, saveProgress, type Progress } from "../../../quiz-state/progress";
+import { PROGRESS_KEY, loadProgress, saveProgress, type Progress, type RoundChoice } from "../../../quiz-state/progress";
 import { loadHistory } from "../history/history";
 import { memoryStore } from "../testing/memoryStore";
-import { beginReview, beginRound, checkResume, finish, pick, questionFor, roundState } from "./roundFlow";
+import { beginReview, beginRound, checkResume, DEFAULT_CHOICE, finish, pick, questionFor, roundState } from "./roundFlow";
 
 const NOW = new Date(2026, 10, 23, 12).getTime();
 const HOUR = 3_600_000;
@@ -146,21 +146,23 @@ describe("roundState", () => {
 describe("판의 웃긴 오답 · 실험 칸", () => {
   it("판을 만들 때 고른 값을 판에 같이 저장하고, 다시 읽어도 같다", () => {
     const store = memoryStore();
-    const choice = { funnyWrong: false, arm: { exp: "funny-wrong-1", variant: "off" } };
-    const progress = beginRound(store, WORDS, NOW, choice);
-    expect(progress.funnyWrong).toBe(false);
-    expect(progress.arm).toEqual(choice.arm);
+    const choice = {
+      funnyWrong: false, shareLabel: "quiz", resultCopy: "new",
+      arms: [{ exp: "funny-wrong-1", variant: "off" }, { exp: "share-label-1", variant: "quiz" }],
+    } as const satisfies RoundChoice;
+    const progress = beginRound(store, WORDS, NOW, { ...choice, arms: [...choice.arms] });
+    expect(progress).toMatchObject({ funnyWrong: false, shareLabel: "quiz", resultCopy: "new", arms: choice.arms });
     const resumed = checkResume(store, WORDS, NOW);
     expect(resumed).toEqual({ kind: "resume", progress });
-    const review = beginReview(store, ["w3", "w5"], NOW, { funnyWrong: true });
+    const review = beginReview(store, ["w3", "w5"], NOW, { ...DEFAULT_CHOICE, funnyWrong: true });
     expect(review.funnyWrong).toBe(true);
-    expect("arm" in review).toBe(false);
+    expect("arms" in review).toBe(false);
   });
 
   it("값을 안 주면 웃긴 오답을 섞고 실험 칸이 없다", () => {
     const progress = beginRound(memoryStore(), WORDS, NOW);
-    expect(progress.funnyWrong).toBe(true);
-    expect("arm" in progress).toBe(false);
+    expect(progress).toMatchObject({ funnyWrong: true, shareLabel: "share", resultCopy: "now" });
+    expect("arms" in progress).toBe(false);
   });
 });
 

@@ -60,8 +60,13 @@ describe("armProps", () => {
   it("실험 칸이 없으면 빈 값", () => {
     expect(armProps(base)).toEqual({});
   });
-  it("실험 칸이 있으면 이름과 변형, 강제면 forced: true", () => {
-    expect(armProps({ ...base, arm: { exp: "funny-wrong-1", variant: "off" } })).toEqual({ exp: "funny-wrong-1", variant: "off" });
-    expect(armProps({ ...base, arm: { exp: "funny-wrong-1", variant: "on", forced: true } })).toEqual({ exp: "funny-wrong-1", variant: "on", forced: true });
+  it("실험 칸들을 arms 글 하나로 싣는다", () => {
+    expect(armProps({ ...base, arms: [{ exp: "funny-wrong-1", variant: "off" }] })).toEqual({ arms: "funny-wrong-1=off" });
+    expect(armProps({ ...base, arms: [{ exp: "funny-wrong-2", variant: "on" }, { exp: "share-label-1", variant: "quiz" }] }))
+      .toEqual({ arms: "funny-wrong-2=on;share-label-1=quiz" });
+  });
+  it("강제한 실험이 하나라도 있으면 forced: true", () => {
+    expect(armProps({ ...base, arms: [{ exp: "funny-wrong-1", variant: "on" }, { exp: "share-label-1", variant: "quiz", forced: true }] }))
+      .toEqual({ arms: "funny-wrong-1=on;share-label-1=quiz", forced: true });
   });
 });

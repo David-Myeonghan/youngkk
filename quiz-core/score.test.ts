@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RESULT_COPY, resultTier, score } from "./score";
+import { RESULT_COPY, RESULT_COPY_NEW, resultTier, score } from "./score";
 
 describe("score", () => {
   it("맞은 수와 전체 수를 센다", () => {
@@ -31,6 +31,13 @@ describe("resultTier — 10문제 기준", () => {
 
   it("total 이 0 이면 0점대, 던지지 않는다", () => {
     expect(resultTier(0, 0)).toBe(0);
+  });
+});
+
+describe("RESULT_COPY_NEW", () => {
+  it("result-copy 실험 B 의 다섯 단계 문구", () => {
+    expect(RESULT_COPY_NEW["ko-KR"]).toEqual(["젠지 말 통역사 필요함", "아는 척하다 들킬 각", "반은 알아듣는 중", "젠지랑 대화 가능", "젠지 인증 완료"]);
+    for (const [i, line] of RESULT_COPY_NEW["ko-KR"].entries()) expect(line, String(i)).not.toBe(RESULT_COPY["ko-KR"][i]);
   });
 });
 

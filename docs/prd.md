@@ -86,7 +86,7 @@
 - 모든 문제가 단어를 보여 주고 「이 말, 무슨 뜻일까요?」라고 묻는다. 보기는 모두 뜻이다. `quiz-core/question.test.ts`, `quiz-state/session.test.ts`, `web/e2e/round.spec.ts`
 - 보기는 서로 다르고 정답은 한 번만 나온다. 같은 뜻을 가진 다른 단어가 있어도 정답이 둘 되지 않는다. 다른 단어가 모자라면 던지지 않고 보기를 줄인다. `quiz-core/question.test.ts`
 - 웃긴 오답이 켜진 판에서는 문제마다 오답 하나가 그 단어의 웃긴 오답이다. 하나만 넣고, 정답과 같으면 쓰지 않는다. `quiz-core/question.test.ts`, `quiz-state/session.test.ts`
-- 웃긴 오답을 켤지는 판을 시작할 때 한 번 정한다. `off` 변형이면 꺼지고, 도중에 설정이 바뀌어도 이어 풀어도 그 판의 값이 유지된다. `app/src/quiz/roundFlow.test.ts`, `app/src/flags/funnyWrong.test.ts`, `quiz-core/experiment.test.ts`
+- 웃긴 오답을 켤지는 판을 시작할 때 한 번 정한다. `off` 변형이면 꺼지고, 도중에 설정이 바뀌어도 이어 풀어도 그 판의 값이 유지된다. `app/src/quiz/roundFlow.test.ts`, `app/src/flags/experiments.test.ts`, `quiz-core/experiment.test.ts`
 - 두 번 누르기 · 지난 칸 · 건너뛴 칸의 답은 무시한다. 끝난 판에는 더 붙지 않는다. `quiz-state/session.test.ts`
 - 저장된 판과 맞지 않는 주소(이미 답한 문제, 끝난 판)로 오면 맞는 화면으로 보낸다. `quiz-state/session.test.ts`
 - 앱에 진동 기능이 있을 때만 정답 · 오답에 다른 진동을 내고, 실패해도 화면은 영향받지 않는다. `web/src/platform/haptics.test.ts`

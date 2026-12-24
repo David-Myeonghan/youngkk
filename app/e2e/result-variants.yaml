@@ -1,0 +1,68 @@
+# 테스트 도구로 공유 버튼 글 · 결과 문구를 B 로 강제해 결과 화면의 두 실험 화면을 본다:
+# 「문제 내기」 · 「새 문구」면 공유 버튼이 「친구한테 문제 내기」이고 등급 문구가 새 문구 다섯 가운데 하나다.
+# 다시 깔아 자동(서버 flag 없음 = 모두 A)으로 두면 「공유하기」와 지금 문구다.
+# 테스트 도구는 개발 빌드, 또는 EXPO_PUBLIC_DEV_TOOLS=testflight 로 만든 빌드가 sandbox(시뮬레이터 · TestFlight)에 깔렸을 때만 보인다.
+# `maestro --device <UDID> test app/e2e/result-variants.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
+appId: app.example.youngkk
+---
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+- tapOn:
+    id: "home-settings"
+- scrollUntilVisible:
+    element:
+      id: "devtools-result-copy-new"
+- tapOn:
+    id: "devtools-share-label-quiz"
+- tapOn:
+    id: "devtools-result-copy-new"
+- tapOn:
+    id: "screen-back"
+- tapOn:
+    id: "home-start"
+- repeat:
+    times: 9
+    commands:
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- tapOn:
+    id: "choice-0"
+- tapOn:
+    id: "card-next"
+- assertVisible:
+    id: "result-share"
+    text: "친구한테 문제 내기"
+# 점수 칸은 「n문제 중 m개 맞혔어요. <문구>」 한 덩어리로 읽힌다(접근성 글). 그래서 앞뒤를 .* 로 연다.
+- assertVisible: ".*(젠지 말 통역사 필요함|아는 척하다 들킬 각|반은 알아듣는 중|젠지랑 대화 가능|젠지 인증 완료).*"
+# 자동(받은 flag 없음 = 모두 A)이면 지금 화면 그대로다.
+- launchApp:
+    clearState: true
+    permissions:
+      userTracking: unset
+- runFlow: subflows/answer-tracking.yaml
+- tapOn:
+    id: "consent-no"
+- tapOn:
+    id: "home-start"
+- repeat:
+    times: 9
+    commands:
+      - tapOn:
+          id: "choice-0"
+      - tapOn:
+          id: "card-next"
+- tapOn:
+    id: "choice-0"
+- tapOn:
+    id: "card-next"
+- assertVisible:
+    id: "result-share"
+    text: "공유하기"
+- assertVisible: ".*(단톡방에서 읽씹당하는 중|눈치로 버티는 중|절반은 MZ|요즘 말 중급자|너 젠지\\?).*"
