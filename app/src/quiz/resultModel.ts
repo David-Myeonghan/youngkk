@@ -2,7 +2,7 @@ import { ROUND_SIZE } from "../../../quiz-core/round";
 import { RESULT_COPY, RESULT_COPY_NEW, resultTier, score } from "../../../quiz-core/score";
 import { armsParam } from "../../../quiz-core/shareArms";
 import type { Word } from "../../../quiz-core/types";
-import type { Progress, ShareLabel } from "../../../quiz-state/progress";
+import { isForcedRound, type Progress, type ShareLabel } from "../../../quiz-state/progress";
 import type { SharePieces } from "../share";
 
 export const RESULT_ACTIONS = { again: "한 판 더", home: "처음으로" } as const;
@@ -15,8 +15,7 @@ export const SHARE_LABELS: Record<ShareLabel, string> = { share: "공유하기",
  * 웹 소개 페이지가 x 를 읽어 share_open 을 보낸다. 테스트 도구로 고른 실험이 하나라도 있으면 x 를 붙이지 않는다(열림 숫자에서 뺀다).
  */
 export function shareUrl(origin: string, correct: number, progress: Progress): string {
-  const arms = progress.arms ?? [];
-  const x = arms.some((a) => a.forced === true) ? null : armsParam(arms);
+  const x = isForcedRound(progress) ? null : armsParam(progress.arms ?? []);
   return x === null ? `${origin}/?r=${correct}` : `${origin}/?r=${correct}&x=${x}`;
 }
 

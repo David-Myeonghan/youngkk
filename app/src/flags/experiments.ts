@@ -56,7 +56,8 @@ export function saveOverride<D extends ExperimentDef>(store: KeyValue, def: D, v
  * 한 실험의 새 판 변형과 실험 칸.
  * - 모두 A(또는 flag 없음) → a, 실험 칸 없음. 모두 B → b, 실험 칸 없음.
  * - 반반 → 해시로 a/b, 실험 칸 { exp, variant }.
- * - 강제(테스트 도구, override ≠ auto) → 상태와 상관없이 그 값. 반반이면 실험 칸에 forced: true 를 붙여 통계에서 뺀다.
+ * - 강제(테스트 도구, override ≠ auto) → 상태와 상관없이 그 값. 반반이면 실험 칸은 그대로 생긴다.
+ *   강제 표시(forced)는 여기서 붙이지 않는다. 판 전체에 붙여야 하므로 chooseRound 한 곳에서 붙인다.
  */
 export function chooseVariant<D extends ExperimentDef>(flags: Flags, def: D, seed: string, override: Override<D>): { variant: D["a"] | D["b"]; arm?: RoundArm } {
   const flag = flags[def.flag];
@@ -69,7 +70,7 @@ export function chooseVariant<D extends ExperimentDef>(flags: Flags, def: D, see
     });
     // assigned 는 enabled · 가중치 1:1 이라 늘 a 나 b 다. b 가 아니면 a 로 읽어 타입(string | null)을 닫는다.
     const variant: D["a"] | D["b"] = forced ?? (assigned === def.b ? def.b : def.a);
-    return { variant, arm: forced === null ? { exp: flag.experiment, variant } : { exp: flag.experiment, variant, forced: true } };
+    return { variant, arm: { exp: flag.experiment, variant } };
   }
   if (forced !== null) return { variant: forced };
   return { variant: flag?.state === "all_b" ? def.b : def.a };

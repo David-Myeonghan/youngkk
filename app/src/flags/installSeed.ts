@@ -1,5 +1,5 @@
 // 기기의 설치 값. 실험 flag 셋(experiments.ts)이 반반일 때 변형을 정하는 데 쓴다.
-// 이름은 처음 실험(웃긴 오답) 때 붙인 것이다. 저장 키는 바꾸지 않는다(바꾸면 깔린 기기의 배정이 뒤집힌다).
+// 저장 키는 바꾸지 않는다(바꾸면 깔린 기기의 배정이 뒤집힌다).
 import type { KeyValue } from "../../../quiz-state/progress";
 
 export const INSTALL_KEY = "yk.install.v1";

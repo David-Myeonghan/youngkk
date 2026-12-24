@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { brokenStore as broken, memoryStore as memory } from "../testing/memoryStore";
 import { chooseRound, chooseVariant, FUNNY_WRONG, loadOverride, RESULT_COPY_FLAG, saveOverride, SHARE_LABEL } from "./experiments";
-import { INSTALL_KEY, installSeed } from "./funnyWrong";
+import { INSTALL_KEY, installSeed } from "./installSeed";
 import type { Flags } from "./remoteFlags";
 
 const split = (experiment = "funny-wrong-1"): Flags => ({ "funny-wrong": { state: "split", experiment } });
@@ -37,10 +37,10 @@ describe("chooseVariant", () => {
     expect(changed.length).toBeGreaterThan(50);
   });
 
-  it("강제는 상태와 상관없이 먹고, 반반일 때만 실험 칸에 forced 가 붙는다", () => {
+  it("강제는 상태와 상관없이 먹고, 반반이면 실험 칸이 생긴다(forced 는 chooseRound 가 판 전체에 붙인다)", () => {
     expect(funny({}, "s", "off")).toEqual({ variant: "off" });
     expect(funny({ "funny-wrong": { state: "all_b" } }, "s", "on")).toEqual({ variant: "on" });
-    expect(funny(split(), "s", "off")).toEqual({ variant: "off", arm: { exp: "funny-wrong-1", variant: "off", forced: true } });
+    expect(funny(split(), "s", "off")).toEqual({ variant: "off", arm: { exp: "funny-wrong-1", variant: "off" } });
   });
 });
 

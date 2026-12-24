@@ -3,7 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import type { KeyValue } from "../../../quiz-state/progress";
 import { EXPERIMENTS, loadOverride, saveOverride, type ExperimentDef, type Override } from "../flags/experiments";
-import { installSeed } from "../flags/funnyWrong";
+import { installSeed } from "../flags/installSeed";
 import { loadFlags } from "../flags/remoteFlags";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Text } from "../ui/Text";

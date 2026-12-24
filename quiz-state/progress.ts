@@ -39,6 +39,12 @@ export interface Progress {
   arms?: RoundArm[];
 }
 
+/**
+ * 테스트 도구로 강제한 판인가. 강제한 판은 실험 칸 전부에 forced 가 붙는다(app/src/flags/experiments.ts 의 chooseRound).
+ * 완주 · 공유 기록의 forced(telemetry/props.ts)와 공유 주소의 x= 생략(app/src/quiz/resultModel.ts)이 이 하나로 판정한다.
+ */
+export const isForcedRound = (progress: Progress): boolean => (progress.arms ?? []).some((a) => a.forced === true);
+
 export const PROGRESS_KEY = "yk.progress.v1";
 const MAX_AGE_MS = 6 * 3_600_000;
 const MAX_FUTURE_MS = 5 * 60_000;
