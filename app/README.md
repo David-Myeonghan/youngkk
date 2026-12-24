@@ -145,7 +145,7 @@ Expo Go: 앱은 광고 네이티브 모듈 때문에 Expo Go에서 돌지 않는
 - 설정의 「사용 기록 보내기」 스위치가 같은 값을 켜고 끈다.
 - 고르기 전과 「안 보내기」 뒤에는 `track`이 아무것도 하지 않는다: 대기열에 넣지 않고, 익명 번호를 만들지 않고, 요청도 타이머도 없다. 끄면 쌓여 있던 대기열(`yk.events.v1`)과 익명 번호(`yk.anon.v1`)를 지우고 걸린 보내기를 멈춘다. 「보내기」로 바꿀 때도 남은 대기열 · 익명 번호를 먼저 지워 빈 대기열과 새 익명 번호로 시작한다. 고르기 전에 일어난 일은 나중에도 나가지 않는다.
 - 판에 묶인 이벤트(`round_start` · `question_answered` · `round_complete` · `share_click` · `share_done`)는 `trackRound(판의 startedAt, …)`로 부른다. 「보내기」를 고른 시각(`yk.consent.usage-granted-at.v1`) 이후에 시작한 판만 나간다(`roundTrackable`). 고르기 전에 시작한 판은 고른 뒤에 끝내거나 결과에서 공유해도 한 건도 나가지 않는다. 끄고 다시 켜면 새로 고른 시각부터다.
-- 보내는 것은 웹과 같은 대기열 · 보내기(`telemetry/events.ts`)이고, 주소는 `{웹 출처}/api/events`, 본문은 `host: "app"`과 앱 버전을 싣는다. 이벤트는 `app_open`(`fromShare: false`), `round_start`, `question_answered`, `round_complete`(판마다 한 번), `share_click`, `share_done`(`via: "native"`)이고 속성은 웹과 같은 함수(`telemetry/props.ts`)로 만든다. 실험 속성은 없다.
+- 보내는 것은 웹과 같은 대기열 · 보내기(`telemetry/events.ts`)이고, 주소는 `{웹 출처}/api/events`, 본문은 `host: "app"`과 앱 버전을 싣는다. 이벤트는 `app_open`(`fromShare: false`), `round_start`, `question_answered`, `round_complete`(판마다 한 번), `share_click`, `share_done`(`via: "native"`)이고 속성은 웹과 같은 함수(`telemetry/props.ts`)로 만든다. 실험 중에 만든 판이면 판 시작에 `experiment_exposure`를 보내고, `round_complete` · `share_done`에 실험 묶음을 싣는다(1.0.1부터 `arms` 글, 그 전 코드는 `exp` · `variant`).
 - 앱이 뒤로 가면(`AppState`가 `active`가 아니게 되면) 웹이 페이지를 가릴 때처럼 쌓인 것을 바로 보낸다.
 - `app_open`은 앱을 새로 켤 때(콜드 스타트) 한 번만 보내고, 뒤에 있다가 돌아올 때는 보내지 않는다. 그래서 서버 통계에서 앱의 날마다 「연 수」는 앱을 켠 횟수다.
 - 익명 번호의 무작위 값은 `expo-crypto`의 `randomUUID`다. 이 Hermes에는 `globalThis.crypto`가 없다(2026-11-30 시뮬레이터 Release 빌드에서 확인).

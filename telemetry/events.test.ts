@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { KeyValue } from "../quiz-state/progress";
+import { armsText } from "../quiz-core/shareArms";
 import { createTelemetry, sanitizeProps, type TelemetryDeps } from "./events";
 
 const memoryStore = (): KeyValue => {
@@ -40,6 +41,13 @@ function setup(over: Partial<TelemetryDeps> = {}) {
 }
 
 describe("sanitizeProps", () => {
+  it("실험이 아무리 많아도 armsText 가 만든 arms 글은 그대로 남는다", () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ exp: `experiment-${i}`, variant: "on" }));
+    const arms = armsText(many) ?? "";
+    expect(arms.length).toBeGreaterThan(150);
+    expect(sanitizeProps({ arms })).toEqual({ arms });
+  });
+
   it("@ 가 든 문자열 · 객체 · 배열 · null · 유한하지 않은 숫자를 버린다", () => {
     expect(
       sanitizeProps({

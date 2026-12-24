@@ -1,3 +1,5 @@
+import { MAX_PROP_STRING } from "./events";
+
 // 한 판에 걸린 실험 묶음을 글자 하나로 적는 두 가지 꼴.
 // - arms 글: "funny-wrong-2=on;share-label-1=quiz". round_complete · share_done · share_open 기록의 arms 칸에 싣는다.
 //   기록의 칸은 평평한 글자 · 숫자 · 참거짓만 받고 글자는 200자까지라(telemetry/events.ts) 객체 대신 글자 하나로 쓴다.
@@ -16,7 +18,7 @@ export type ShareArm = {
  * 구분 글자(= ; . ~)와 「@」가 들어갈 수 없어, 이어 쓴 글이 섞이지 않고 사용 기록 속성에 그대로 실린다.
  */
 export const ARM_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
-export const MAX_ARMS_TEXT = 200;
+export const MAX_ARMS_TEXT = MAX_PROP_STRING;
 
 const isArm = (arm: ShareArm): boolean => ARM_NAME.test(arm.exp) && ARM_NAME.test(arm.variant);
 

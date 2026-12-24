@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_PROP_STRING } from "./events";
 import { armsFromParam, armsParam, armsText, MAX_ARMS_TEXT } from "./shareArms";
 
 const two = [
@@ -19,6 +20,11 @@ describe("armsText · armsParam", () => {
 
   it("꼴이 틀린 묶음만 빼고 나머지는 담는다", () => {
     expect(armsText([{ exp: "x.y", variant: "on" }, ...two])).toBe("funny-wrong-2=on;share-label-1=quiz");
+  });
+
+  it("한도는 사용 기록 속성의 글자 한도와 같다(넘으면 앱 · 서버가 그 칸을 버린다)", () => {
+    expect(MAX_ARMS_TEXT).toBe(MAX_PROP_STRING);
+    expect(MAX_PROP_STRING).toBe(200);
   });
 
   it("200자를 넘으면 뒤의 실험부터 뺀다", () => {

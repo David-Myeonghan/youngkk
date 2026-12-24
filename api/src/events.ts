@@ -1,4 +1,4 @@
-import { EVENT_NAMES } from "../../quiz-core/events";
+import { EVENT_NAMES, MAX_PROP_STRING } from "../../quiz-core/events";
 import { insertEvents, type EventRow } from "./db";
 import { noContent, type Handler } from "./http";
 import { dayOf } from "./time";
@@ -8,7 +8,6 @@ import {
 
 const MAX_EVENTS = 50;
 const MAX_PROPS = 20;
-const MAX_STRING = 200;
 const PROP_KEY = /^[a-z][A-Za-z0-9_]{0,31}$/;
 
 const isEventName = (value: unknown): value is string =>
@@ -22,7 +21,7 @@ const sanitizeProps = (raw: unknown): string | null => {
     if (count >= MAX_PROPS) break;
     if (!PROP_KEY.test(key)) continue;
     const ok =
-      (typeof value === "string" && [...value].length <= MAX_STRING && !value.includes("@")) ||
+      (typeof value === "string" && [...value].length <= MAX_PROP_STRING && !value.includes("@")) ||
       (typeof value === "number" && Number.isFinite(value)) ||
       typeof value === "boolean";
     if (!ok) continue;
