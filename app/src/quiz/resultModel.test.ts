@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../../../quiz-core/types";
-import { RESULT_COPY } from "../../../quiz-core/score";
+import { RESULT_COPY, RESULT_COPY_NEW } from "../../../quiz-core/score";
 import type { Progress } from "../../../quiz-state/progress";
-import { RESULT_ACTIONS, markOf, resultModel } from "./resultModel";
+import { RESULT_ACTIONS, SHARE_LABELS, markOf, resultModel } from "./resultModel";
 
 const word = (i: number): Word => ({ id: `w${i}`, word: `단어${i}`, meaning: `뜻${i}`, examples: [], addedAt: "2026-01-01" });
 const WORDS = Array.from({ length: 12 }, (_, i) => word(i));
@@ -17,7 +17,32 @@ const finished = (correctCount: number, total = 10): Progress => ({
 
 describe("resultModel", () => {
   it("버튼 글", () => {
-    expect(RESULT_ACTIONS).toEqual({ share: "공유하기", again: "한 판 더", home: "처음으로" });
+    expect(RESULT_ACTIONS).toEqual({ again: "한 판 더", home: "처음으로" });
+    expect(SHARE_LABELS).toEqual({ share: "공유하기", quiz: "친구한테 문제 내기" });
+  });
+
+  it("공유 버튼 글은 판의 shareLabel 을 따르고, 옛 판은 「공유하기」", () => {
+    expect(resultModel(finished(7), WORDS, ORIGIN).shareLabel).toBe("공유하기");
+    expect(resultModel({ ...finished(7), shareLabel: "share" }, WORDS, ORIGIN).shareLabel).toBe("공유하기");
+    expect(resultModel({ ...finished(7), shareLabel: "quiz" }, WORDS, ORIGIN).shareLabel).toBe("친구한테 문제 내기");
+  });
+
+  it("등급 문구는 판의 resultCopy 를 따르고, 공유 글에도 같은 문구가 들어간다", () => {
+    const now = resultModel({ ...finished(7), resultCopy: "now" }, WORDS, ORIGIN);
+    const fresh = resultModel({ ...finished(7), resultCopy: "new" }, WORDS, ORIGIN);
+    expect(now.copy).toBe(RESULT_COPY["ko-KR"][3]);
+    expect(fresh.copy).toBe(RESULT_COPY_NEW["ko-KR"][3]);
+    expect(fresh.share?.text).toBe(`7점 — ${RESULT_COPY_NEW["ko-KR"][3]}`);
+  });
+
+  it("실험 중에 만든 판의 공유 주소에는 실험 묶음(x)을 붙인다", () => {
+    const arms = [{ exp: "funny-wrong-2", variant: "on" }, { exp: "share-label-1", variant: "quiz" }];
+    expect(resultModel({ ...finished(7), arms }, WORDS, ORIGIN).share?.url).toBe("https://quiz.example.com/?r=7&x=funny-wrong-2.on~share-label-1.quiz");
+  });
+
+  it("테스트 도구로 고른 실험이 하나라도 있으면 x 를 붙이지 않는다(열림 숫자에서 뺀다)", () => {
+    const arms = [{ exp: "funny-wrong-2", variant: "on" }, { exp: "share-label-1", variant: "quiz", forced: true as const }];
+    expect(resultModel({ ...finished(7), arms }, WORDS, ORIGIN).share?.url).toBe("https://quiz.example.com/?r=7");
   });
 
   it("점수, 읽어 줄 글, 등급 문구", () => {

@@ -9,10 +9,10 @@ import { localDate } from "../../../quiz-state/today";
 import { loadHistory, recordAnswer, recordRoundDone, solvedAt } from "../history/history";
 
 /** flag 를 모를 때의 판: 웃긴 오답을 섞고 실험 칸이 없다(모두 A). */
-export const DEFAULT_CHOICE: RoundChoice = { funnyWrong: true };
+export const DEFAULT_CHOICE: RoundChoice = { funnyWrong: true, shareLabel: "share", resultCopy: "now", arms: [] };
 
-const withChoice = (progress: Progress, choice: RoundChoice): Progress =>
-  choice.arm === undefined ? { ...progress, funnyWrong: choice.funnyWrong } : { ...progress, funnyWrong: choice.funnyWrong, arm: choice.arm };
+const withChoice = (progress: Progress, { funnyWrong, shareLabel, resultCopy, arms }: RoundChoice): Progress =>
+  ({ ...progress, funnyWrong, shareLabel, resultCopy, ...(arms.length === 0 ? {} : { arms }) });
 
 /**
  * 홈에서 본 저장된 판. resume 은 덜 푼 판, result 는 다 풀었지만 결과 화면을 아직 못 본 판

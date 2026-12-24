@@ -82,11 +82,14 @@ maestro --device <시뮬레이터 UDID> test app/e2e/reminder-denied.yaml
 maestro --device <시뮬레이터 UDID> test app/e2e/home.yaml
 ```
 
-설정의 「테스트 도구」(웃긴 오답 자동 · 켬 · 끔)는 개발 빌드, 또는 `EXPO_PUBLIC_DEV_TOOLS=testflight`로 만든 빌드가 sandbox(TestFlight · Xcode로 깐 빌드 · 시뮬레이터)에 깔렸을 때만 보인다. 스토어에 내는 `production` 프로필에는 이 값이 없고, TestFlight로 돌려 볼 빌드는 `testflight` 프로필로 만든다. 고른 기기의 실험 이벤트에는 `forced: true`가 붙어 통계에서 빠진다. 이 흐름은 위 Release 빌드 명령의 `expo prebuild` · `xcodebuild` 앞에 `EXPO_PUBLIC_DEV_TOOLS=testflight`를 붙여 만든 앱으로 돌린다(2026-12-21 yk-agent에서 통과).
+설정의 「테스트 도구」(실험마다 자동 · A · B: 웃긴 오답 켬 · 끔, 공유 버튼 글 「공유하기」 · 「문제 내기」, 결과 문구 지금 · 새 문구)는 개발 빌드, 또는 `EXPO_PUBLIC_DEV_TOOLS=testflight`로 만든 빌드가 sandbox(TestFlight · Xcode로 깐 빌드 · 시뮬레이터)에 깔렸을 때만 보인다. 스토어에 내는 `production` 프로필에는 이 값이 없고, TestFlight로 돌려 볼 빌드는 `testflight` 프로필로 만든다. 고른 기기의 실험 이벤트에는 `forced: true`가 붙어 통계에서 빠지고, 결과 공유 주소에 실험 묶음(`x=`)을 붙이지 않아 링크 열림에서도 빠진다. 이 흐름은 위 Release 빌드 명령의 `expo prebuild` · `xcodebuild` 앞에 `EXPO_PUBLIC_DEV_TOOLS=testflight`를 붙여 만든 앱으로 돌린다(2026-12-21 yk-agent에서 통과).
 
 ```
 maestro --device <시뮬레이터 UDID> test app/e2e/funny-wrong.yaml
+maestro --device <시뮬레이터 UDID> test app/e2e/result-variants.yaml
 ```
+
+꾸러미가 시험용 가짜 단어(`--fixture`)이면 `EXPO_PUBLIC_WEB_URL`을 아무도 듣지 않는 주소(예 `http://localhost:9`)로 둔다. 운영 주소로 만들면 처음 켤 때 운영 단어를 받아, 가짜 단어로 만든 판을 다시 켤 때 「단어가 바뀌어서 새로 시작해요.」로 지운다(2026-12-24 `round.yaml`이 그렇게 실패했다).
 
 ## 폰 · 시뮬레이터에서 돌려 보기
 

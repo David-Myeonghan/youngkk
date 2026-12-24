@@ -4,8 +4,8 @@ import { clearProgress, loadProgress, PROGRESS_KEY, saveProgress, type KeyValue,
 const HOUR = 3_600_000;
 const T0 = Date.UTC(2026, 10, 23, 3, 0, 0);
 
-function memory(): KeyValue & { data: Map<string, string> } {
-  const data = new Map<string, string>();
+function memory(seed: Record<string, string> = {}): KeyValue & { data: Map<string, string> } {
+  const data = new Map<string, string>(Object.entries(seed));
   return {
     data,
     get: (k) => data.get(k) ?? null,
@@ -37,11 +37,35 @@ function sample(overrides: Partial<Progress> = {}): Progress {
 }
 
 describe("progress — 판의 웃긴 오답 · 실험 칸", () => {
-  it("funnyWrong · arm 을 같이 저장하고 그대로 읽는다", () => {
+  it("funnyWrong · shareLabel · resultCopy · arms 를 같이 저장하고 그대로 읽는다", () => {
     const store = memory();
-    const p = sample({ funnyWrong: false, arm: { exp: "funny-wrong-2", variant: "off", forced: true } });
+    const p = sample({
+      funnyWrong: false, shareLabel: "quiz", resultCopy: "new",
+      arms: [{ exp: "funny-wrong-2", variant: "off", forced: true }, { exp: "share-label-1", variant: "quiz" }],
+    });
     saveProgress(store, p);
     expect(loadProgress(store, T0)).toEqual(p);
+  });
+
+  it("1.0.0 이 저장한 판의 arm 하나는 arms 하나로 읽는다", () => {
+    const store = memory({ [PROGRESS_KEY]: JSON.stringify({ ...sample(), arm: { exp: "funny-wrong-2", variant: "on" } }) });
+    expect(loadProgress(store, T0)).toEqual(sample({ arms: [{ exp: "funny-wrong-2", variant: "on" }] }));
+  });
+
+  it("arms · shareLabel · resultCopy 꼴이 틀리면 판을 버린다", () => {
+    for (const bad of [
+      { arms: "x" }, { arms: [{ exp: "e-1" }] }, { arms: [{ exp: "e;1", variant: "on" }] },
+      { arms: Array.from({ length: 9 }, (_, i) => ({ exp: `e-${i}`, variant: "on" })) },
+      { shareLabel: "both" }, { resultCopy: 1 },
+    ]) {
+      const store = memory({ [PROGRESS_KEY]: JSON.stringify({ ...sample(), ...bad }) });
+      expect(loadProgress(store, T0), JSON.stringify(bad)).toBeNull();
+    }
+  });
+
+  it("빈 arms 는 칸 없이 읽는다", () => {
+    const store = memory({ [PROGRESS_KEY]: JSON.stringify({ ...sample(), arms: [] }) });
+    expect(loadProgress(store, T0)).toEqual(sample());
   });
 
   it("옛 판(두 칸 없음)은 칸 없이 읽힌다", () => {
