@@ -44,4 +44,11 @@ describe("armsFromParam", () => {
       expect(armsFromParam(x), String(x)).toBeNull();
     }
   });
+
+  it("이름은 모두 맞아도 전체가 200자를 넘으면 null(앞쪽만 세지 않는다)", () => {
+    const long = Array.from({ length: 20 }, (_, i) => `experiment-${i}.on`).join("~");
+    expect(long.length).toBeGreaterThan(MAX_ARMS_TEXT);
+    expect(armsFromParam(long)).toBeNull();
+    expect(armsFromParam(long.slice(0, long.lastIndexOf("~", MAX_ARMS_TEXT)))).not.toBeNull();
+  });
 });

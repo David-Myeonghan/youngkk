@@ -1,4 +1,4 @@
-import { ARM_NAME } from "../quiz-core/shareArms";
+import { ARM_NAME, type ShareArm } from "../quiz-core/shareArms";
 import { isRecord } from "./guards";
 
 export interface KeyValue {
@@ -8,11 +8,7 @@ export interface KeyValue {
 }
 
 /** 이 판이 든 실험 칸. 반반(split) 실험 중에 만든 판에만 있다. forced 는 테스트 도구로 변형을 고른 기기다(통계에서 빠진다). */
-export type RoundArm = {
-  exp: string;
-  variant: string;
-  forced?: true;
-};
+export type RoundArm = ShareArm & { forced?: true };
 
 /** 판을 만들 때 정하는 웃긴 오답 여부와 실험 칸. flag 쪽(chooseFunnyWrong)이 만들고 판 만들기(beginRound)가 받는다. */
 export type RoundChoice = { funnyWrong: boolean; arm?: RoundArm };

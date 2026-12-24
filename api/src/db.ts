@@ -55,6 +55,13 @@ export type Stats = {
   shareAttempts: Record<string, number>;
 };
 
+/**
+ * 이벤트(표 별명 alias)의 arms 글에 노출 줄 x 의 「실험=변형」이 통째로 들었는가. 양쪽을 ";" 로 감싸서
+ * e1 이 e10 에, A 가 AB 에 걸리지 않는다. arms 글의 꼴은 quiz-core/shareArms.ts 가 정한다.
+ */
+const carriesArm = (alias: "c" | "s" | "o"): string =>
+  `instr(';' || json_extract(${alias}.props, '$.arms') || ';', ';' || x.id || '=' || x.variant || ';') > 0`;
+
 export const readStats = async (env: Env, from: string, to: string): Promise<Stats> => {
   const funnel = env.DB.prepare(
     `SELECT day,
@@ -79,18 +86,18 @@ export const readStats = async (env: Env, from: string, to: string): Promise<Sta
        SUM(EXISTS (
          SELECT 1 FROM events c
          WHERE c.anon_id = x.anon_id AND c.name = 'round_complete' AND c.day BETWEEN ?1 AND ?2
-           AND instr(';' || json_extract(c.props, '$.arms') || ';', ';' || x.id || '=' || x.variant || ';') > 0
+           AND ${carriesArm("c")}
            AND json_type(c.props, '$.forced') IS NOT 'true'
        )) AS completed,
        SUM(EXISTS (
          SELECT 1 FROM events s
          WHERE s.anon_id = x.anon_id AND s.name = 'share_done' AND json_extract(s.props, '$.completed') = 1 AND s.day BETWEEN ?1 AND ?2
-           AND instr(';' || json_extract(s.props, '$.arms') || ';', ';' || x.id || '=' || x.variant || ';') > 0
+           AND ${carriesArm("s")}
            AND json_type(s.props, '$.forced') IS NOT 'true'
        )) AS shared,
        (SELECT COUNT(*) FROM events o
          WHERE o.name = 'share_open' AND o.day BETWEEN ?1 AND ?2
-           AND instr(';' || json_extract(o.props, '$.arms') || ';', ';' || x.id || '=' || x.variant || ';') > 0
+           AND ${carriesArm("o")}
        ) AS opened
      FROM (
        SELECT DISTINCT json_extract(props, '$.exp') AS id, json_extract(props, '$.variant') AS variant, anon_id

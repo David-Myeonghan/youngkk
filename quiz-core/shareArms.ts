@@ -5,10 +5,11 @@
 // - 공유 주소의 x= 값: "funny-wrong-2.on~share-label-1.quiz". 주소에 그대로 쓰는 글자(. ~)만 써서 인코딩이 없다.
 //   앱이 결과 공유 주소에 붙이고, 웹 소개 페이지가 읽어 share_open 의 arms 글로 바꾼다.
 
-export interface ShareArm {
+// interface 가 아니라 type: 사용 기록 속성(Record<string, PropValue>)으로 그대로 넘기려면 인덱스 시그니처에 맞아야 한다.
+export type ShareArm = {
   exp: string;
   variant: string;
-}
+};
 
 /**
  * 실험 이름 · 변형 이름의 꼴(서버 flag 이름 + -숫자, 변형 이름). 판에 저장할 때(quiz-state/progress.ts)와 여기서 같은 규칙을 쓴다.
