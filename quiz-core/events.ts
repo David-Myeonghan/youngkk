@@ -7,6 +7,7 @@ export const EVENT_NAMES = [
   "share_done",
   "bridge_hello",
   "experiment_exposure",
+  "share_open",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

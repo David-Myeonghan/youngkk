@@ -13,7 +13,11 @@ export { FLAG_STATES, isFlagState, type FlagState } from "./flag-state";
 export type FlagDef = { name: string; a: string; b: string; note: string };
 
 /** 이 앱의 flag. 여기 없는 이름은 상태를 바꿀 수 없다(404). */
-export const FLAGS: readonly FlagDef[] = [{ name: "funny-wrong", a: "on", b: "off", note: "오답 보기에 웃긴 뜻을 섞는다" }];
+export const FLAGS: readonly FlagDef[] = [
+  { name: "funny-wrong", a: "on", b: "off", note: "오답 보기에 웃긴 뜻을 섞는다" },
+  { name: "share-label", a: "share", b: "quiz", note: "결과 화면 공유 버튼 글: 「공유하기」 · 「친구한테 문제 내기」" },
+  { name: "result-copy", a: "now", b: "new", note: "결과 화면 등급 문구: 지금 문구 · 새 문구" },
+];
 
 export type PublicFlag = { state: "all_a" } | { state: "split"; experiment: string } | { state: "all_b" };
 export type PublicFlags = { version: 1; flags: Record<string, PublicFlag> };

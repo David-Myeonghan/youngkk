@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { landing } from "../server/landing";
+import { ShareOpen } from "./ShareOpen";
 import { StoreLink } from "./StoreLink";
 import * as t from "./textPage.css";
 
@@ -11,6 +12,7 @@ export default async function Page(props: PageProps<"/">) {
   const page = landing(r);
   return (
     <main className={t.page}>
+      <ShareOpen />
       <h1 className={t.title}>{page.title}</h1>
       <p className={t.section}>{page.lead}</p>
       {page.friend !== null && (

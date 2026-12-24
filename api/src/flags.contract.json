@@ -1,10 +1,40 @@
 {
   "public": {
-    "all_a": { "version": 1, "flags": { "funny-wrong": { "state": "all_a" } } },
-    "split": { "version": 1, "flags": { "funny-wrong": { "state": "split", "experiment": "funny-wrong-1" } } },
-    "all_b": { "version": 1, "flags": { "funny-wrong": { "state": "all_b" } } }
+    "all_a": {
+      "version": 1,
+      "flags": {
+        "funny-wrong": { "state": "all_a" },
+        "share-label": { "state": "all_a" },
+        "result-copy": { "state": "all_a" }
+      }
+    },
+    "split": {
+      "version": 1,
+      "flags": {
+        "funny-wrong": {
+          "state": "split",
+          "experiment": "funny-wrong-1"
+        },
+        "share-label": { "state": "all_a" },
+        "result-copy": { "state": "all_a" }
+      }
+    },
+    "all_b": {
+      "version": 1,
+      "flags": {
+        "funny-wrong": {
+          "state": "all_b"
+        },
+        "share-label": { "state": "all_a" },
+        "result-copy": { "state": "all_a" }
+      }
+    }
   },
-  "put": { "name": "funny-wrong", "state": "split", "by": "admin" },
+  "put": {
+    "name": "funny-wrong",
+    "state": "split",
+    "by": "admin"
+  },
   "adminFlag": {
     "name": "funny-wrong",
     "a": "on",
