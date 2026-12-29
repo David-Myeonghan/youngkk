@@ -6,7 +6,7 @@ import type { Progress } from "../../../quiz-state/progress";
 export const REVEAL_MS = 650;
 
 // 단어 카드의 글.
-export const CARD_COPY = { examples: "예문", origin: "유래", next: "다음", result: "결과 보기" } as const;
+export const CARD_COPY = { examples: "예문", origin: "유래", next: "다음", result: "결과 봐요" } as const;
 
 export type ChoiceState = "idle" | "correct" | "picked-wrong" | "muted";
 
