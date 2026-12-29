@@ -45,18 +45,18 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run words -w app -- --fixture
-      - name: 시뮬레이터 켜기 (빌드하는 동안 뜬다)
-        run: |
-          udid=$(xcrun simctl create e2e "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-27-2)
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
       # 지문: 네이티브 모듈 · 플러그인 · 앱 설정 · 빌드 스크립트. 하나라도 바뀌면 새로 빌드한다.
       - name: 네이티브 지문
         id: native
         working-directory: app
         run: |
           hash=$(npx fingerprint fingerprint:generate --platform ios | jq -er .hash)
-          echo "key=app-ios-${{ hashFiles('app/scripts/e2e-app.sh', '.github/workflows/e2e-app.yml') }}-$hash" >> "$GITHUB_OUTPUT"
+          echo "key=app-ios-$(xcodebuild -version | tail -1 | cut -d' ' -f3)-${{ hashFiles('app/scripts/e2e-app.sh') }}-$hash" >> "$GITHUB_OUTPUT"
+      - name: 시뮬레이터 켜기 (빌드하는 동안 뜬다)
+        run: |
+          udid=$(xcrun simctl create e2e "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-27-2)
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/base
@@ -76,7 +76,7 @@ jobs:
       - name: 흐름 돌리기
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          maestro --device "$UDID" test app/e2e --include-tags "${{ 'smoke,full' }}" \
+          maestro --device "$UDID" test app/e2e --include-tags "${{ github.event_name == 'pull_request' && 'smoke' || 'smoke,full' }}" \
             --format JUNIT --output "$RUNNER_TEMP/out/report.xml" --test-output-dir "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@v4
         if: failure()

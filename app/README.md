@@ -91,6 +91,16 @@ maestro --device <시뮬레이터 UDID> test app/e2e/result-variants.yaml
 
 꾸러미가 시험용 가짜 단어(`--fixture`)이면 `EXPO_PUBLIC_WEB_URL`을 아무도 듣지 않는 주소(예 `http://localhost:9`)로 둔다. 운영 주소로 만들면 처음 켤 때 운영 단어를 받아, 가짜 단어로 만든 판을 다시 켤 때 「단어가 바뀌어서 새로 시작해요.」로 지운다(2026-12-24 `round.yaml`이 그렇게 실패했다).
 
+### 저절로 도는 때
+
+`.github/workflows/e2e-app.yml`이 GitHub의 맥 실행기에서 위와 같은 Release 앱으로 흐름을 돌린다. 흐름의 태그가 때를 정한다.
+
+- `smoke`(한 판 · 단어장 · 동의 · 홈): 앱에 영향을 주는 파일이 바뀐 PR마다.
+- `full`: `main`에 합친 뒤와 손으로 부른 때, `smoke`에 더해서.
+- `external`(광고 · 단어 화면): Google 광고와 사파리에 기대므로 저절로 돌리지 않는다. 스토어에 내기 전에 손으로 돌린다.
+
+태그가 없는 흐름은 조용히 빠지므로 `app/scripts/e2eTags.test.ts`가 막는다. 네이티브 지문(`@expo/fingerprint`)이 그대로면 저장해 둔 앱에 JS만 갈아 끼우고(`app/scripts/e2e-app.sh`), 바뀌면 새로 빌드한다. 실패하면 실행 화면의 `maestro` 묶음에 그때의 화면 그림과 로그가 있다(3일).
+
 ## 폰 · 시뮬레이터에서 돌려 보기
 
 앱은 Expo Go에서 돌지 않는다. 켜자마자 광고 라이브러리를 불러오고, 라이브러리는 불러올 때 네이티브 모듈(`RNGoogleMobileAdsModule`)을 강제로 찾는다. 그래서 광고 · 추적 허용 네이티브 모듈이 든 빌드로 연다.
