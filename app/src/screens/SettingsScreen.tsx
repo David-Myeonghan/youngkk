@@ -11,7 +11,7 @@ import type { StackScreenProps } from "../navigation/types";
 import { ReminderControl } from "../reminder/ReminderControl";
 import { useReminder } from "../reminder/useReminder";
 import { SETTINGS_COPY, mailtoUrl, privacyUrl } from "../settings/model";
-import { ChevronMark } from "../ui/Marks";
+import { OpenChevron } from "../ui/Marks";
 import { Row } from "../ui/Row";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
@@ -36,9 +36,7 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
         >
           <Row>
             <Text style={{ flex: 1, fontWeight: "600" }}>{SETTINGS_COPY.privacy}</Text>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <ChevronMark color={palette.muted} direction="right" size={14} weight={2} />
-            </View>
+            <OpenChevron />
           </Row>
         </Pressable>
         {divider}

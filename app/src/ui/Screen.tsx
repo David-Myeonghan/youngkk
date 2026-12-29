@@ -126,12 +126,12 @@ export function Screen(props: ScreenProps) {
           {match(topBar)
             .with({ kind: "round" }, ({ onClose }) => (
               <BarButton testID="round-close" label="닫기" hint="홈으로 가요. 푼 데까지는 저장돼 있어요." onPress={onClose}>
-                <CrossMark color={palette.text} size={20} />
+                <CrossMark color={palette.text} size={20} weight={2.5} />
               </BarButton>
             ))
             .with({ kind: "back" }, ({ onBack }) => (
               <BarButton testID="screen-back" label="뒤로" onPress={onBack}>
-                <ChevronMark color={palette.text} direction="left" />
+                <ChevronMark color={palette.text} direction="left" size={20} weight={2.5} />
               </BarButton>
             ))
             .exhaustive()}

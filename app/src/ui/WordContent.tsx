@@ -8,7 +8,7 @@ import { CARD_COPY } from "../quiz/questionModel";
 import { wordCard } from "../quiz/shareCard";
 import { WORD_COPY, sourceLinks, variantLine, wordShare } from "../quiz/wordContentModel";
 import { Button } from "./Button";
-import { ChevronMark } from "./Marks";
+import { OpenChevron } from "./Marks";
 import { Row } from "./Row";
 import { Offscreen, WordCard } from "./ShareCard";
 import { Text } from "./Text";
@@ -131,9 +131,7 @@ export function WordContent({ word, examples, share }: { word: Word; examples: r
               >
                 <Row>
                   <Text style={{ flex: 1, fontWeight: "600" }}>{source.site}</Text>
-                  <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                    <ChevronMark color={palette.muted} direction="right" size={14} weight={2} />
-                  </View>
+                  <OpenChevron />
                 </Row>
               </Pressable>
             ))}

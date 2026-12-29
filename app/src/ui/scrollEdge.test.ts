@@ -15,5 +15,10 @@ describe("coveredBelow", () => {
   });
   it("1pt 이하의 차이는 반올림 오차로 본다", () => {
     expect(coveredBelow(600.5, 0, 600)).toBe(false);
+    expect(coveredBelow(601, 0, 600)).toBe(false);
+    expect(coveredBelow(601.5, 0, 600)).toBe(true);
+  });
+  it("화면 높이를 아직 모르면(0) 깔리지 않은 것으로 본다", () => {
+    expect(coveredBelow(900, 0, 0)).toBe(false);
   });
 });
