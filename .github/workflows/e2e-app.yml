@@ -9,6 +9,7 @@ on:
       - "quiz-core/**"
       - "quiz-state/**"
       - "telemetry/**"
+      - "tools/privacy/contact.ts"
       - "web/e2e/fixtures/**"
       - "package.json"
       - "package-lock.json"
