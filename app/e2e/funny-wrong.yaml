@@ -3,6 +3,8 @@
 # 시뮬레이터에 그렇게 만든 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/funny-wrong.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 # 꾸러미 단어마다 웃긴 오답이 있어야 「켬」 쪽이 choices-funny 가 된다(스토어 꾸러미 100개는 모두 있다).
 appId: app.example.youngkk
+tags:
+  - full
 ---
 - launchApp:
     clearState: true

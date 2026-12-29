@@ -2,6 +2,8 @@
 # 홈에 최근 푼 단어 세 줄(첫 줄을 누르면 그 단어의 상세)과 기록 카드(푼 판 1, 최고 점수, 연속으로 푼 날 1일) → 오늘의 단어 카드를 누르면 그 단어의 상세 → 뒤로 오면 같은 단어.
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/home.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 appId: app.example.youngkk
+tags:
+  - smoke
 ---
 # 새로 깐 앱처럼 추적 창이 뜨게 하고 먼저 답한다. 사용 기록 카드는 「안 보내기」로 닫는다(consent.yaml 이 카드를 본다).
 - launchApp:

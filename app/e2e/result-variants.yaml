@@ -4,6 +4,8 @@
 # 테스트 도구는 개발 빌드, 또는 EXPO_PUBLIC_DEV_TOOLS=testflight 로 만든 빌드가 sandbox(시뮬레이터 · TestFlight)에 깔렸을 때만 보인다.
 # `maestro --device <UDID> test app/e2e/result-variants.yaml` 로 돌린다(README 「시뮬레이터에서 돌려 보기」).
 appId: app.example.youngkk
+tags:
+  - full
 ---
 - launchApp:
     clearState: true

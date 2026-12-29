@@ -1,0 +1,87 @@
+name: e2e-app
+# 앱 화면 시험(Maestro, app/e2e). iOS 시뮬레이터에서 Release 앱을 저장소의 시험용 단어로 돌린다.
+# PR 은 smoke 흐름만, main 과 손으로 부른 때는 full 까지. external(Google 광고 · 사파리)은 바깥에 기대므로 여기서 돌리지 않는다.
+# 비밀값을 쓰지 않는다. 공개 저장소라 맥 실행기가 무료다.
+on:
+  pull_request:
+    paths: &paths
+      - "app/**"
+      - "quiz-core/**"
+      - "quiz-state/**"
+      - "telemetry/**"
+      - "web/e2e/fixtures/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/e2e-app.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+concurrency:
+  group: e2e-app-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  APP_PROFILE: development
+  # 닫힌 포트. 앱이 실서버에 닿지 않고 앱에 든 단어로만 돈다.
+  EXPO_PUBLIC_WEB_URL: http://localhost:9
+  # 테스트 도구가 보이는 빌드(funny-wrong · result-variants 흐름).
+  EXPO_PUBLIC_DEV_TOOLS: testflight
+  MAESTRO_VERSION: 2.13.0
+  MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_DISABLE_UPDATE_CHECK: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+jobs:
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run words -w app -- --fixture
+      - name: 시뮬레이터 켜기 (빌드하는 동안 뜬다)
+        run: |
+          udid=$(xcrun simctl create e2e "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-27-2)
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+      # 지문: 네이티브 모듈 · 플러그인 · 앱 설정 · 빌드 스크립트. 하나라도 바뀌면 새로 빌드한다.
+      - name: 네이티브 지문
+        id: native
+        working-directory: app
+        run: |
+          hash=$(npx fingerprint fingerprint:generate --platform ios | jq -er .hash)
+          echo "key=app-ios-${{ hashFiles('app/scripts/e2e-app.sh', '.github/workflows/e2e-app.yml') }}-$hash" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/base
+          key: ${{ steps.native.outputs.key }}
+      - name: 앱 준비
+        run: app/scripts/e2e-app.sh "$RUNNER_TEMP/base/app.app" "$RUNNER_TEMP/run/app.app"
+      - name: Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: 앱 깔기
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/run/app.app"
+      - name: 흐름 돌리기
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          maestro --device "$UDID" test app/e2e --include-tags "${{ 'smoke,full' }}" \
+            --format JUNIT --output "$RUNNER_TEMP/out/report.xml" --test-output-dir "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: maestro
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 3
