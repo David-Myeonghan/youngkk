@@ -4,6 +4,8 @@
 # 꾸러미 단어에 출처가 있어야 한다(출처가 든 공개 응답으로 만든 꾸러미, README 「시뮬레이터에서 돌려 보기」).
 # 시뮬레이터에 Release 빌드를 올린 뒤 `maestro --device <UDID> test app/e2e/word-detail.yaml` 로 돌린다.
 appId: app.example.youngkk
+tags:
+  - external
 ---
 # 새로 깐 앱처럼 추적 창이 뜨게 하고 먼저 답한다. 사용 기록 카드는 「안 보내기」로 닫는다(consent.yaml 이 카드를 본다).
 - launchApp:
