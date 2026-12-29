@@ -60,13 +60,23 @@ tags:
 - extendedWaitUntil:
     visible: "General"
     timeout: 30000
+# 「Apps」 줄이 막 보였을 때는 아래에 떠 있는 검색 칸에 붙어 있고 목록도 움직이는 중이라 누른 것이 먹지 않을 수 있다.
+# 그 아래 줄(Developer)까지 내리고 멈춘 뒤 누른다.
 - scrollUntilVisible:
-    element: "Apps"
+    element:
+      id: "com.apple.settings.developer"
     direction: DOWN
-- tapOn: "Apps"
+- waitForAnimationToEnd
+- tapOn:
+    id: "com.apple.settings.apps"
+- extendedWaitUntil:
+    notVisible:
+      id: "com.apple.settings.apps"
+    timeout: 15000
 - scrollUntilVisible:
     element: "모래"
     direction: DOWN
+- waitForAnimationToEnd
 - tapOn: "모래"
 - extendedWaitUntil:
     visible: "Notifications"
