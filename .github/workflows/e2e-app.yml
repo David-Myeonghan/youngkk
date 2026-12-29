@@ -34,7 +34,8 @@ env:
   MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
   MAESTRO_CLI_NO_ANALYTICS: "1"
   MAESTRO_DISABLE_UPDATE_CHECK: "true"
-  MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+  # 느린 실행기에서는 Maestro 드라이버가 3분 안에 뜨지 않은 적이 있다(actions/runner-images#15609).
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
 jobs:
   ios:
     runs-on: xcode-27
