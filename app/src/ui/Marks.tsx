@@ -45,3 +45,52 @@ export function ListMark({ color, filled }: { color: string; filled: boolean }) 
     </View>
   );
 }
+
+/** 선으로 그린 표시(맞음 · 틀림 · 꺾쇠)의 크기와 굵기. size 는 바깥 칸(정사각형)의 한 변이다. */
+interface StrokeMarkProps {
+  color: string;
+  size?: number;
+  weight?: number;
+}
+
+/** 맞음 표시: 오른쪽 · 아래 두 변만 그린 상자를 45도 돌린다. 틀림 표시(CrossMark)와 같은 굵기로 둔다. */
+export function CheckMark({ color, size = 14, weight = 2.5 }: StrokeMarkProps) {
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <View
+        style={{
+          width: size * 0.5,
+          height: size * 0.95,
+          marginTop: -size * 0.2,
+          borderRightWidth: weight,
+          borderBottomWidth: weight,
+          borderColor: color,
+          transform: [{ rotate: "45deg" }],
+        }}
+      />
+    </View>
+  );
+}
+
+/** 틀림 · 닫기 표시: 두 막대를 엇갈려 그린다. */
+export function CrossMark({ color, size = 14, weight = 2.5 }: StrokeMarkProps) {
+  const bar = { position: "absolute" as const, width: size, height: weight, borderRadius: weight / 2, backgroundColor: color };
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <View style={[bar, { transform: [{ rotate: "45deg" }] }]} />
+      <View style={[bar, { transform: [{ rotate: "-45deg" }] }]} />
+    </View>
+  );
+}
+
+/** 꺾쇠: 두 막대의 한쪽 끝을 맞대어 그린다. left 는 뒤로, right 는 「열기」(설정 · 출처 줄의 끝). */
+export function ChevronMark({ color, direction, size = 20, weight = 2.5 }: StrokeMarkProps & { direction: "left" | "right" }) {
+  const k = size / 20;
+  const bar = { position: "absolute" as const, left: 3 * k, width: 13 * k, height: weight, borderRadius: weight / 2, backgroundColor: color };
+  return (
+    <View style={{ width: size, height: size, justifyContent: "center", transform: [{ scaleX: direction === "left" ? 1 : -1 }] }}>
+      <View style={[bar, { top: size / 2 - 3.75 * k - weight / 2, transform: [{ rotate: "-45deg" }] }]} />
+      <View style={[bar, { top: size / 2 + 3.75 * k - weight / 2, transform: [{ rotate: "45deg" }] }]} />
+    </View>
+  );
+}

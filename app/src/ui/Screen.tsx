@@ -1,8 +1,10 @@
 import { BottomTabBarHeightContext } from "@react-navigation/bottom-tabs";
-import { useContext, type ReactElement, type ReactNode } from "react";
-import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
+import { useContext, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { match } from "ts-pattern";
+import { ChevronMark, CrossMark } from "./Marks";
+import { coveredBelow } from "./scrollEdge";
 import { Text } from "./Text";
 import { FONT, SPACE, TAP, usePalette } from "./tokens";
 
@@ -26,7 +28,40 @@ export type TopBar =
  */
 export type ScreenBody =
   | { children: ReactNode; list?: never }
-  | { list: (contentContainerStyle: StyleProp<ViewStyle>) => ReactElement; children?: never };
+  | { list: (contentContainerStyle: StyleProp<ViewStyle>, edge: ScrollEdgeProps) => ReactElement; children?: never };
+
+/** 스크롤되는 몸통(ScrollView · FlatList)에 그대로 펼쳐 넣는 것. 아래 버튼 자리의 선(내용이 그 밑으로 깔릴 때만)을 이 값으로 정한다. */
+export interface ScrollEdgeProps {
+  onLayout: (event: LayoutChangeEvent) => void;
+  onContentSizeChange: (width: number, height: number) => void;
+  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  scrollEventThrottle: number;
+}
+
+/** 내용이 아래 버튼 자리 밑으로 이어지는지 잰다(scrollEdge.ts). 값이 바뀔 때만 다시 그린다. */
+function useScrollEdge(): { covered: boolean; edge: ScrollEdgeProps } {
+  const size = useRef({ content: 0, offset: 0, viewport: 0 });
+  const [covered, setCovered] = useState(false);
+  const update = () => setCovered(coveredBelow(size.current.content, size.current.offset, size.current.viewport));
+  return {
+    covered,
+    edge: {
+      onLayout: (event) => {
+        size.current.viewport = event.nativeEvent.layout.height;
+        update();
+      },
+      onContentSizeChange: (_width, height) => {
+        size.current.content = height;
+        update();
+      },
+      onScroll: (event) => {
+        size.current.offset = event.nativeEvent.contentOffset.y;
+        update();
+      },
+      scrollEventThrottle: 16,
+    },
+  };
+}
 
 /**
  * 화면 아래 자리. footer 는 버튼 자리로, 내용이 길어도 스크롤되지 않고 홈 표시줄(탭 안이면 탭 막대) 위에 남는다.
@@ -42,28 +77,6 @@ export type ScreenProps = ScreenBody &
   /** 위쪽 막대가 없는 화면의 오른쪽 위 자리(홈의 설정 버튼). */
   corner?: ReactNode;
 };
-
-/** 닫기 표시. 그림 파일 없이 두 막대를 엇갈려 그린다. */
-function CloseMark({ color }: { color: string }) {
-  const bar = { position: "absolute" as const, width: 20, height: 2.5, borderRadius: 2, backgroundColor: color };
-  return (
-    <View style={{ width: 20, height: 20, alignItems: "center", justifyContent: "center" }}>
-      <View style={[bar, { transform: [{ rotate: "45deg" }] }]} />
-      <View style={[bar, { transform: [{ rotate: "-45deg" }] }]} />
-    </View>
-  );
-}
-
-/** 뒤로 표시(왼쪽을 가리키는 꺾쇠). 두 막대의 왼쪽 끝을 맞대어 그린다. */
-function BackMark({ color }: { color: string }) {
-  const bar = { position: "absolute" as const, left: 3, width: 13, height: 2.5, borderRadius: 2, backgroundColor: color };
-  return (
-    <View style={{ width: 20, height: 20, justifyContent: "center" }}>
-      <View style={[bar, { top: 5, transform: [{ rotate: "-45deg" }] }]} />
-      <View style={[bar, { top: 12.5, transform: [{ rotate: "45deg" }] }]} />
-    </View>
-  );
-}
 
 /** 위쪽 막대의 둥근 48pt 버튼(닫기 · 뒤로 · 홈의 설정). */
 export function BarButton(props: { testID: string; label: string; hint?: string; onPress: () => void; children: ReactNode }) {
@@ -93,6 +106,7 @@ export function Screen(props: ScreenProps) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const inTabs = useContext(BottomTabBarHeightContext) !== undefined;
+  const { covered, edge } = useScrollEdge();
   const bottom = inTabs ? 0 : insets.bottom;
   const side = { paddingLeft: insets.left + SPACE.lg, paddingRight: insets.right + SPACE.lg };
   const contentContainerStyle: StyleProp<ViewStyle> = [
@@ -112,12 +126,12 @@ export function Screen(props: ScreenProps) {
           {match(topBar)
             .with({ kind: "round" }, ({ onClose }) => (
               <BarButton testID="round-close" label="닫기" hint="홈으로 가요. 푼 데까지는 저장돼 있어요." onPress={onClose}>
-                <CloseMark color={palette.text} />
+                <CrossMark color={palette.text} size={20} />
               </BarButton>
             ))
             .with({ kind: "back" }, ({ onBack }) => (
               <BarButton testID="screen-back" label="뒤로" onPress={onBack}>
-                <BackMark color={palette.text} />
+                <ChevronMark color={palette.text} direction="left" />
               </BarButton>
             ))
             .exhaustive()}
@@ -143,14 +157,29 @@ export function Screen(props: ScreenProps) {
       )}
       {topBar === undefined && corner !== undefined && <View style={[barRow, { justifyContent: "flex-end" }]}>{corner}</View>}
       {props.list !== undefined ? (
-        props.list(contentContainerStyle)
+        props.list(contentContainerStyle, edge)
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={contentContainerStyle}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={contentContainerStyle} {...edge}>
           {props.children}
         </ScrollView>
       )}
       {footer !== undefined && (
-        <View style={[{ gap: SPACE.sm, paddingTop: SPACE.md, paddingBottom: bottom + SPACE.lg, backgroundColor: palette.background }, side]}>{footer}</View>
+        // 내용이 버튼 자리 밑으로 이어질 때만 위에 가는 선을 긋는다. 선이 없으면 줄이 버튼 위에서 뚝 잘려 보인다.
+        <View
+          style={[
+            {
+              gap: SPACE.sm,
+              paddingTop: SPACE.md,
+              paddingBottom: bottom + SPACE.lg,
+              backgroundColor: palette.background,
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderTopColor: covered ? palette.line : "transparent",
+            },
+            side,
+          ]}
+        >
+          {footer}
+        </View>
       )}
       {anchored !== undefined && (
         <View style={{ alignItems: "center", paddingBottom: bottom, paddingLeft: insets.left, paddingRight: insets.right, backgroundColor: palette.background }}>{anchored}</View>

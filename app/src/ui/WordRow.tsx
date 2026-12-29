@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { markOf } from "../quiz/resultModel";
+import { CheckMark, CrossMark } from "./Marks";
 import { Text } from "./Text";
 import { FONT, RADIUS, SPACE, TAP, usePalette } from "./tokens";
 
@@ -53,9 +54,10 @@ export function WordRow({ word, meaning, correct, onPress, testID, accessory }: 
           <Text style={{ fontWeight: "800" }}>{word}</Text>
           <Text style={{ color: palette.muted, fontSize: FONT.sm }}>{meaning}</Text>
         </View>
-        <Text style={{ color: correct ? palette.correct : palette.wrong, fontSize: FONT.sm, fontWeight: "800" }}>
-          {correct ? "✓" : "✕"} {mark}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
+          {correct ? <CheckMark color={palette.correct} size={12} weight={2} /> : <CrossMark color={palette.wrong} size={12} weight={2} />}
+          <Text style={{ color: correct ? palette.correct : palette.wrong, fontSize: FONT.sm, fontWeight: "800" }}>{mark}</Text>
+        </View>
       </Pressable>
       {accessory}
     </View>

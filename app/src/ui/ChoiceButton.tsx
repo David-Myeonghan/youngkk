@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { match } from "ts-pattern";
 import type { ChoiceState } from "../quiz/questionModel";
+import { CheckMark, CrossMark } from "./Marks";
 import { Text } from "./Text";
 import { FONT, RADIUS, SPACE, TAP, usePalette } from "./tokens";
 
@@ -23,8 +24,8 @@ export function ChoiceButton({ text, label, state, locked, onPress, testID }: Ch
     .with("muted", () => ({ border: palette.line, background: palette.surface, color: palette.muted }))
     .exhaustive();
   const mark = match(state)
-    .with("correct", () => ({ text: "✓ 정답", color: palette.correct }))
-    .with("picked-wrong", () => ({ text: "✕ 내 답", color: palette.wrong }))
+    .with("correct", () => ({ text: "정답", color: palette.correct, icon: <CheckMark color={palette.correct} size={12} weight={2} /> }))
+    .with("picked-wrong", () => ({ text: "내 답", color: palette.wrong, icon: <CrossMark color={palette.wrong} size={12} weight={2} /> }))
     .with("idle", "muted", () => null)
     .exhaustive();
   return (
@@ -55,7 +56,8 @@ export function ChoiceButton({ text, label, state, locked, onPress, testID }: Ch
         {text}
       </Text>
       {mark !== null && (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", alignItems: "center", gap: SPACE.xs }}>
+          {mark.icon}
           <Text style={{ color: mark.color, fontSize: FONT.sm, fontWeight: "800" }}>{mark.text}</Text>
         </View>
       )}

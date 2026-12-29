@@ -11,10 +11,11 @@ import type { StackScreenProps } from "../navigation/types";
 import { ReminderControl } from "../reminder/ReminderControl";
 import { useReminder } from "../reminder/useReminder";
 import { SETTINGS_COPY, mailtoUrl, privacyUrl } from "../settings/model";
+import { ChevronMark } from "../ui/Marks";
 import { Row } from "../ui/Row";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
-import { FONT, RADIUS, SPACE, usePalette } from "../ui/tokens";
+import { RADIUS, SPACE, usePalette } from "../ui/tokens";
 import { useUsage } from "../usage/UsageContext";
 
 export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
@@ -35,9 +36,9 @@ export function SettingsScreen({ navigation }: StackScreenProps<"Settings">) {
         >
           <Row>
             <Text style={{ flex: 1, fontWeight: "600" }}>{SETTINGS_COPY.privacy}</Text>
-            <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: palette.muted, fontSize: FONT.lg }}>
-              ›
-            </Text>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <ChevronMark color={palette.muted} direction="right" size={14} weight={2} />
+            </View>
           </Row>
         </Pressable>
         {divider}

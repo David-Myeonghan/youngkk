@@ -31,6 +31,7 @@ function Star({ wordId, word, on, onPress }: { wordId: string; word: string; on:
       onPress={onPress}
       style={({ pressed }) => ({ width: TAP.min + SPACE.sm, alignSelf: "stretch", minHeight: TAP.min, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? palette.sunken : "transparent" })}
     >
+      {/* 별은 글꼴의 ★ · ☆ 다. 상자로 그린 빈 별은 꼭짓점 쪽 테두리가 뭉툭하게 채워져서, 다른 표시(ui/Marks)와 달리 글꼴을 쓴다. */}
       <Text style={{ fontSize: 22, color: on ? palette.accent : palette.muted }}>{on ? "★" : "☆"}</Text>
     </Pressable>
   );
@@ -105,8 +106,9 @@ export function WordListScreen({ navigation }: TabScreenProps<"WordList">) {
   return (
     <Screen
       footer={footer}
-      list={(contentContainerStyle) => (
+      list={(contentContainerStyle, edge) => (
         <FlatList
+          {...edge}
           style={{ flex: 1 }}
           contentContainerStyle={contentContainerStyle}
           data={rows}
