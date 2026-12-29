@@ -4,6 +4,7 @@
 # 사용: APP_PROFILE=development EXPO_PUBLIC_WEB_URL=http://localhost:9 app/scripts/e2e-app.sh <저장해 둔 앱> <결과 앱>
 set -euo pipefail
 base=$1; out=$2
+mkdir -p "$(dirname "$base")" "$(dirname "$out")"
 cd "$(dirname "$0")/.."
 if [ -d "$base" ]; then
   echo "JS 만 갈아 끼우기: $base"
@@ -14,7 +15,6 @@ else
   derived=$(mktemp -d)
   xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO -quiet build
-  mkdir -p "$(dirname "$base")"
   ditto "$derived/Build/Products/Release-iphonesimulator/app.app" "$base"
   ditto "$base" "$out"
 fi
