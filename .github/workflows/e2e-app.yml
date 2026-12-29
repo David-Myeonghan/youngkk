@@ -57,12 +57,19 @@ jobs:
           udid=$(xcrun simctl create e2e "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-27-2)
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: base
         with:
           path: ${{ runner.temp }}/base
           key: ${{ steps.native.outputs.key }}
       - name: 앱 준비
         run: app/scripts/e2e-app.sh "$RUNNER_TEMP/base/app.app" "$RUNNER_TEMP/run/app.app"
+      # 흐름이 실패해도 새로 빌드한 앱은 남긴다. 고친 뒤 다시 돌 때 빌드를 건너뛴다.
+      - uses: actions/cache/save@v4
+        if: steps.base.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/base
+          key: ${{ steps.native.outputs.key }}
       - name: Maestro
         run: |
           curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
