@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { markOf } from "../quiz/resultModel";
 import { Text } from "./Text";
+import { VerdictTag } from "./VerdictTag";
 import { FONT, RADIUS, SPACE, TAP, usePalette } from "./tokens";
 
 export interface WordRowProps {
@@ -53,9 +54,7 @@ export function WordRow({ word, meaning, correct, onPress, testID, accessory }: 
           <Text style={{ fontWeight: "800" }}>{word}</Text>
           <Text style={{ color: palette.muted, fontSize: FONT.sm }}>{meaning}</Text>
         </View>
-        <Text style={{ color: correct ? palette.correct : palette.wrong, fontSize: FONT.sm, fontWeight: "800" }}>
-          {correct ? "✓" : "✕"} {mark}
-        </Text>
+        <VerdictTag correct={correct} text={mark} />
       </Pressable>
       {accessory}
     </View>

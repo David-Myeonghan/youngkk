@@ -2,6 +2,7 @@ import { Pressable, View } from "react-native";
 import { match } from "ts-pattern";
 import type { ChoiceState } from "../quiz/questionModel";
 import { Text } from "./Text";
+import { VerdictTag } from "./VerdictTag";
 import { FONT, RADIUS, SPACE, TAP, usePalette } from "./tokens";
 
 export interface ChoiceButtonProps {
@@ -23,8 +24,8 @@ export function ChoiceButton({ text, label, state, locked, onPress, testID }: Ch
     .with("muted", () => ({ border: palette.line, background: palette.surface, color: palette.muted }))
     .exhaustive();
   const mark = match(state)
-    .with("correct", () => ({ text: "✓ 정답", color: palette.correct }))
-    .with("picked-wrong", () => ({ text: "✕ 내 답", color: palette.wrong }))
+    .with("correct", () => ({ text: "정답", correct: true }))
+    .with("picked-wrong", () => ({ text: "내 답", correct: false }))
     .with("idle", "muted", () => null)
     .exhaustive();
   return (
@@ -56,7 +57,7 @@ export function ChoiceButton({ text, label, state, locked, onPress, testID }: Ch
       </Text>
       {mark !== null && (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={{ color: mark.color, fontSize: FONT.sm, fontWeight: "800" }}>{mark.text}</Text>
+          <VerdictTag correct={mark.correct} text={mark.text} />
         </View>
       )}
     </Pressable>

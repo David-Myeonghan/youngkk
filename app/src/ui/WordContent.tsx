@@ -8,6 +8,7 @@ import { CARD_COPY } from "../quiz/questionModel";
 import { wordCard } from "../quiz/shareCard";
 import { WORD_COPY, sourceLinks, variantLine, wordShare } from "../quiz/wordContentModel";
 import { Button } from "./Button";
+import { OpenChevron } from "./Marks";
 import { Row } from "./Row";
 import { Offscreen, WordCard } from "./ShareCard";
 import { Text } from "./Text";
@@ -130,9 +131,7 @@ export function WordContent({ word, examples, share }: { word: Word; examples: r
               >
                 <Row>
                   <Text style={{ flex: 1, fontWeight: "600" }}>{source.site}</Text>
-                  <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color: palette.muted, fontSize: FONT.lg }}>
-                    ›
-                  </Text>
+                  <OpenChevron />
                 </Row>
               </Pressable>
             ))}

@@ -7,6 +7,7 @@ import { useQuizSession } from "../navigation/QuizSession";
 import { cardModel } from "../quiz/questionModel";
 import { questionFor } from "../quiz/roundFlow";
 import { Button } from "../ui/Button";
+import { CheckMark, CrossMark } from "../ui/Marks";
 import { Screen } from "../ui/Screen";
 import { Text } from "../ui/Text";
 import { WordContent, useWordShare } from "../ui/WordContent";
@@ -52,9 +53,7 @@ export function WordCardScreen({ navigation, route }: StackScreenProps<"WordCard
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            <Text maxFontSizeMultiplier={1} style={{ color: tone.color, fontSize: 18, fontWeight: "900" }}>
-              {model.right ? "✓" : "✕"}
-            </Text>
+            {model.right ? <CheckMark color={tone.color} size={16} weight={3} /> : <CrossMark color={tone.color} size={16} weight={3} />}
           </View>
           <Text testID="card-verdict" style={{ color: tone.color, fontSize: FONT.lg, fontWeight: "800" }}>
             {model.verdict}
